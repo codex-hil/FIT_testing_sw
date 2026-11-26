@@ -5,7 +5,12 @@
   "first_session": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/20261126T144334Z-9ad211f8",
   "selected_transport": "measurements/transport-e2e895b5/measurement.json",
   "transport": "PASS: 24/24 physical buffers, two identical reads and stable generations",
-  "udp": {"sent_datagrams": 1633, "received_datagrams": 1633, "receive_errors": 0, "read_retry_events": 0},
+  "udp": {
+    "sent_datagrams": 1633,
+    "received_datagrams": 1633,
+    "receive_errors": 0,
+    "read_retry_events": 0
+  },
   "coherency_analysis": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/analysis/20261126T144334Z-coherency-before-str-v2",
   "coherency": "23/24 PASS; ch11 bank0 FAIL wrong STR edge count; no component defect inferred",
   "analysis_repeat_reason": "First packaged verifier did not normalize integer JSON object keys. v2 fixes offline comparison; raw data and diagnostic decisions unchanged. Both versions retained.",
@@ -13,8 +18,19 @@
   "archive_sha256": "4e0865d091a6b54be5bafceea98b9909617cb3301dfde4ddc458c88825a24ab6",
   "archive_bytes": 7970144,
   "archive_readback": "PASS",
-  "smb_publication": {"status": "ERROR", "host": "192.168.2.6", "port": 445, "error": "ConnectionRefusedError: [Errno 111] Connection refused", "remote_copy_verified": false},
-  "coverage": {"required_cases": 89, "PASS_FUNCTIONAL": 2, "COMPLETE": 1, "NOT_RUN": 86},
+  "smb_publication": {
+    "status": "ERROR",
+    "host": "192.168.2.6",
+    "port": 445,
+    "error": "ConnectionRefusedError: [Errno 111] Connection refused",
+    "remote_copy_verified": false
+  },
+  "coverage": {
+    "required_cases": 89,
+    "PASS_FUNCTIONAL": 2,
+    "COMPLETE": 1,
+    "NOT_RUN": 86
+  },
   "second_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T145248Z-ethernet-batch-d7a863b2",
   "second_status": "ERROR before external stimulus: all3 discovery reads timed out; original images/clock path and final audit restored PASS",
   "second_clock_check": "PASS relative to nominal Ethernet PLL; SYS120.244842MHz vs expected120.2361MHz, not calibrated frequency",
@@ -22,17 +38,62 @@
   "third_status": "COMPLETE: discovery3/3PASS, transport24/24PASS, ADC1 preliminary17-point scan A/B PASS, final restoration/DNA/PGOOD/CSR audit PASS",
   "third_session": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/20261126T150532Z-44c81652",
   "adc_receipt": "measurements/2026-11-26T150958.183006+0000-adc-ch01-1d5e1b/measurement.json",
-  "adc_sampling": {"phase_code": 0, "window": "before-str", "points_per_bank": 17, "raw_captures": 34, "raw_words": 139264},
-  "adc_normalized_selected": ["analysis/20261126-adc01-preliminary-dc-v2/campaign-result.json", "analysis/20261126-adc01-preliminary-lines-v2/campaign-result.json"],
+  "adc_sampling": {
+    "phase_code": 0,
+    "window": "before-str",
+    "points_per_bank": 17,
+    "raw_captures": 34,
+    "raw_words": 139264
+  },
+  "adc_normalized_selected": [
+    "analysis/20261126-adc01-preliminary-dc-v2/campaign-result.json",
+    "analysis/20261126-adc01-preliminary-lines-v2/campaign-result.json"
+  ],
   "adc_reproduction": "PASS: complete normalized DC/line JSON byte-identical when replayed from copied raw session and bundled analysis tools, no original checkout/hardware required. v2 adds explicit phase/window metadata; prior versions retained.",
   "current_partial_release": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/releases/20261126-lhc-adc01-preliminary-v1",
-  "current_archive": {"sha256": "c06b53aa94d3eba0c3d8734dce4aab334c866d44eaea200f9b3d3e9ca1c1ee81", "bytes": 16008498, "readback": "PASS"},
-  "current_coverage": {"required_cases": 89, "PASS": 2, "PASS_FUNCTIONAL": 2, "COMPLETE": 1, "NOT_RUN": 84},
-  "current_smb": {"host": "192.168.2.18", "share": "codex-hil", "directory": "ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/lhc-adc01-preliminary-20261126-v1", "readback": "PASS", "server_identity_evidence": "Current neighbor MACd0:37:45:44:7a:dc plus byte-exact trusted previous boundary archive SHA31836438635ef1e61bd41a4088de49001ef76925475a4fcf6725f2231ef82a76 before upload. Private credential file unchanged; explicit endpoint override."},
+  "current_archive": {
+    "sha256": "c06b53aa94d3eba0c3d8734dce4aab334c866d44eaea200f9b3d3e9ca1c1ee81",
+    "bytes": 16008498,
+    "readback": "PASS"
+  },
+  "current_coverage": {
+    "required_cases": 89,
+    "PASS": 2,
+    "PASS_FUNCTIONAL": 2,
+    "COMPLETE": 1,
+    "NOT_RUN": 84
+  },
+  "current_smb": {
+    "host": "192.168.2.18",
+    "share": "codex-hil",
+    "directory": "ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/lhc-adc01-preliminary-20261126-v1",
+    "readback": "PASS",
+    "server_identity_evidence": "Current neighbor MACd0:37:45:44:7a:dc plus byte-exact trusted previous boundary archive SHA31836438635ef1e61bd41a4088de49001ef76925475a4fcf6725f2231ef82a76 before upload. Private credential file unchanged; explicit endpoint override."
+  },
   "repeat_coherency": "PASS24/24 in analysis/20261126T150532Z-coherency-before-str; earlier ch11bank0 failure stays retained",
-  "active_fourth_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T152642Z-ethernet-batch-dc39c24b",
   "fourth_scope": "Owner-confirmed CFD1-4 common monitor ForceHI/LO, local sense. Monitors eight inputs x3 each; DAC B/C/D101codes x3 per channel. SMU source0A, OFF/HIZ and mux-off cleanup; no DAC-A/MCU/CPLD/PM12PLL/divider changes.",
-  "smu_identity": {"host": "192.168.2.5", "serial": "MY63320299", "mac": "80:09:02:1e:82:d6", "idn": "Keysight Technologies,B2910BL,MY63320299,5.0.2429.8966", "old_endpoint": "192.168.2.19", "old_endpoint_identity": "Codex,RFSP9T,e8f60ae7fcc7,0.1.0-dev-COMMISSIONING", "old_endpoint_writes": false},
+  "smu_identity": {
+    "host": "192.168.2.5",
+    "serial": "MY63320299",
+    "mac": "80:09:02:1e:82:d6",
+    "idn": "Keysight Technologies,B2910BL,MY63320299,5.0.2429.8966",
+    "old_endpoint": "192.168.2.19",
+    "old_endpoint_identity": "Codex,RFSP9T,e8f60ae7fcc7,0.1.0-dev-COMMISSIONING",
+    "old_endpoint_writes": false
+  },
   "clock_authorization": "Owner explicitly approved temporary Kasli CKIN1 bypass/SFP enable and matched SRAM images; reiterated LHC reference and Kasli rate translation. Dividers/PM12 PLL/MCU/CPLD/NVM unchanged.",
-  "software_validation": "121 acceptance tests PASS in existing fit-measurements environment; standalone native-client UDP/retry tests PASS; additional passive-native decoder test PASS. System Python report tests lacked numpy/matplotlib; no installation changed."
+  "software_validation": "130 acceptance tests PASS,14 phase-flow tests PASS, standalone native-client tests previously PASS; existing scientific environment, no installations.",
+  "fourth_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T152642Z-ethernet-batch-dc39c24b",
+  "fourth_status": "COMPLETE; monitors4/4PASS, DAC B/C/D4/4PASS;3636samples plus12reference checks; exact image/clock restoration and DNA/PGOOD/baseline audit PASS",
+  "fourth_session": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/20261126T153037Z-8c3801b4",
+  "smu_offline_replay": "All8 normalized monitor/DAC receipt JSON byte-identical from copied raw session and bundled tools",
+  "active_fifth_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T160914Z-ethernet-batch-909a58be",
+  "fifth_scope": "Confirmed SFP0 LAN, CFD RJ45 slot7 and HDMI slot6. Physical/network Kasli binding, held HDMI+clock prechecks, discovered TDC port map, count/crosstalk/phase controls, paired receiver101-code phase scans. Configured LHC timebase; exact rollback.",
+  "coverage_after_fourth": {
+    "required_cases": 89,
+    "PASS": 10,
+    "PASS_FUNCTIONAL": 2,
+    "COMPLETE": 1,
+    "NOT_RUN": 76
+  }
 }

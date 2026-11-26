@@ -1,3 +1,23 @@
+## 26 listopada 2026 — SMU zakończone, partia timing aktywna
+
+Partia4 COMPLETE: transport24/24PASS, monitory CFD1–4 PASS, DAC B/C/D CFD1–4
+PASS (3636próbek +12odczytów referencji). SMU OFF/HIZ/local0A, muxy inhibit,
+oryginalne SRAM/Si/PCA/mux i końcowe DNA/PGOOD/CSR przywrócone/zweryfikowane.
+Całe8 JSON normalizacji odtworzono byte-identycznie z kopii raw i dołączonych
+narzędzi offline. Pokrycie89:10PASS,2PASS_FUNCTIONAL,1COMPLETE,76NOT_RUN.
+Starsze startupERROR/ch11STRFAIL pozostają zachowane. Nie używaj EEPROM1803 jako UID.
+
+Właściciel potwierdził RJ45 CFD1–4 do DIO slot7, LVDS-HDMI do slot6 i SFP0 doLAN.
+AKTYWNA partia5 (nie uruchamiaj równolegle sprzętu; trzyma canonical leases):
+`/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T160914Z-ethernet-batch-909a58be/result.json`.
+Plan `setup/20261126T160258Z-ethernet-plan-c6dbf86b`, nowa konfiguracja timing-lpm.
+Endpoint Kasli192.168.2.241 musi przejść dwukierunkowy challenge UART/IPbus;
+PM12 pozostaje przez translator192.168.2.240. HDMI held, mapowanie portów odkrywane.
+LHC40.0787MHz, sampler24×ref961.8888MHz (ABI960MHz, jawna konwersja bez zapisuPLL).
+Wspólne timing_fixture/fixture_batch/phase_scan, surowe UDP/bufory, dokładny rollback.
+Źródła testowane130acceptance+14phase; nie edytuj źródeł załadowanych przez aktywny
+TDC runner, bo końcowa kontrola hash je odrzuci. Indeks: evidence-board2-ethernet-20261126/index.json.
+
 ## 26 listopada 2026 — ADC1 PASS, partia CFD1–4/SMU aktywna
 
 Trzecia partia LHC zakończona COMPLETE: discovery3/3PASS, transport24/24PASS,
