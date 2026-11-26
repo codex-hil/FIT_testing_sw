@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "name": "pm12-lhc-lpm-20261126",
+  "board_uid": "PM12-K7-2A17A1B40221242B",
+  "fpga": "xc7k160tffg676-3",
+  "transceiver": "GTXE2_CHANNEL",
+  "rx_equalization_mode": "lpm",
+  "mode_control": "RXLPMEN tied to VCC from FPGA configuration",
+  "reference_mhz": 40.0787,
+  "link_speed_bps_nominal": 1202361000,
+  "expected_build_id": "ff2f746c",
+  "pm_bitstream": "/srv/codex-hil-nvme/pm12-default-lpm-20261126/pm/artifacts/pm12_ipbus_adc.bit",
+  "pm_bit_sha256": "afb18955d2b6fa6274d4572b7cd274190dc56d83e6606428b80fc4fe8b339942",
+  "qualification": "/srv/codex-hil-nvme/pm12-default-lpm-20261126/pm/qualification.json",
+  "kasli_bit_sha256": "88a5fed3410443ef1fe64c94c6e428c6447408ed66eefc535337d171bc3dd6eb",
+  "kasli_qualification": "/srv/codex-hil-nvme/pm12-default-lpm-20261126/kasli/qualification.json",
+  "startup_policy": "Record first request separately; explicit discovery before graded traffic. Do not relax endpoint identity challenge.",
+  "evidence": "/home/codex-hil/lab-instruments/reports/pm12-default-lpm-20261126/README.md",
+  "qualification_scope": "89850/89850 steady-state requests in600s; first pair passed2/3 configurations. Cold power and NVM autoboot not qualified.",
+  "nonvolatile_programming": false
+}

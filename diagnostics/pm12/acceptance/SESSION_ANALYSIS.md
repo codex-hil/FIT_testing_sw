@@ -1,0 +1,97 @@
+# Session analysis and partial report exports
+
+Use the existing campaign adapters directly on a guarded board_session. They
+recognize `session.json`, require an explicitly registered native measurement,
+check UID/channel, complete wrapper status, physical identities before/after,
+declared routes and FPGA build, then reuse the existing raw validators and
+analyses. An EEPROM number alone never binds data to a board.
+
+```sh
+PY diagnostics/pm12/acceptance/campaign_adapters.py adc-dc \
+  --source ADC_MEASUREMENT/native --root SESSION --batch session --out NEW_DC
+PY diagnostics/pm12/acceptance/campaign_adapters.py adc-lines \
+  --source ADC_MEASUREMENT/native --root SESSION --batch session --out NEW_LINES
+PY diagnostics/pm12/acceptance/campaign_monitor_adapter.py \
+  --source MONITOR_MEASUREMENT/native --root SESSION --batch session --out NEW_MONITORS
+PY diagnostics/pm12/acceptance/campaign_smu_adapter.py \
+  --source DAC_MEASUREMENT/native --root SESSION --batch session --out NEW_DACS
+```
+
+`PY` is `/srv/codex-hil-nvme/tool-venvs/fit-measurements/bin/python`. The legacy
+campaign-root interface remains supported; `--batch session` is only a placeholder
+when a guarded session root is supplied. The adapters do not access hardware.
+Factory fixture labels remain null when not independently established.
+
+Normalized data include raw acquisition copies, guarded session-parent records,
+station configuration and portable analysis-source dependencies. ADC numerical
+metrics, curves and acceptance decisions come from the shared ADC raw validator,
+line-state analysis and regression/FFT code. The FFT timebase is explicitly
+assumed from the recorded2×LHC reference, not a calibrated frequency measurement.
+Applied phase code and decoder sample window are explicit in the receipt.
+Four-phase-removed RMS is a separate statistic from total RMS; neither is a
+calibrated ADC-only noise qualification. Do not replace one with the other.
+
+Build a partial report package with explicit case selection:
+
+```sh
+python3 diagnostics/pm12/acceptance/session_board_export.py \
+  --session SESSION --measurement TRANSPORT_MEASUREMENT --out NEW_RELEASE \
+  --case-receipt adc-dc:1=NEW_DC/campaign-result.json \
+  --case-receipt adc-lines:1=NEW_LINES/campaign-result.json \
+  --related CLOSED_BATCH --related PREPARED_PLAN --related CLOSED_COHERENCY_ANALYSIS
+```
+
+Add `cfd-monitor:N` and `cfd-dacs:N` receipts per channel after their analyses.
+Additional receipts must match the exact case/test/channel/UID and cannot replace
+board checks. All89 cases remain present; other cases stay NOT_RUN. Complete
+sensor observations are COMPLETE, not numerical acceptance. Error batches,
+initial request failures and failed coherency analyses included via `--related`
+remain explicit open items, including when a later independent repeat passes.
+The shared dossier exporter produces `measurements.json`, `coverage.csv` and
+`series.csv`. No report-only calculations or converters are needed.
+
+For offline replay, extract a selected case with `dossier.py extract`. Recreate
+the extracted `session/` at `REPLAY/BOARD_UID/ORIGINAL_SESSION_NAME` (the session
+loader checks the UID directory), then run its normalized case's bundled
+`analysis-sources/campaign_adapters.py` with that copied session and native data.
+The analysis sources include their dependencies; no original checkout, hardware,
+network, Vivado or conversation context is needed. Numerical Python dependencies
+are the same report environment noted above. Direct raw revalidation also uses
+the bundled `validate_adc_lines.py` and `adc_decode.py`.
+
+Second-board ADC1 validation on2026-11-26:34captures/139264raw words,17points/bank,
+phase0, before-str. DC and adjacent-line checks A/B PASS under their stated
+functional criteria; not a dense257-point or calibrated INL/DNL qualification.
+DC/line receipt JSON reproduced byte-identically from a copied session and
+bundled tools before packaging. Later normalized v2 adds explicit phase/window
+metadata without changing the data or numerical results; previous versions kept.
+
+## SMU fitting and final-state checks
+
+Use `station_config.py --shared-monitors-force-local --smu-host CURRENT_IP
+--smu-serial EXPECTED_SERIAL` only after the owner confirms common monitor wiring
+to ForceHI/LO without remote Sense. It creates a new config and adds the canonical
+`b2910bl-SERIAL` lease. Default configurations do not declare that connection.
+Driver identity is verified before any configuration/write to the instrument.
+
+The observed B2910BL MY63320299 is at192.168.2.5, MAC80:09:02:1e:82:d6 (fresh SCPI
+and neighbor confirmation). Old192.168.2.19 is RFSP9T and was rejected before
+writes. Treat addresses as hints and recheck identity. No DHCP/host settings were
+changed. `fixture_batch.py` now runs shared `smu_finish_state.py` after DAC sweeps,
+with explicit serial/endpoint arguments, preserving its OFF/HIZ/0A/local-sense,
+all-monitor-inhibit and TCA-mask readback before closing the measurement manifest.
+
+## Publication after endpoint changes
+
+`publish_release.py --host CURRENT_HOST` overrides only this attempt; private
+credential files stay unchanged. Use `--verify-existing RELATIVE_ARCHIVE
+--verify-existing-sha256 TRUSTED_SHA256` to read back known existing content
+before allowing upload to a newly observed endpoint. Failures get separate
+JSON receipts and never become verified remote copies.
+
+Current verified report server:192.168.2.18, neighbor MACd0:37:45:44:7a:dc plus
+byte-exact existing boundary archive SHA31836438635ef1e61bd41a4088de49001ef76925475a4fcf6725f2231ef82a76.
+The new ADC1 package was uploaded and read back PASS at
+`\\192.168.2.18\codex-hil\ALICE\PM12-test-reports\PM12-K7-2A17A1B40221242B\lhc-adc01-preliminary-20261126-v1`.
+Its SHA256 is `c06b53aa94d3eba0c3d8734dce4aab334c866d44eaea200f9b3d3e9ca1c1ee81`.
+Old192.168.2.6 refused the earlier connection; that attempt remains an error.

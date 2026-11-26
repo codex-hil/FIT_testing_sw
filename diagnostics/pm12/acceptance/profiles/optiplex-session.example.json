@@ -260,7 +260,7 @@
   "fitting_note": "Declare actual physical modules/USB connections after enrollment",
   "shared_monitors_connected": false,
   "smu_sense": null,
-  "smu_host": "192.168.2.19",
+  "smu_host": "192.168.2.5",
   "smu_serial": "MY63320299",
   "phase_settle_s": 1.0,
   "verify_endpoints": true

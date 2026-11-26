@@ -57,6 +57,8 @@ def prepare(station,profile,root):
     for name in ('qualification','kasli_qualification'):shutil.copy2(p[name],artifacts/(name+'.json'))
     tools=out/'sources';tools.mkdir()
     runtime_sources={}
+    for path in [b.HERE/'fixture_batch.py',*[b.PM/'cfd_simulator'/name for name in ('smu_monitor_scan.py','smu_dac_sweep.py','smu_finish_state.py','smu_voltage.py')]]:
+        shutil.copy2(path,tools/path.name);runtime_sources[str(path.resolve())]=b.sha(path)
     shutil.copy2(b.HERE/'lhc_link_status.py',tools/'lhc_link_status.py')
     runtime_sources[str((b.HERE/'lhc_link_status.py').resolve())]=b.sha(b.HERE/'lhc_link_status.py')
     for path in [Path(__file__),b.HERE/'ipbus_trace.py',b.HERE/'lhc_clock_check.py',b.HERE/'analyze_transport.py',b.HERE/'board_session.py',b.HERE/'boundary.py',b.HERE/'station.py',b.HERE/'identity.py',b.HERE/'identity.tcl',b.HERE/'lease.py',b.HERE/'transport_check.py',b.HERE/'link_profile.py',b.PM/'test_board.py',b.PM/'adc/tools/common.tcl',b.PM/'adc/tools/load_fpga.tcl',b.PM/'ipbus_adc/client.py',b.PM/'ipbus_adc/adc_decode.py',*[Path(cfg['kasli_root'])/'host'/name for name in ('lhc_reference.py','device.py','hardware_test.py')],*[Path(cfg['console_tools'])/name for name in ('pm12_console_regression.py','pm12_power.py')],Path('/home/codex-hil/lab-instruments/tools/pm12-eye-scan/load_diagnostic.py')]:
@@ -87,6 +89,15 @@ def verify(out):
     if b.uid(b.read(out/'station.json'))!=r['board_uid']:raise ValueError('Wrong batch UID')
     udp=summarize(out/'ipbus-udp.jsonl') if (out/'ipbus-udp.jsonl').exists() else None
     if r.get('udp_summary') and udp!=r['udp_summary']:raise ValueError('Raw UDP counts differ')
+    if r.get('lhc_clock_check'):
+        from lhc_clock_check import analyze
+        cfg=b.read(out/'station.json')['measurement_configuration']
+        clock=analyze(r['lhc_clock_check']['samples'],cfg['reference_mhz'],cfg['kasli_reference_multiplier'])
+        if clock!=r['lhc_clock_check']:raise ValueError('Clock counter reanalysis differs')
+    for key in ('pm_after_failed_discovery','pm_after_followup'):
+        if key in r:
+            from lhc_link_status import decode_pm
+            if [dict(index=row['index'],**decode_pm(row['raw'])) for row in r[key]]!=r[key]:raise ValueError('Passive PM reanalysis differs')
     return dict(board_uid=r['board_uid'],integrity='PASS',acquisition=r['status'],udp_summary=udp,
                 note='Integrity is not analog acceptance; preflight timeout remains an error observation')
 
@@ -135,9 +146,12 @@ def preflight(planroot,root):
         r['finished_utc']=b.now();b.write(out/'result.json',r);b.write(out/'files.sha256.json',b.files(out))
     print(json.dumps(dict(path=str(out),**r),indent=2));return r
 
-def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phase=0,adc_window='before-str',startup_probe=False):
+def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phase=0,adc_window='before-str',startup_probe=False,fixture_kinds=()):
     if not allow_clock_bypass:raise ValueError('Explicit temporary Kasli clock-bypass authorization required')
     planroot,p,cfg=validate(planroot)
+    if fixture_kinds:
+        from fixture_batch import validate_config
+        for kind in fixture_kinds:validate_config(cfg,kind)
     if adc_channel is not None:
         # Validate declared wiring, sample window and voltage-grid size offline.
         b.plan(cfg,'adc',adc_channel,Path('/tmp/validate-only'),adc_window,adc_points,None)
@@ -251,6 +265,14 @@ def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phas
                                     r['adc']=b.measure(session,'adc',adc_channel,adc_phase,adc_window,adc_points,None)
                                     r['session_integrity']=b.verify(session);save()
                                     if r['adc']['status']!='COMPLETE':raise ValueError('ADC acquisition did not complete; failed raw data retained')
+                                for kind in fixture_kinds:
+                                    if cancellation['signal'] is not None:raise InterruptedError('Cancelled before '+kind)
+                                    from fixture_batch import run as fixture
+                                    r.setdefault('fixture_results',[]).append(dict(kind=kind,status='STARTED'));save()
+                                    r['fixture_results'][-1]['result']=fixture(session,kind,100)
+                                    r['fixture_results'][-1]['status']=r['fixture_results'][-1]['result']['status']
+                                    r['session_integrity']=b.verify(session);save()
+                                    if r['fixture_results'][-1]['status']!='COMPLETE':raise ValueError('Fixture '+kind+' failed; raw/cleanup records retained')
                             finally:
                                 d.write(0x120,0);d.close()
                     except BaseException as error:
@@ -288,6 +310,7 @@ if __name__=='__main__':
     parser.add_argument('--adc-phase',type=int,default=0)
     parser.add_argument('--adc-window',choices=['before-str','str-rise'],default='before-str')
     parser.add_argument('--startup-probe',action='store_true',help='On discovery failure, observe native status and preserve10 separate follow-up reads; never reset PHY')
+    parser.add_argument('--fixture-kind',choices=['monitors','dacs'],action='append',default=[])
     a=parser.parse_args()
     if a.action=='verify':
         if not a.batch:parser.error('--batch required')
@@ -298,5 +321,5 @@ if __name__=='__main__':
         prepare(a.station,a.profile,a.root)
     else:
         if not a.plan or not a.root:parser.error('--plan and --root required')
-        result=preflight(a.plan,a.root) if a.action=='preflight' else run(a.plan,a.root,a.allow_kasli_clock_bypass,a.adc_channel,a.adc_points,a.adc_phase,a.adc_window,a.startup_probe)
+        result=preflight(a.plan,a.root) if a.action=='preflight' else run(a.plan,a.root,a.allow_kasli_clock_bypass,a.adc_channel,a.adc_points,a.adc_phase,a.adc_window,a.startup_probe,a.fixture_kind)
         raise SystemExit(0 if result['status']=='COMPLETE' else 1)

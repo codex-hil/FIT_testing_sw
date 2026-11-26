@@ -8,7 +8,8 @@ import statistics
 import sys
 from pathlib import Path
 from campaign import Campaign, read, write, digest
-CFD=Path(__file__).resolve().parents[1]/'cfd_simulator'
+HERE=Path(__file__).resolve().parent;CFD=HERE.parent/'cfd_simulator'
+if not CFD.exists():CFD=HERE
 sys.path.insert(0,str(CFD))
 from validate_smu_dacs import validate as validate_native
 from smu_voltage import parse_voltage
@@ -56,11 +57,21 @@ def normalize(source,output,root,bid):
     read_replies=[parse_voltage(item['reply']) for item in report['commands'] if item.get('query')=='READ?']
     expected_reads=[tuple(s) for p in preflight for s in p['samples']]+[(r['volts'],r['instrument_time'],r['status']) for r in report['measurements']]
     if read_replies!=expected_reads:raise ValueError('Fresh READ receipts disagree with samples')
-    c=Campaign(root)
-    with c.locked():
-        directory,batch=c.batch(bid);c.check_identity(directory,batch);cfg=read(directory/'station.json')
-        if set(report['connected_modules'])!=set(batch['channels']):raise ValueError('Incomplete fitted monitor inventory')
-        uid=c.data['board_uid'];assignments=batch['assignments']
+    session_context=None
+    if (Path(root)/'session.json').is_file():
+        from fixture_batch import offline_context
+        directory,state,cfg,wrapped=offline_context(root,source,'dacs');session_context=directory
+        uid=state['board_uid'];assignments={str(ch):None for ch in wrapped['channels']}
+        if set(report['connected_modules'])!=set(wrapped['channels']):raise ValueError('Incomplete fitted monitor inventory')
+        if cfg['smu_serial'] not in report['identity'].split(','):raise ValueError('DAC SMU identity differs from station')
+        build=state['identity']['fpga_ipbus_identity'][2]
+    else:
+        c=Campaign(root)
+        with c.locked():
+            directory,batch=c.batch(bid);c.check_identity(directory,batch);cfg=read(directory/'station.json')
+            if set(report['connected_modules'])!=set(batch['channels']):raise ValueError('Incomplete fitted monitor inventory')
+            uid=c.data['board_uid'];assignments=batch['assignments']
+        build=read(directory/'identity.json')['identity']['fpga_ipbus_identity'][2]
     output.mkdir(parents=True,exist_ok=False)
     for ch in report['scanned_modules']:
         destination=output/f'ch{ch:02d}';shutil.copytree(source,destination/'acquisition')
@@ -70,8 +81,11 @@ def normalize(source,output,root,bid):
             sources.append('acquisition/'+name)
         sources.append('acquisition/post-cleanup-source.py')
         (destination/'analysis-sources').mkdir()
-        for path in [Path(__file__),CFD/'validate_smu_dacs.py',CFD/'smu_voltage.py']:
+        for path in [Path(__file__),CFD/'validate_smu_dacs.py',CFD/'smu_voltage.py',*[HERE/name for name in ('campaign.py','fixture_batch.py','board_session.py','identity.py','lease.py')]]:
             shutil.copy2(path,destination/'analysis-sources'/path.name);sources.append('analysis-sources/'+path.name)
+        if session_context is not None:
+            from fixture_batch import archive_session_context
+            sources+=archive_session_context(session_context,source,destination)
         curves=[];metrics=[];analysis={}
         for dac in 'BCD':
             result=analyze_curve([r for r in rows if int(r['pm_channel'])==ch and r['dac']==dac],dac);analysis[dac]=result
@@ -80,7 +94,7 @@ def normalize(source,output,root,bid):
                 metrics.append(dict(name='dac_'+dac+'_'+name,value=result[name],unit='%' if name.endswith('percent') else 'V'))
         checks=dict(pass_=all(a['pass_'] for a in analysis.values()),physical_channel=ch,native=native,curves=analysis)
         write(destination/'validation.json',checks)
-        hardware=dict(pm_build=f"{read(directory/'identity.json')['identity']['fpga_ipbus_identity'][2]:08x}",kasli_build=dict(ABI='CFD4',expected_bit_sha256=cfg['measurement_configuration']['kasli_bit_sha256']),
+        hardware=dict(pm_build=f'{build:08x}',kasli_build=dict(ABI='RPH1' if session_context else 'CFD4',expected_bit_sha256=cfg['measurement_configuration']['kasli_bit_sha256']),
                       clock_profile=dict(reference_mhz=cfg['measurement_configuration']['reference_mhz'],adc_rate='2x reference',kasli_rate='3x reference'),cpld_gate_mode='original INTA/INTB enabled, nominal20MHz')
         receipt=dict(mode='LIVE',test='cfd-dacs',board_uid=uid,channel=ch,fixture_id=assignments[str(ch)],measured_utc=report['started_utc'],status='PASS' if checks['pass_'] else 'FAIL',
                      protocol=dict(method='shared-monitor-SMU-BCD-v1',hardware_configuration=hardware,instrument_identity=report['identity'],sense='Force HI/LO, local',source_current_A=0,source_range_A=1e-6,voltage_range_V=20,nplc=1,settling_s=.1,points=101,repeats=3,limits=LIMITS,post_scan_verification='SMU OFF/HIZ, four monitor muxes inhibited, explicit TCA masks0'),

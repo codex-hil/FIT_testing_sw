@@ -15,18 +15,19 @@ from labinstruments.transport import Transport
 from labinstruments.drivers import Driver
 
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--directory',type=Path,required=True);p.add_argument('--connected',nargs=4,type=int,required=True);a=p.parse_args()
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--directory',type=Path,required=True);p.add_argument('--connected',nargs=4,type=int,required=True)
+ p.add_argument('--board-serial',default='1803');p.add_argument('--smu-host',default='192.168.2.19');p.add_argument('--smu-serial',default='MY63320299');a=p.parse_args()
  assert len(set(a.connected))==4 and all(1<=ch<=12 for ch in a.connected)
  path=a.directory/'post-cleanup.json';assert not path.exists()
  report=dict(pass_=False,started_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),connected_modules=a.connected)
  source=a.directory/'post-cleanup-source.py';source.write_text(Path(__file__).read_text())
  try:
   with contextlib.ExitStack() as st:
-   for n in sorted(['atmel-ice-J41800043065','pm12-210249A73E43','kasli-diot-00001','b2910bl-MY63320299']):st.enter_context(acquire(Path.home()/'.cache'/(n+'.lock')))
-   io=st.enter_context(Transport(dict(kind='tcp',host='192.168.2.19',port=5025,timeout=8,delay=.01)))
-   d=Driver(io,'b2910bl','MY63320299');report['identity']=d.identify();d.off()
+   for n in sorted(['atmel-ice-J41800043065','pm12-210249A73E43','kasli-diot-00001','b2910bl-'+a.smu_serial]):st.enter_context(acquire(Path.home()/'.cache'/(n+'.lock')))
+   io=st.enter_context(Transport(dict(kind='tcp',host=a.smu_host,port=5025,timeout=8,delay=.01)))
+   d=Driver(io,'b2910bl',a.smu_serial);report['identity']=d.identify();d.off()
    u=st.enter_context(console(dict(uart='/dev/serial/by-id/usb-Prolific_Technology_Inc._USB-Serial_Controller-if00-port0')))
-   report['pgood']=wait_power_good(u,capture);report['mcu']=capture(u,'RS');require_serial_reply(report['mcu']['reply'],'1803');bus=ConsoleI2C(u,capture)
+   report['pgood']=wait_power_good(u,capture);report['mcu']=capture(u,'RS');require_serial_reply(report['mcu']['reply'],a.board_serial);bus=ConsoleI2C(u,capture)
    report['tca_before']={str(addr):bus.mux(addr) for addr in (0x70,0x71)};pins={}
    for ch in a.connected:
     with bus.routed(*afe_route(ch)):

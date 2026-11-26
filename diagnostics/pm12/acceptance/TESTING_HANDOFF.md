@@ -1,3 +1,28 @@
+## 26 listopada 2026 — ADC1 PASS, partia CFD1–4/SMU aktywna
+
+Trzecia partia LHC zakończona COMPLETE: discovery3/3PASS, transport24/24PASS,
+koherencja24/24PASS; ADC1 A/B17punktów w fazie0/before-str,34bufory i139264raw
+words zweryfikowane wspólnym dekoderem; DC i linie PASS według jawnego wspólnego
+kryterium funkcjonalnego (nie kalibrowana INL/DNL). Stan końcowy przywrócony PASS.
+Pakiet: `releases/20261126-lhc-adc01-preliminary-v1` pod root UID…242B wNVMe.
+Dossier/measurements.json/coverage.csv/series.csv:89pól,2PASS+2PASS_FUNCTIONAL+
+1COMPLETE+84NOT_RUN. Archiwum/readback PASS; kopia SMB teraz na192.168.2.18
+(neighbor MACd0:37:45:44:7a:dc i odczyt trusted starego archiwum SHA potwierdzone).
+Nie używaj starego192.168.2.6 bez ponownego potwierdzenia tożsamości.
+
+Właściciel potwierdził wspólny monitor czterech CFD na SMU ForceHI/LO bez Sense.
+SMU MY63320299 ma TERAZ192.168.2.5/MAC80:09:02:1e:82:d6, świeży SCPI IDN PASS.
+Stare192.168.2.19 odpowiada jakoRFSP9T; guard odrzucił identyfikację przed zapisami.
+Nowa konfiguracja: `configurations/20261126-cfd01-04-usb01-smu005-force-lpm.json`.
+
+AKTYWNA partia4 pod canonical board/Kasli/ICE/SMU leases:
+`/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T152642Z-ethernet-batch-dc39c24b/result.json`.
+Zakres: monitory8wejść×3 oraz DAC B/C/D101kodów×3 naCFD1–4; SMU0A/localForce,
+wyjścieOFF/HIZ i wszystkie muxy inhibit na końcu. NadalLHC40.0787MHz/Kasli3×LHC/
+matchedLPM; bez PLLdivider/MCU/CPLD/NVM. Bez równoległego sprzętu/resetów.
+Aktualny indeks: [evidence-board2-ethernet-20261126/index.json](evidence-board2-ethernet-20261126/index.json).
+Starszy startupERROR i ch11STRFAIL są zachowane; powtórka ich nie usuwa.
+
 ## 26 listopada 2026 — LHC Ethernet: partia1 zamknięta, partia3 aktywna
 
 Właściciel jawnie zatwierdził tymczasowy bypass CKIN1 Kasli + parę SRAM LPM,

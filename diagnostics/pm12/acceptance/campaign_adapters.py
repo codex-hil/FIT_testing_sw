@@ -11,6 +11,7 @@ import struct
 import sys
 from campaign import Campaign,read,write,digest
 HERE=Path(__file__).resolve().parent;CFD=HERE.parent/'cfd_simulator'
+if not CFD.exists():CFD=HERE # Packaged offline analysis-sources layout.
 sys.path[:0]=[str(CFD),str(HERE.parent/'ipbus_adc')]
 from adc_decode import decode
 from adc_line_test import analyze_report
@@ -18,7 +19,27 @@ from validate_adc_lines import validate as validate_adc_raw
 from integrator_analysis import integration_pair
 
 
-def context(root,bid,channel,pm_build=0xc7c42d28):
+def context(root,bid,channel,pm_build=0xc7c42d28,source=None):
+    if (Path(root)/'session.json').is_file():
+        import board_session as session
+        directory,state,cfg=session.load_session(root);session.verify(directory)
+        if source is None:raise ValueError('Explicit native ADC source required for session normalization')
+        source=Path(source).resolve();parent=source.parent
+        if source.name!='native' or not parent.is_relative_to(directory) or str(parent.relative_to(directory)) not in state['measurements']:
+            raise ValueError('ADC source is not an explicitly registered session measurement')
+        record=read(parent/'measurement.json')
+        if record['test']!='adc' or record['status']!='COMPLETE' or record['channel']!=channel or record['board_uid']!=state['board_uid']:
+            raise ValueError('ADC wrapper incomplete or belongs to another channel/UID')
+        if any(record[key]['uid']!=state['board_uid'] for key in ('identity_before','identity_after')):
+            raise ValueError('ADC physical identity mismatch')
+        expected=cfg['expected_build_id'];expected=int(expected,16) if isinstance(expected,str) else expected
+        if pm_build!=expected or cfg.get('stimulated_channel')!=channel or not cfg['channels'][str(channel)].get('analog_connected'):
+            raise ValueError('ADC build or declared USB routing mismatch')
+        hardware=dict(pm_build=f'{pm_build:08x}',kasli_build=dict(ABI='RPH1',expected_bit_sha256=cfg['measurement_configuration']['kasli_bit_sha256']),
+            clock_profile=dict(reference_mhz=cfg['measurement_configuration']['reference_mhz'],adc_rate='2x reference',kasli_rate='3x reference'),
+            cpld_gate_mode='original INTA/INTB enabled, nominal20MHz',rx_equalization_mode=cfg['measurement_configuration'].get('rx_equalization_mode'),
+            phase_code=record['phase_code'],sample_window=record['sample_window'])
+        return state['board_uid'],None,hardware # Fixture factory identity not independently established.
     c=Campaign(root)
     with c.locked():
         directory,batch=c.batch(bid);c.check_identity(directory,batch)
@@ -40,7 +61,7 @@ def copied_sources(raw_report,raw_directory,relative_prefix):
 def analysis_sources(output):
     target=output/'analysis-sources';target.mkdir()
     files=[]
-    for source in [Path(__file__),CFD/'adc_line_test.py',CFD/'validate_adc_lines.py',CFD/'integrator_analysis.py',HERE.parent/'ipbus_adc/adc_decode.py']:
+    for source in [Path(__file__),CFD/'adc_line_test.py',CFD/'validate_adc_lines.py',CFD/'integrator_analysis.py',Path(sys.modules['adc_decode'].__file__),*[HERE/name for name in ('campaign.py','board_session.py','identity.py','lease.py')]]:
         dest=target/source.name;shutil.copy2(source,dest);files.append(str(dest.relative_to(output)))
     return files
 
@@ -48,7 +69,8 @@ def analysis_sources(output):
 def adc(source,output,root,bid,kind):
     report=read(source/'scan/status.json');channel=report['channel']
     if report.get('bypass_inhibited'):raise ValueError('Inhibited-bypass diagnostic is not an ADC transfer qualification')
-    uid,fixture,hardware=context(root,bid,channel,report['fpga_identity'][2])
+    uid,fixture,hardware=context(root,bid,channel,report['fpga_identity'][2],source=source)
+    if hardware.get('sample_window',report.get('sample_window','before-str'))!=report.get('sample_window','before-str'):raise ValueError('ADC wrapper/native sampling windows differ')
     raw_check=validate_adc_raw(source/'scan')
     line=analyze_report(report)
     existing=read(source/'line-test.json')
@@ -56,7 +78,12 @@ def adc(source,output,root,bid,kind):
         raise ValueError('Line-test summary differs from raw-revalidated analysis')
     output.mkdir(parents=True,exist_ok=False);shutil.copytree(source,output/'acquisition')
     source_files=copied_sources(report,output/'acquisition/scan','acquisition/scan')+analysis_sources(output)
+    if (Path(root)/'session.json').is_file():
+        shutil.copytree(source.parent,output/'session-source',ignore=shutil.ignore_patterns('jtag-work','__pycache__'))
+        shutil.copy2(Path(root)/'station.json',output/'station.json')
+        source_files+=['station.json']+[str(path.relative_to(output)) for path in (output/'session-source').rglob('*') if path.is_file()]
     metrics=[];curves=[];dc_pass=report['pass'] and raw_check['pass']
+    sample_hz=hardware['clock_profile']['reference_mhz']*2*1e6
     for bank,label in enumerate('AB'):
         rows=sorted([r for r in report['measurements'] if r['bank']==bank and r['injection_bank']==bank],key=lambda r:r['diff_setpoint_v'])
         if len(rows)<16:raise ValueError('Insufficient transfer points')
@@ -79,8 +106,8 @@ def adc(source,output,root,bid,kind):
             transform=np.fft.rfft(ac);amplitudes=abs(transform)*np.sqrt(2)/n
             amplitudes[0]/=np.sqrt(2);amplitudes[-1]/=np.sqrt(2)
             if not np.isclose(sum(amplitudes**2),np.mean(ac**2),rtol=1e-9,atol=1e-9):raise ValueError('FFT power normalization error')
-            curves.append(dict(name='zero_input_fft',bank=label,x_unit='Hz (assumed sample rate)',y_unit='code RMS/bin',x=np.fft.rfftfreq(n,1/80157400).tolist(),y=amplitudes.tolist()))
-            curves.append(dict(name='zero_input_time',bank=label,x_unit='ns (local capture origin)',y_unit='code',x=(np.arange(40)*1e9/80157400).tolist(),y=values[:40].tolist()))
+            curves.append(dict(name='zero_input_fft',bank=label,x_unit='Hz (assumed sample rate)',y_unit='code RMS/bin',x=np.fft.rfftfreq(n,1/sample_hz).tolist(),y=amplitudes.tolist()))
+            curves.append(dict(name='zero_input_time',bank=label,x_unit='ns (local capture origin)',y_unit='code',x=(np.arange(40)*1e9/sample_hz).tolist(),y=values[:40].tolist()))
 
         else:
             supported=sum(sum(pair['supported']) for pair in line['banks'][label]['adjacent_pairs'])
@@ -94,7 +121,8 @@ def adc(source,output,root,bid,kind):
                 measured_utc=report['started_utc'],status='PASS' if passed else 'FAIL',
                 protocol=dict(method='direct-ADC-DC-v1' if kind=='adc-dc' else 'adjacent-pair-states-v1',hardware_configuration=hardware,
                               stimulus_points_per_bank=len(rows),commanded_range_V=[rows[0]['diff_setpoint_v'],rows[-1]['diff_setpoint_v']],common_mode_V=report['common_mode_v'],dac_channels=report['dac_channels'],
-                              fit_interval_V=[-.8,.8],fft_sample_rate_assumed_Hz=80157400,integrator_input_dac_channels=report.get('integrator_dac_channels',[2,3]),integrator_input_parked_V=[report['dac_initial_setpoints'][i] for i in report.get('integrator_dac_channels',[2,3])]),
+                              phase_code=hardware.get('phase_code'),sample_window=report.get('sample_window','before-str'),
+                              fit_interval_V=[-.8,.8],fft_sample_rate_assumed_Hz=sample_hz,integrator_input_dac_channels=report.get('integrator_dac_channels',[2,3]),integrator_input_parked_V=[report['dac_initial_setpoints'][i] for i in report.get('integrator_dac_channels',[2,3])]),
                 source_files=source_files,validation=[dict(file='validation.json',key='adc_dc_pass' if kind=='adc-dc' else 'adc_line_pass',equals=True)],
                 channel_checks=[dict(file='acquisition/scan/status.json',key='channel')],
                 connections=dict(usb_input='J8',stimulus_channel=channel,dac_channels=report['dac_channels'],mux_select_map=report.get('mux_select_map',[0,1])),metrics=metrics,curves=curves,

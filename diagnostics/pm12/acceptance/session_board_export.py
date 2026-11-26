@@ -23,7 +23,7 @@ def matrix():
         (f'{test}:{ch}', test, ch) for test in CHANNEL for ch in range(1, 13)]
 
 
-def build(session, measurement, out, related=()):
+def build(session, measurement, out, related=(), additional=()):
     session, state, cfg = b.load_session(session)
     b.verify(session)
     measurement = Path(measurement).resolve()
@@ -57,7 +57,7 @@ def build(session, measurement, out, related=()):
         if item.get('status')=='ERROR':related_findings.append('Related batch ERROR: '+path.name+'; '+item.get('error','see raw receipt'))
         if item.get('startup_first_request_passed') is False:related_findings.append('First startup request failed in '+path.name+'; later discovery never qualifies first-startup reliability')
         if item.get('buffer_coherency')=='FAIL':
-            related_findings.extend('ADC buffer coherency ch'+str(row['channel'])+' bank'+str(row['bank'])+': '+row['coherency']+'; '+row.get('error','see raw evidence') for row in item['channels'] if row['coherency']!='PASS')
+            related_findings.extend('Retained analysis '+path.name+': ADC buffer coherency ch'+str(row['channel'])+' bank'+str(row['bank'])+': '+row['coherency']+'; '+row.get('error','see raw evidence') for row in item['channels'] if row['coherency']!='PASS')
         target=source/'related'/path.name
         shutil.copytree(path,target,ignore=shutil.ignore_patterns('jtag-work','__pycache__'))
         related_records.append(dict(path=str(target.relative_to(source)),manifest_sha256=b.sha(path/'files.sha256.json')))
@@ -74,6 +74,17 @@ def build(session, measurement, out, related=()):
     (source / 'git-diff.patch').write_bytes(subprocess.check_output(['git', 'diff', '--binary'], cwd=repo))
     b.write(source / 'provenance.json', provenance)
     required = matrix()
+    extra={}
+    for entry in additional:
+        case,path=entry.split('=',1);path=Path(path).resolve()
+        if case in extra or case not in {row[0] for row in required}:raise ValueError('Unknown/duplicate explicit additional case')
+        item=b.read(path);test,channel=case.split(':',1)
+        if channel=='board':raise ValueError('Additional channel receipts cannot replace board checks')
+        if item.get('board_uid')!=state['board_uid'] or item.get('test')!=test or item.get('channel')!=int(channel):raise ValueError('Additional receipt UID/test/channel mismatch')
+        if out.is_relative_to(path.parent):raise ValueError('Output must be outside additional receipt source')
+        dest=source/'additional'/case.replace(':','-')
+        shutil.copytree(path.parent,dest,ignore=shutil.ignore_patterns('jtag-work','__pycache__'))
+        extra[case]=(item,str(dest.relative_to(source)),path.name)
     selections = []
     for case, test, channel in required:
         status = 'NOT_RUN'
@@ -103,6 +114,14 @@ def build(session, measurement, out, related=()):
                                     'provenance.json'],
                    'metrics': metrics, 'curves': [],
                    'scope': 'No boundary links, calibrated analog acceptance, BER, jitter or power fault injection'}
+        if case in extra:
+            item,prefix,filename=extra[case]
+            receipt=dict(item,method=item.get('method',item.get('protocol',{}).get('method')),
+                         basis='Explicit shared offline normalization selected for this case; see original method/limits',
+                         original_summary=prefix+'/'+filename,
+                         source_files=[prefix+'/'+name for name in item.get('source_files',[])]+[prefix+'/'+filename,'provenance.json'])
+            if not receipt['method']:raise ValueError('Additional receipt lacks method')
+            status=receipt['status'];basis=receipt['basis']
         b.write(source / relative, receipt)
         selections.append(dict(case=case, test=test, channel=channel, source=str(source.relative_to(out)),
                                receipt=relative, status=status, method=receipt['method'],
@@ -127,5 +146,6 @@ if __name__ == '__main__':
     p.add_argument('--measurement', type=Path, required=True)
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--related',type=Path,action='append',default=[],help='Explicit same-UID hashed batch/plan/analysis evidence')
+    p.add_argument('--case-receipt',action='append',default=[],help='Explicit case=normalized-receipt.json; no newest-file selection')
     a = p.parse_args()
-    print(json.dumps(build(a.session, a.measurement, a.out,a.related), indent=2))
+    print(json.dumps(build(a.session, a.measurement, a.out,a.related,a.case_receipt), indent=2))

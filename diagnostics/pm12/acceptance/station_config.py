@@ -13,6 +13,9 @@ import board_session as b
 def prepare(args):
     cfg = b.read(args.enrolled)
     b.uid(cfg)
+    if getattr(args, 'link_profile', None):
+        from link_profile import apply
+        cfg = apply(cfg, b.read(args.link_profile))
     fitted = args.fitted
     if len(set(fitted)) != len(fitted):
         raise ValueError('Duplicate fitted channels')
@@ -25,6 +28,13 @@ def prepare(args):
             raise ValueError('DAC routes must not overlap')
     cfg.update(fitted_channels=fitted, stimulated_channel=args.usb_channel,
                fitting_note=args.note, shared_monitors_connected=False, smu_sense=None)
+    if getattr(args,'shared_monitors_force_local',False):
+        if len(fitted)!=4:raise ValueError('Shared monitors require four explicitly fitted CFD channels')
+        cfg['smu_host']=args.smu_host or cfg.get('smu_host')
+        cfg['smu_serial']=args.smu_serial or cfg.get('smu_serial')
+        if not cfg['smu_host'] or not cfg['smu_serial']:raise ValueError('Explicit SMU endpoint and serial required')
+        cfg.update(shared_monitors_connected=True,smu_sense='local-force-0A')
+        cfg['run_leases']=sorted(set(cfg['run_leases'])|{'b2910bl-'+cfg['smu_serial']})
     for ch, route in cfg['channels'].items():
         connected = int(ch) == args.usb_channel
         route.update(analog_connected=connected, integrator_connected=connected, phase_lanes=[])
@@ -65,4 +75,7 @@ if __name__ == '__main__':
     p.add_argument('--schematic', type=Path)
     p.add_argument('--diagnostic-build', type=Path)
     p.add_argument('--note', required=True)
+    p.add_argument('--link-profile', type=Path, help='Reviewed link artifacts; no hardware or clock changes')
+    p.add_argument('--shared-monitors-force-local',action='store_true',help='Owner-confirmed common monitor wire to SMU Force HI/LO; local0A voltmeter')
+    p.add_argument('--smu-host');p.add_argument('--smu-serial')
     prepare(p.parse_args())

@@ -14,6 +14,25 @@ def validate_config(cfg,kind):
   if not cfg.get('smu_host') or not cfg.get('smu_serial'):raise ValueError('Explicit SMU endpoint/identity required')
  return fitted
 
+def offline_context(root,source,kind):
+ """Bind a native monitor/DAC result to its registered physical session parent."""
+ directory,state,cfg=b.load_session(root);b.verify(directory)
+ source=Path(source).resolve();parent=source.parent
+ if source.name!='native' or not parent.is_relative_to(directory) or str(parent.relative_to(directory)) not in state['measurements']:
+  raise ValueError('Native fixture source not explicitly registered in this session')
+ record=b.read(parent/'measurement.json');fitted=validate_config(cfg,kind)
+ if record['test']!=kind or record['status']!='COMPLETE' or record['board_uid']!=state['board_uid'] or set(record['channels'])!=set(fitted):
+  raise ValueError('Incomplete/mismatched fixture wrapper')
+ if any(record[key]['uid']!=state['board_uid'] for key in ('identity_before','identity_after')):raise ValueError('Fixture physical identity mismatch')
+ return directory,state,cfg,record
+
+def archive_session_context(directory,source,destination):
+ """Copy guarded parent data so normalization is reproducible without hardware."""
+ destination=Path(destination);source=Path(source)
+ shutil.copytree(source.parent,destination/'session-source',ignore=shutil.ignore_patterns('jtag-work','__pycache__'))
+ shutil.copy2(Path(directory)/'station.json',destination/'station.json')
+ return ['station.json']+[str(path.relative_to(destination)) for path in (destination/'session-source').rglob('*') if path.is_file()]
+
 def run(root,kind,intervals,settle=1.0):
  if not 1<=intervals<=1000:raise ValueError('Phase intervals1..1000')
  if not .01<=settle<=10:raise ValueError('Phase settle outside.01..10s')
@@ -66,6 +85,9 @@ def run(root,kind,intervals,settle=1.0):
      cmd=[cfg['python'],str(b.PM/'cfd_simulator'/script),'--out',str(out/'native'),'--connected',*map(str,fitted),'--board-serial',str(cfg['board_serial']),'--smu-host',cfg['smu_host'],'--smu-serial',cfg['smu_serial']]
      if kind=='dacs':cmd+=['--confirm-force-voltmeter']
      command(cmd)
+     if kind=='dacs':
+      command([cfg['python'],str(b.PM/'cfd_simulator/smu_finish_state.py'),'--directory',str(out/'native'),'--connected',*map(str,fitted),
+               '--board-serial',str(cfg['board_serial']),'--smu-host',cfg['smu_host'],'--smu-serial',cfg['smu_serial']])
     r['identity_after']=b.identity(cfg,out/'identity-after')['identity'];r['status']='COMPLETE'
    finally:
     if 'identity_after' not in r:r['identity_cleanup']=b.identity(cfg,out/'identity-cleanup')['identity']
