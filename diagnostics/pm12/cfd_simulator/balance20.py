@@ -71,6 +71,10 @@ def main():
   r['DNA']=read_dna(cfg,out);assert 'PM12-K7-'+r['DNA']==cfg['board_uid']
   c=Client();st.callback(c.close);r['fpga']=c.read(0,3);assert r['fpga']==[0x504d1202,0x10002,0xff2f746c]
   d=GatePhaseIPbusDevice();st.callback(d.close)
+  ref=cfg['measurement_configuration']['reference_mhz']
+  if not math.isfinite(ref) or not 35<=ref<=45:raise ValueError('Invalid configured reference')
+  r['gate_clock_conversion']=dict(advertised_sample_hz=d.sample_hz,configured_sample_hz=ref*24e6,calibrated=False)
+  d.sample_hz=ref*24e6;d.sample_ps=1e12/d.sample_hz
   r['hdmi_before']=[d.read(0x144),d.read(0x150)];assert r['hdmi_before'][0]==1 and r['hdmi_before'][1]&0xd==9
   gates=d.capture(4095,channels=cfg['channels'][str(a.afe)]['phase_lanes']);(out/'gates-normal.json').write_text(json.dumps(gates)+'\n')
   for row in gates['channels']:

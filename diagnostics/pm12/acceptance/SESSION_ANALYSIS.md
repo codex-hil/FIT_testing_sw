@@ -25,6 +25,16 @@ PY diagnostics/pm12/acceptance/campaign_timing_adapter.py gate-phase \
 campaign-root interface remains supported; `--batch session` is only a placeholder
 when a guarded session root is supplied. The adapters do not access hardware.
 Factory fixture labels remain null when not independently established.
+The optional `--fixture-kind balance` bounded acquisition reuses
+`production_integrator.py` and `balance20.py`, with fresh port discovery and
+explicit selected J6/DAC pair. It characterizes the selected channel at phase
+code32768, with100uV fine steps, common translation and independent returns;
+the commanded phase and input parking are restored by existing cleanup.
+Normalize its `BALANCE_MEASUREMENT/balance` with
+`campaign_balance_adapter.py --source PATH --root SESSION --out NEW_OUTPUT`.
+This replays the retained executed `plot_balance20.py` and decoder on raw
+buffers and requires exact equality with the native numerical summary. Its
+receipt is COMPLETE, not manufacturing PASS; no tolerances are invented.
 For session timing, the registered wrapper must be COMPLETE and its discovered
 physical port map must agree with the native captures. Paired-lane phase scans
 are replayed from every raw gzip through `phase_estimator.estimate`, with the

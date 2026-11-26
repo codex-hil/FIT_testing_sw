@@ -57,7 +57,7 @@ def prepare(station,profile,root):
     for name in ('qualification','kasli_qualification'):shutil.copy2(p[name],artifacts/(name+'.json'))
     tools=out/'sources';tools.mkdir()
     runtime_sources={}
-    timing_sources=[b.HERE/'timing_fixture.py',b.HERE/'board_check.py',b.HERE/'endpoint_binding.py',b.HERE/'bind_endpoint.tcl',b.PM/'cfd_simulator/phase_scan.py',b.PM/'tdc_live120/clock40/retest.py',b.PM/'system/hold_spi.py']
+    timing_sources=[b.HERE/'timing_fixture.py',b.HERE/'board_check.py',b.HERE/'endpoint_binding.py',b.HERE/'bind_endpoint.tcl',b.HERE/'production_integrator.py',b.PM/'cfd_simulator/balance20.py',b.PM/'cfd_simulator/plot_balance20.py',b.PM/'cfd_simulator/phase_scan.py',b.PM/'tdc_live120/clock40/retest.py',b.PM/'system/hold_spi.py']
     for path in timing_sources:
         shutil.copy2(path,tools/path.name);runtime_sources[str(path.resolve())]=b.sha(path)
     for path in [b.HERE/'fixture_batch.py',*[b.PM/'cfd_simulator'/name for name in ('smu_monitor_scan.py','smu_dac_sweep.py','smu_finish_state.py','smu_voltage.py')]]:
@@ -97,6 +97,10 @@ def verify(out):
         cfg=b.read(out/'station.json')['measurement_configuration']
         clock=analyze(r['lhc_clock_check']['samples'],cfg['reference_mhz'],cfg['kasli_reference_multiplier'])
         if clock!=r['lhc_clock_check']:raise ValueError('Clock counter reanalysis differs')
+    if r.get('private_clock_check'):
+        from lhc_clock_check import analyze_private
+        cfg=b.read(out/'station.json')['measurement_configuration']
+        if analyze_private(r['private_clock_check']['samples'],cfg['reference_mhz'])!=r['private_clock_check']:raise ValueError('Private clock window reanalysis differs')
     for key in ('pm_after_failed_discovery','pm_after_followup'):
         if key in r:
             from lhc_link_status import decode_pm
@@ -152,9 +156,10 @@ def preflight(planroot,root):
         r['finished_utc']=b.now();b.write(out/'result.json',r);b.write(out/'files.sha256.json',b.files(out))
     print(json.dumps(dict(path=str(out),**r),indent=2));return r
 
-def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phase=0,adc_window='before-str',startup_probe=False,fixture_kinds=(),repeat_of=None,repeat_reason=None):
+def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phase=0,adc_window='before-str',startup_probe=False,fixture_kinds=(),repeat_of=None,repeat_reason=None,load_order='kasli-first'):
     if not allow_clock_bypass:raise ValueError('Explicit temporary Kasli clock-bypass authorization required')
     planroot,p,cfg=validate(planroot)
+    if load_order not in ('kasli-first','pm-first'):raise ValueError('Unknown SRAM loading order')
     repeat=None
     if bool(repeat_of)!=bool(repeat_reason):raise ValueError('Repeat requires both original batch and reason')
     if repeat_of:
@@ -164,7 +169,7 @@ def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phas
     if fixture_kinds:
         from fixture_batch import validate_config
         for kind in fixture_kinds:validate_config(cfg,kind)
-    timing=any(kind in ('timing','phase') for kind in fixture_kinds)
+    timing=any(kind in ('timing','phase','balance') for kind in fixture_kinds)
     if timing and not cfg.get('kasli_sfp0_lan_connected'):raise ValueError('Confirm SFP0 LAN before Ethernet timing measurements')
     if adc_channel is not None:
         # Validate declared wiring, sample window and voltage-grid size offline.
@@ -174,7 +179,7 @@ def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phas
         if b.sha(path)!=sha:raise ValueError('Runtime source changed since plan: '+path)
     if socket.gethostname()!='greg-OptiPlex-3070':raise ValueError('Hardware belongs on owning Optiplex')
     out=directory(root,b.uid(cfg),'ethernet-batch');b.write(out/'station.json',cfg)
-    r=dict(board_uid=b.uid(cfg),status='RUNNING',started_utc=b.now(),plan=str(planroot),plan_manifest_sha256=b.sha(planroot/'files.sha256.json'),
+    r=dict(board_uid=b.uid(cfg),status='RUNNING',started_utc=b.now(),load_order=load_order,plan=str(planroot),plan_manifest_sha256=b.sha(planroot/'files.sha256.json'),
            temporary_clock_bypass_authorized=True,external_stimulation=False,adc_requested_channel=adc_channel,pm_changed=False,kasli_changed=False)
     if repeat:r['repeat_of']=repeat
     def save():b.write(out/'result.json',r)
@@ -219,21 +224,28 @@ def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phas
                 with clock_context:
                     try:
                         if cancellation['signal'] is not None:raise InterruptedError('Cancelled before fixture load')
-                        r['kasli_changed']=True;save();load_kasli('kasli-lpm')
+                        if load_order=='kasli-first':r['kasli_changed']=True;save();load_kasli('kasli-lpm')
                         r['pm_changed']=True;save();load_pm('pm-lpm',fds)
+                        if load_order=='pm-first':r['kasli_changed']=True;save();load_kasli('kasli-lpm')
                         with console(cfg) as uart:
                             r['console_lpm']=capture(uart,'RS');r['pll_observation']=capture(uart,'@PLL')
                         if 'PRIMARY' not in r['console_lpm']['reply'] or 'PLL LOCKED' not in r['console_lpm']['reply']:raise ValueError('PM reference not PRIMARY/locked')
-                        from lhc_clock_check import measure as measure_clock
+                        from lhc_clock_check import measure as measure_clock,measure_private
                         d=Bridge()
-                        try:r['lhc_clock_check']=measure_clock(d,cfg['measurement_configuration']['reference_mhz'],cfg['measurement_configuration']['kasli_reference_multiplier'])
+                        try:
+                            r['lhc_clock_check']=measure_clock(d,cfg['measurement_configuration']['reference_mhz'],cfg['measurement_configuration']['kasli_reference_multiplier'])
+                            r['private_clock_check']=measure_private(d,cfg['measurement_configuration']['reference_mhz'])
                         finally:d.close()
                         save()
                         if r['lhc_clock_check']['status']!='PASS':raise ValueError('Kasli clock does not match configured LHC ratio')
+                        if r['private_clock_check']['status']!='PASS':raise ValueError('Private GTP clocks do not match configured LHC ratio')
                         with record(out/'ipbus-udp.jsonl'):
                             import client
                             d=Bridge()
                             try:
+                                if timing:
+                                    from timing_fixture import check_endpoint
+                                    r['kasli_endpoint']={};save();check_endpoint(r['kasli_endpoint'],save,d)
                                 d.write(0x120,1)
                                 r['bridge_before_discovery']=bridge_snapshot(d);save()
                                 c=client.Client();c.s.settimeout(.25)
@@ -295,7 +307,7 @@ def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phas
                                 for kind in fixture_kinds:
                                     if cancellation['signal'] is not None:raise InterruptedError('Cancelled before '+kind)
                                     from fixture_batch import run as fixture
-                                    if kind=='timing':r['external_stimulation']=True
+                                    if kind in ('timing','balance'):r['external_stimulation']=True
                                     r.setdefault('fixture_results',[]).append(dict(kind=kind,status='STARTED'));save()
                                     r['fixture_results'][-1]['result']=fixture(session,kind,100)
                                     r['fixture_results'][-1]['status']=r['fixture_results'][-1]['result']['status']
@@ -347,8 +359,9 @@ if __name__=='__main__':
     parser.add_argument('--adc-phase',type=int,default=0)
     parser.add_argument('--adc-window',choices=['before-str','str-rise'],default='before-str')
     parser.add_argument('--startup-probe',action='store_true',help='On discovery failure, observe native status and preserve10 separate follow-up reads; never reset PHY')
-    parser.add_argument('--fixture-kind',choices=['monitors','dacs','timing','phase'],action='append',default=[])
+    parser.add_argument('--fixture-kind',choices=['monitors','dacs','timing','phase','balance'],action='append',default=[])
     parser.add_argument('--repeat-of',type=Path);parser.add_argument('--repeat-reason')
+    parser.add_argument('--load-order',choices=['kasli-first','pm-first'],default='kasli-first')
     a=parser.parse_args()
     if a.action=='verify':
         if not a.batch:parser.error('--batch required')
@@ -359,5 +372,5 @@ if __name__=='__main__':
         prepare(a.station,a.profile,a.root)
     else:
         if not a.plan or not a.root:parser.error('--plan and --root required')
-        result=preflight(a.plan,a.root) if a.action=='preflight' else run(a.plan,a.root,a.allow_kasli_clock_bypass,a.adc_channel,a.adc_points,a.adc_phase,a.adc_window,a.startup_probe,a.fixture_kind,a.repeat_of,a.repeat_reason)
+        result=preflight(a.plan,a.root) if a.action=='preflight' else run(a.plan,a.root,a.allow_kasli_clock_bypass,a.adc_channel,a.adc_points,a.adc_phase,a.adc_window,a.startup_probe,a.fixture_kind,a.repeat_of,a.repeat_reason,a.load_order)
         raise SystemExit(0 if result['status']=='COMPLETE' else 1)

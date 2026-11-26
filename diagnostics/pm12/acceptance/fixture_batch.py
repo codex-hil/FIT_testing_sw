@@ -12,7 +12,13 @@ def validate_config(cfg,kind):
  if kind in ('monitors','dacs'):
   if not cfg.get('shared_monitors_connected') or cfg.get('smu_sense')!='local-force-0A':raise ValueError('Explicit shared-monitor connection and Force0A voltmeter configuration required')
   if not cfg.get('smu_host') or not cfg.get('smu_serial'):raise ValueError('Explicit SMU endpoint/identity required')
- if kind in ('timing','phase') and not cfg.get('timing_connections_confirmed'):raise ValueError('Explicit timing cable confirmation required')
+ if kind in ('timing','phase','balance') and not cfg.get('timing_connections_confirmed'):raise ValueError('Explicit timing cable confirmation required')
+ if kind=='balance':
+  ch=cfg.get('stimulated_channel');route=cfg.get('channels',{}).get(str(ch),{})
+  if ch not in fitted or not route.get('integrator_connected'):raise ValueError('Explicit selected J6 integrator route required')
+  pair=route.get('integrator_dac_channels')
+  if not isinstance(pair,list) or len(pair)!=2 or len(set(pair))!=2 or any(type(v)is not int or v not in range(8) for v in pair):raise ValueError('Explicit distinct integrator DAC pair required')
+  if cfg.get('routing_backend','fixed')!='fixed':raise ValueError('Unsupported integrator routing backend')
  return fitted
 
 def offline_context(root,source,kind):
@@ -55,7 +61,7 @@ def run(root,kind,intervals,settle=1.0):
      import os
      env=dict(os.environ,FIT_IPBUS_TRACE_DIR=str(out/'ipbus-traces'/('command'+str(len(r['commands'])))))
      with (out/f'command{len(r["commands"]):02d}.log').open('w') as log:subprocess.run(cmd,env=env,stdout=log,stderr=subprocess.STDOUT,pass_fds=fds,check=True)
-    if kind in ('timing','phase'):
+    if kind in ('timing','phase','balance'):
      from station import console
      m=load_timing();mapping={};discovery=out/'discovery';discovery.mkdir()
      with contextlib.ExitStack() as st:
@@ -80,7 +86,14 @@ def run(root,kind,intervals,settle=1.0):
          result=m.run(d,c,u,out/'tdc',expected,tuple(mapping[p] for p in range(4)),str(cfg['board_serial']))
          if not result['pass']:raise ValueError('TDC batch did not pass')
       finally:d.write(0xe0,0);m.HeldAdapter(d).stop()
-     for port,ch in mapping.items():
+     if kind=='balance':
+      ch=cfg['stimulated_channel'];r['integrator_channel']=ch;save()
+      local=json.loads(json.dumps(cfg))
+      for port,physical in mapping.items():local['channels'][str(physical)]['phase_lanes']=[8+2*port,9+2*port]
+      b.write(out/'balance-station.json',local)
+      command([cfg['python'],str(b.HERE/'production_integrator.py'),'--board',s['board_uid'],'--channel',str(ch),
+               '--station',str(out/'balance-station.json'),'--out',str(out/'balance')])
+     for port,ch in (mapping.items() if kind!='balance' else []):
       lanes=f'{8+2*port},{9+2*port}'
       command([cfg['python'],str(b.PM/'cfd_simulator/phase_scan.py'),'--afe',str(ch),'--lanes',lanes,'--restore-code','0','--initialize-zero','--held-slot7','--clock-mhz','20','--reference-mhz',str(cfg['measurement_configuration']['reference_mhz']),'--transport','ipbus','--intervals',str(intervals),'--settle',str(settle),'--board-serial',str(cfg['board_serial']),'--out',str(out/f'phase-ch{ch:02d}')])
     else:
@@ -100,4 +113,4 @@ def run(root,kind,intervals,settle=1.0):
   r['finished_utc']=b.now();save();b.write(out/'files.sha256.json',b.files(out));s['measurements'].append(str(out.relative_to(root)));b.write(root/'session.json',s)
  print(json.dumps({'path':str(out),'status':r['status']}));return r
 if __name__=='__main__':
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--session',type=Path,required=True);p.add_argument('--kind',choices=['timing','phase','monitors','dacs'],required=True);p.add_argument('--phase-intervals',type=int,default=100);p.add_argument('--settle',type=float,default=1.0);a=p.parse_args();raise SystemExit(0 if run(a.session,a.kind,a.phase_intervals,a.settle)['status']=='COMPLETE' else 1)
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--session',type=Path,required=True);p.add_argument('--kind',choices=['timing','phase','balance','monitors','dacs'],required=True);p.add_argument('--phase-intervals',type=int,default=100);p.add_argument('--settle',type=float,default=1.0);a=p.parse_args();raise SystemExit(0 if run(a.session,a.kind,a.phase_intervals,a.settle)['status']=='COMPLETE' else 1)

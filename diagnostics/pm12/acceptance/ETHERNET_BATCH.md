@@ -2,6 +2,23 @@
 
 ## Ethernet timing fitting
 
+The controller also checks the existing CLK2 coherent hardware window for
+actual private GTP TXUSRCLK2/RXUSRCLK2, relative to the nominal62.5MHz Ethernet
+half-clock. Expected private word clocks:1.5×40.0787MHz=60.11805MHz.
+Raw sequence-before/after, window flags, CI and invalid-symbol counts are kept;
+a correct frequency never clears recorded PCS errors. Kasli SFP0 receives its
+own physical UART/IPbus identity challenge before PM12 discovery, independently
+of whether the PM12 path answers.
+
+Default SRAM order is `--load-order kasli-first`. An explicitly labelled
+`--load-order pm-first --repeat-of CLOSED_BATCH --repeat-reason TEXT` is an
+initialization-order experiment with the same approved images, not a PHY-reset
+fallback. Record failures and the hypothesis; no cold-start qualification is
+inferred from a successful retry. A single fresh-container retry is allowed
+only for the recognized cs_server initialization exit before a physical JTAG
+challenge begins. It records separate attempt directories. Timeouts, identity
+failures and acquired measurements never get automatic replays.
+
 Declare `station_config.py --timing-connected --kasli-sfp0-lan` only after
 the owner confirms RJ45 CFD cables to slot7, LVDS-HDMI to slot6 and SFP0 to
 the LAN. Add `--fixture-kind timing` to the bounded run. Timing data use the

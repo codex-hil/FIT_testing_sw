@@ -131,6 +131,17 @@ def prepare_io(state,save,physical):
         return state
     finally:d.close()
 
+def check_endpoint(state,save,physical):
+    """Identify SFP0 independently before PM12 discovery; no DIO/output writes."""
+    import client
+    from host.gate_phase_ipbus import GatePhaseIPbusDevice
+    state['physical_registers']={hex(reg):physical.read(reg) for reg in (0,4,0xd0,0xd4,0x144,0x150)};save()
+    d=GatePhaseIPbusDevice(client=client.Client('192.168.2.241'))
+    try:
+        bind_endpoint(d,physical,state,save)
+        state['observed_registers']={hex(reg):d.read(reg) for reg in (0,4,0xd0,0xd4,0x144,0x150)};save()
+    finally:d.close()
+
 def restore_io(state,bridge):
     # Called only after the original Kasli image was loaded. Never reverse
     # external direction latches into active FPGA transmitters.
