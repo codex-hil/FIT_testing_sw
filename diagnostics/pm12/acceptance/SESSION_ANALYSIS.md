@@ -58,7 +58,8 @@ python3 diagnostics/pm12/acceptance/session_board_export.py \
   --session SESSION --measurement TRANSPORT_MEASUREMENT --out NEW_RELEASE \
   --case-receipt adc-dc:1=NEW_DC/campaign-result.json \
   --case-receipt adc-lines:1=NEW_LINES/campaign-result.json \
-  --related CLOSED_BATCH --related PREPARED_PLAN --related CLOSED_COHERENCY_ANALYSIS
+  --related CLOSED_BATCH --related PREPARED_PLAN --related CLOSED_COHERENCY_ANALYSIS \
+  --related-session OTHER_SESSION_USED_BY_EXPLICIT_CASES
 ```
 
 Add `cfd-monitor:N` and `cfd-dacs:N` receipts per channel after their analyses.
@@ -76,6 +77,17 @@ decoder, retains native and restoration errors, and includes counts, raw logs
 and offline tools. An old ERROR is not replaced by NOT_RUN or promoted because
 its individual connectivity stages passed. Use `--related` for the earlier
 same-UID attempts as well; never select a boundary record from another board.
+
+Use `--related-session` for every other guarded session from which explicit
+case receipts were selected. It bundles the actual session.json, station,
+identity logs and all registered acquisitions, preserving their hashes rather
+than inventing a reduced replay session. Copied related sessions already sit
+under their canonical UID directory in `source/related-sessions/UID/SESSION`.
+The primary session's original name is recorded in source/provenance.json;
+copy source/session to `REPLAY/UID/PRIMARY_SESSION_NAME` before replay.
+Use `--failed-session` for a failed admission, including raw tool/identity logs.
+Historical failed sessions without an original root manifest are labelled as
+such; the release hashes the retained copy and never promotes them to PASS.
 
 For offline replay, extract a selected case with `dossier.py extract`. Recreate
 the extracted `session/` at `REPLAY/BOARD_UID/ORIGINAL_SESSION_NAME` (the session
