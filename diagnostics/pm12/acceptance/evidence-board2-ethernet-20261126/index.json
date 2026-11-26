@@ -129,5 +129,33 @@
   "tenth_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T172958Z-ethernet-batch-ad818d90",
   "tenth_status": "ERROR at phase return ch4: both lanes about+6bins, all104raw captures retained. Dense ADC1 DC/linesPASS, board-finalPASS, TDC128captures retained as COMPLETE only. No integrator reached. Exact SRAM/Si/PCA/mux/DIO/DNA/PGOOD/baseline restoredPASS.",
   "active_eleventh_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T180529Z-ethernet-batch-6ea54386",
-  "eleventh_scope": "Independent integrator1 balance only, not reached in batch10; same current fitting and LHC/matched LPM, fresh identity/MCU/transport/HDMI guards. No phase retry."
+  "eleventh_scope": "Independent integrator1 balance only, not reached in batch10; same current fitting and LHC/matched LPM, fresh identity/MCU/transport/HDMI guards. No phase retry.",
+  "latest_release": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/releases/20261126-lhc-adc-timing-partial-v4",
+  "latest_archive": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/releases/PM12-K7-2A17A1B40221242B-lhc-adc-timing-partial-20261126-v4.tar.gz",
+  "latest_archive_sha256": "a92fdfd160806bcce76813ea714168d7682fc6ee4274bb4bd2e7e837ebabba6a",
+  "latest_publication": {
+    "board_uid": "PM12-K7-2A17A1B40221242B",
+    "host": "192.168.2.18",
+    "share": "codex-hil",
+    "directory": "ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/lhc-adc-timing-partial-20261126-v4",
+    "archive": "ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/lhc-adc-timing-partial-20261126-v4/PM12-K7-2A17A1B40221242B-lhc-adc-timing-partial-20261126-v4.tar.gz",
+    "sha256": "a92fdfd160806bcce76813ea714168d7682fc6ee4274bb4bd2e7e837ebabba6a",
+    "bytes": 145237596,
+    "readback": "PASS",
+    "existing_archive_verification": {
+      "path": "ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/lhc-cfd01-04-smu-20261126-v3/PM12-K7-2A17A1B40221242B-lhc-cfd01-04-smu-20261126-v3.tar.gz",
+      "sha256": "22daf4e06f140f5f3fb3437ba83ea2692048e56eb232c7702871050b51664e51",
+      "readback": "PASS"
+    }
+  },
+  "coverage_after_tenth": {
+    "required_cases": 89,
+    "PASS": 10,
+    "PASS_FUNCTIONAL": 3,
+    "COMPLETE": 5,
+    "FAIL": 1,
+    "ERROR": 1,
+    "NOT_RUN": 69
+  },
+  "v4_offline_replay": "All15 selected normalized receipt JSON byte-identical from packaged raw and tools; external project files/network/devices denied. Includes original phase-return FAIL and conservative TDC COMPLETE."
 }

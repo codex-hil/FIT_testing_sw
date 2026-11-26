@@ -74,6 +74,14 @@ zero-return criterion failed is replayed from all104 raw captures and emitted
 as FAIL; the recorded deltas must agree with the raw samples. Missing scans stay
 NOT_RUN. This option does not relax the live phase-return guard or rerun hardware.
 
+For a closed failed balance acquisition, the balance adapter's explicit
+`--retain-failed` replays captured buffers with the exact retained `align` and
+`point_mean` numerical functions and retained ADC decoder, without importing
+hardware drivers. Valid/invalid decisions, timing, templates and point means
+must match. The receipt remains ERROR and includes baseline waveforms; it never
+infers a balance root from incomplete points. Cleanup identity and source hashes
+remain mandatory. The normal complete-characterization path is unchanged.
+
 Normalized data include raw acquisition copies, guarded session-parent records,
 station configuration and portable analysis-source dependencies. ADC numerical
 metrics, curves and acceptance decisions come from the shared ADC raw validator,

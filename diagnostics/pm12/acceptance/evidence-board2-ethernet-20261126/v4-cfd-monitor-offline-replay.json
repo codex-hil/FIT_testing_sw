@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "script": "source/additional/cfd-monitor-1/analysis-sources/campaign_monitor_adapter.py",
+  "network": "DENIED",
+  "external_project_files": "DENIED",
+  "sha256": "7dbef2aeb9b780c583d22380bca3b43fe21373bc021449eefb1990cd980e94f9",
+  "bytes": 12924,
+  "blocked_external_imports": []
+}
