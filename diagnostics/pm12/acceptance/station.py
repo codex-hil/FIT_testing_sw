@@ -128,31 +128,19 @@ def identify(cfg, out):
 def mcu(cfg, out):
     from pm12_console_regression import capture
     from pm12_power import wait_power_good, require_power_good
+    from mcu_analysis import COMMANDS,capture_query,validate_reply
     rows = []
-    result = dict(status='FAIL', records=rows, scope='MCU UART, chip IDs, scratch SPI and sensor observations; no power transition/flash reset')
+    result = dict(status='FAIL', records=rows,command_attempts=[], scope='MCU UART, chip IDs, scratch SPI and sensor observations; no power transition/flash reset')
     try:
         with console(cfg) as u:
             result['pgood'] = wait_power_good(u, capture)
-            for command in ['@PING', 'RS', '@HW', '@PGTIME', '@TEMP', '@TDC 0 83', '@TDC 1 83',
-                            '@TDC 2 83', '@PLL', '@FPGA', '@FPGATEST', '@INA 4', '@INA 5', '@INA 6', '@POWER']:
+            for command in COMMANDS:
                 if command.startswith(('@TEMP', '@INA', '@POWER', '@TDC', '@PLL', '@FPGA')):
                     result.setdefault('power_checks', []).append(require_power_good(u, capture))
-                row = capture(u, command)
+                row = capture_query(u,command,capture,result['command_attempts'])
                 rows.append(row)
                 reply = row['reply']
-                if not reply or 'ERR ' in reply:
-                    raise RuntimeError('MCU command failed: '+repr(row))
-                if command == '@PING' and reply != 'PONG\r\n':
-                    raise RuntimeError('PING mismatch')
-                if command == 'RS' and (not re.search(r'Board S/N:\s*'+re.escape(str(cfg['board_serial']))+r'\b', reply)
-                                       or 'Board power ON, OK' not in reply):
-                    raise RuntimeError('Wrong board or power state')
-                if command == '@FPGATEST' and reply != 'FPGA TEST PASS 32 RESTORED\r\n':
-                    raise RuntimeError('MCU-FPGA walking patterns/restoration failed')
-                if command.startswith('@TDC') and '8010' not in reply:
-                    raise RuntimeError('Unexpected TDC ID')
-                if command == '@TEMP' and not re.search(r'REG=03\s+C3', reply):
-                    raise RuntimeError('Unexpected temperature sensor ID')
+                validate_reply(command,reply,cfg['board_serial'])
             result['status'] = 'PASS'
             result['pg_timing_acceptance'] = 'NOT_RUN: static PGOOD does not validate EN-to-PG timeout protection'
             reply=next(r['reply'] for r in rows if r['command']=='@INA 5')

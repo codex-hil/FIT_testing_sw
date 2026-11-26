@@ -17,7 +17,7 @@ def run(root,repeats=12):
  root,s,cfg=session.load_session(root);out=root/'measurements'/('board-final-'+uuid.uuid4().hex[:8]);out.mkdir(parents=True)
  snapshot=out/'controller-sources';snapshot.mkdir()
  import shutil
- for src in [Path(__file__),Path(session.__file__),Path(session.__file__).with_name('station.py')]:shutil.copy2(src,snapshot/src.name)
+ for src in [Path(__file__),Path(session.__file__),Path(session.__file__).with_name('station.py'),Path(session.__file__).with_name('mcu_analysis.py')]:shutil.copy2(src,snapshot/src.name)
  r={'schema':1,'board_uid':s['board_uid'],'test':'board-final','channel':None,'started_utc':session.now(),'status':'ERROR','trials':[]}
  def save():session.write(out/'measurement.json',r)
  with session.locks(cfg):
@@ -80,6 +80,8 @@ def validate(directory,min_trials=12):
  directory=Path(directory);r=session.read(directory/'measurement.json');uid=r['board_uid']
  if any(r[k]['uid']!=uid for k in ['identity_before','identity_after']):raise ValueError('Mixed live identities')
  if r['mcu']['status']!='PASS':raise ValueError('MCU test failed')
+ from mcu_analysis import analyze
+ if analyze(r['mcu'],r['identity_before'].get('mcu_eeprom_serial'))['status']!='PASS':raise ValueError('MCU raw reply reanalysis failed')
  expected={(ch,b) for ch in range(1,13) for b in [0,1]};seen=set()
  for row in r['network']['buffers']:
   data=(directory/row['file']).read_bytes();words=struct.unpack('<4096H',data)

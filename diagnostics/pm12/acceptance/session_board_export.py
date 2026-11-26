@@ -84,7 +84,7 @@ def build(session, measurement, out, related=(), additional=(), boundary_measure
         related_records.append(dict(path=str(target.relative_to(source)),manifest_sha256=b.sha(path/'files.sha256.json')))
     tools = source / 'offline-tools'
     tools.mkdir()
-    for name in ('board_session.py', 'board_check.py', 'transport_check.py', 'identity.py', 'lease.py', 'dossier.py', 'session_board_export.py','offline_replay.py','SESSION_ANALYSIS.md'):
+    for name in ('board_session.py', 'board_check.py', 'transport_check.py','mcu_analysis.py', 'identity.py', 'lease.py', 'dossier.py', 'session_board_export.py','offline_replay.py','SESSION_ANALYSIS.md'):
         shutil.copy2(b.HERE / name, tools / name)
     repo = b.HERE.parents[2]
     provenance = {'git_head': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=repo, text=True).strip(),

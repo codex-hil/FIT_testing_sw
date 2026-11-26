@@ -32,7 +32,7 @@ def run(root):
     out = root/'measurements'/('transport-'+uuid.uuid4().hex[:8])
     out.mkdir(parents=True)
     source = out/'controller-sources'; source.mkdir()
-    for path in (Path(__file__), Path(session.__file__), Path(session.__file__).with_name('station.py')):
+    for path in (Path(__file__), Path(session.__file__), Path(session.__file__).with_name('station.py'),Path(session.__file__).with_name('mcu_analysis.py')):
         shutil.copy2(path, source/path.name)
     result = dict(schema=1, board_uid=state['board_uid'], test='transport', channel=None,
                   status='ERROR', started_utc=session.now(), buffers=[], bytes_compared=0,
@@ -87,6 +87,8 @@ def validate_transport(result, out):
         raise ValueError('Mixed board identities')
     if result['mcu']['status'] != 'PASS':
         raise ValueError('MCU tests incomplete')
+    from mcu_analysis import analyze
+    if analyze(result['mcu'],result['identity_before'].get('mcu_eeprom_serial'))['status']!='PASS':raise ValueError('MCU raw reply reanalysis failed')
     seen = set()
     for row in result['buffers']:
         data = (out/row['file']).read_bytes()

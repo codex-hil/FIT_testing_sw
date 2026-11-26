@@ -57,7 +57,7 @@ def prepare(station,profile,root):
     for name in ('qualification','kasli_qualification'):shutil.copy2(p[name],artifacts/(name+'.json'))
     tools=out/'sources';tools.mkdir()
     runtime_sources={}
-    timing_sources=[b.HERE/'timing_fixture.py',b.HERE/'board_check.py',b.HERE/'endpoint_binding.py',b.HERE/'bind_endpoint.tcl',b.HERE/'production_integrator.py',b.PM/'cfd_simulator/balance20.py',b.PM/'cfd_simulator/plot_balance20.py',b.PM/'cfd_simulator/phase_scan.py',b.PM/'tdc_live120/clock40/retest.py',b.PM/'system/hold_spi.py']
+    timing_sources=[b.HERE/'timing_fixture.py',b.HERE/'board_check.py',b.HERE/'mcu_analysis.py',b.HERE/'endpoint_binding.py',b.HERE/'bind_endpoint.tcl',b.HERE/'production_integrator.py',b.PM/'cfd_simulator/balance20.py',b.PM/'cfd_simulator/plot_balance20.py',b.PM/'cfd_simulator/phase_scan.py',b.PM/'tdc_live120/clock40/retest.py',b.PM/'system/hold_spi.py']
     for path in timing_sources:
         shutil.copy2(path,tools/path.name);runtime_sources[str(path.resolve())]=b.sha(path)
     for path in [b.HERE/'fixture_batch.py',*[b.PM/'cfd_simulator'/name for name in ('smu_monitor_scan.py','smu_dac_sweep.py','smu_finish_state.py','smu_voltage.py')]]:

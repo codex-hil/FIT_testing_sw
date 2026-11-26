@@ -10,7 +10,7 @@ class ClockAndTransport(unittest.TestCase):
    for ch in range(1,13):
     name=f'{b}-{ch}.bin';data=struct.pack('<4096H',*([100|(b<<12)]*4096));(self.p/name).write_bytes(data);buffers.append(dict(file=name,channel=ch,bank=b,sha256=hashlib.sha256(data).hexdigest()))
   regs=[0]*13;regs[0]=0x434c4b52;regs[2]=1;regs[5]=384;regs[12]=2048;words=[0]*8192;words[:4]=[384,(640<<16)|256,(0x18<<16)|256,(384<<16)|1];(self.p/'clock.bin').write_bytes(struct.pack('<8192I',*words))
-  self.r=dict(board_uid=uid,identity_before={'uid':uid},identity_after={'uid':uid},mcu={'status':'PASS'},network={'buffers':buffers,'bytes_compared':393216},trials=[dict(signature=0x4844,expected=0x4844,sys_loss_trigger=False,pass_=True,registers=regs,raw_file='clock.bin',index=0)])
+  self.r=dict(board_uid=uid,identity_before={'uid':uid,'mcu_eeprom_serial':'1803'},identity_after={'uid':uid},mcu=json.loads((Path(__file__).with_name('fixtures')/'mcu-pass-20261126.json').read_text()),network={'buffers':buffers,'bytes_compared':393216},trials=[dict(signature=0x4844,expected=0x4844,sys_loss_trigger=False,pass_=True,registers=regs,raw_file='clock.bin',index=0)])
   self.save()
  def save(self):(self.p/'measurement.json').write_text(json.dumps(self.r))
  def test_valid_capture(self):self.assertEqual(validate(self.p,1)['status'],'PASS')

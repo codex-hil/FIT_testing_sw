@@ -1,0 +1,6 @@
+{
+  "kind": "Captured UART parser fixture only; never substitutes fresh hardware identity",
+  "board_uid": "PM12-K7-2A17A1B40221242B",
+  "source": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/20261126T164043Z-479cb999/measurements/transport-fc3de2c5/mcu/result.json",
+  "sha256": "6cca4aaab5503d3ed4a21c7a5dc5ad982b11ecc5335e493a8c9ff6a2ddf43628"
+}

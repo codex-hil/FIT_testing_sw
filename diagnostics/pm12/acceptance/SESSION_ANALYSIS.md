@@ -25,6 +25,30 @@ PY diagnostics/pm12/acceptance/campaign_timing_adapter.py gate-phase \
 campaign-root interface remains supported; `--batch session` is only a placeholder
 when a guarded session root is supplied. The adapters do not access hardware.
 Factory fixture labels remain null when not independently established.
+
+`mcu_analysis.py` is the common live/offline reply checker for the15-command
+MCU sequence. The four read-only sensor queries (`@INA4/5/6`, `@POWER`) may
+repeat at most twice after a reply consisting entirely of `ERR I2C BUSY` lines.
+Each attempt and auxiliary read-only `@I2C` owner snapshot is retained; delays
+are250ms then500ms. No write/scratch command, timeout, NACK or other error is
+retried. Incomplete replies and exhausted BUSY remain ERROR. The same checker
+replays the recorded UART/chip-ID/restored-SPI evidence in board/transport
+validators; sensor numerical acceptance remains separate.
+
+`offline_replay.py` can run a bundled analyzer with original project files,
+network and device access unavailable, and compare its result byte-for-byte:
+
+```sh
+PY offline_replay.py --package RELEASE --scratch SCRATCH \
+  --script RELEASE/source/additional/CASE/analysis-sources/ANALYZER.py \
+  --expected RELEASE/source/additional/CASE/campaign-result.json \
+  --actual SCRATCH/NEW_RESULT/campaign-result.json --receipt SCRATCH/replay.json \
+  -- ANALYZER_ARGUMENTS
+```
+
+Python/scientific dependencies still come from the recorded installed analysis
+environment. The tool is a dependency-closure check for trusted shared analysis,
+not a sandbox for untrusted programs. It disables bytecode writes into the package.
 The optional `--fixture-kind balance` bounded acquisition reuses
 `production_integrator.py` and `balance20.py`, with fresh port discovery and
 explicit selected J6/DAC pair. It characterizes the selected channel at phase

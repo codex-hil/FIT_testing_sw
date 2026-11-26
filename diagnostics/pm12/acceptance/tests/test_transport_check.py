@@ -1,4 +1,5 @@
 import hashlib
+import json
 from pathlib import Path
 import struct
 import sys
@@ -26,8 +27,8 @@ class TransportEvidence(unittest.TestCase):
     def test_complete_buffers_and_reject_identity_data_coverage_changes(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            result = dict(board_uid='242B', identity_before={'uid':'242B'}, identity_after={'uid':'242B'},
-                          mcu={'status':'PASS'}, bytes_compared=393216, buffers=[])
+            result = dict(board_uid='242B', identity_before={'uid':'242B','mcu_eeprom_serial':'1803'}, identity_after={'uid':'242B'},
+                          mcu=json.loads((Path(__file__).with_name('fixtures')/'mcu-pass-20261126.json').read_text()), bytes_compared=393216, buffers=[])
             for bank in (0, 1):
                 for channel in range(1, 13):
                     name = f'{channel}-{bank}.bin'

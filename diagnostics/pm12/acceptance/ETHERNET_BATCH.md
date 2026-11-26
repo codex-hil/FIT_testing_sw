@@ -91,8 +91,9 @@ changes requires explicit authorization before using the following entry:
 ```
 
 The run owns all canonical station leases across load, acquisition and cleanup.
-It refuses an unexpected baseline or UID. The only Kasli CSR writes allowed
-through its bridge adapter are forwarding enable/disable. It does not retune
+It refuses an unexpected baseline or UID. Kasli CSR writes through its bridge
+adapter are forwarding enable/disable and finite RAW cursor identity challenges
+with restoration. It does not retune
 dividers or the PM12 PLL, or program MCU/CPLD/NVM. Default transport mode applies
 no external analog stimulus. Optional ADC mode is described below.
 The MCU SPI-scratch test includes restoration; sensors are observations.
