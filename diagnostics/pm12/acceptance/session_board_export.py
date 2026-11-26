@@ -23,7 +23,7 @@ def matrix():
         (f'{test}:{ch}', test, ch) for test in CHANNEL for ch in range(1, 13)]
 
 
-def build(session, measurement, out, related=(), additional=()):
+def build(session, measurement, out, related=(), additional=(), boundary_measurement=None):
     session, state, cfg = b.load_session(session)
     b.verify(session)
     measurement = Path(measurement).resolve()
@@ -75,6 +75,23 @@ def build(session, measurement, out, related=(), additional=()):
     b.write(source / 'provenance.json', provenance)
     required = matrix()
     extra={}
+    boundary_selected=None
+    if boundary_measurement is not None:
+        import boundary
+        path=Path(boundary_measurement).resolve()
+        native=b.read(path/'result.json')
+        if native['board_uid']!=state['board_uid'] or native['test']!='jtag' or not native.get('finished_utc'):
+            raise ValueError('Boundary acquisition UID/test/completion mismatch')
+        checked=boundary.verify(path)
+        dest=source/'selected-boundary'
+        shutil.copytree(path,dest,ignore=shutil.ignore_patterns('jtag-work','__pycache__'))
+        for name in ('boundary.py','station.py','test_board.py'):
+            shutil.copy2((b.PM if name=='test_board.py' else b.HERE)/name,tools/name)
+        boundary_selected=dict(native,measured_utc=native['finished_utc'],
+            offline_validation=checked,curves=[],metrics=[],
+            basis='Explicit same-UID boundary acquisition revalidated offline; native/restoration ERROR remains ERROR',
+            original_summary='selected-boundary/result.json',
+            source_files=['selected-boundary/'+str(p.relative_to(dest)) for p in dest.rglob('*') if p.is_file()]+['provenance.json'])
     for entry in additional:
         case,path=entry.split('=',1);path=Path(path).resolve()
         if case in extra or case not in {row[0] for row in required}:raise ValueError('Unknown/duplicate explicit additional case')
@@ -122,6 +139,8 @@ def build(session, measurement, out, related=(), additional=()):
                          source_files=[prefix+'/'+name for name in item.get('source_files',[])]+[prefix+'/'+filename,'provenance.json'])
             if not receipt['method']:raise ValueError('Additional receipt lacks method')
             status=receipt['status'];basis=receipt['basis']
+        if case=='jtag:board' and boundary_selected is not None:
+            receipt=boundary_selected;status=receipt['status'];basis=receipt['basis']
         b.write(source / relative, receipt)
         selections.append(dict(case=case, test=test, channel=channel, source=str(source.relative_to(out)),
                                receipt=relative, status=status, method=receipt['method'],
@@ -129,8 +148,8 @@ def build(session, measurement, out, related=(), additional=()):
     gaps = [r['case'] + ': ' + r['status'] for r in selections if r['status'] not in ('PASS', 'PASS_FUNCTIONAL')]
     spec = {'board_uid': state['board_uid'], 'scope': 'PARTIAL current-session '+('transport' if transport_only else 'board')+' checks; full 89-case matrix retained',
             'required_cases': [c for c, _, _ in required], 'selections': selections,
-            'open_items': gaps + related_findings + ['Independent physical wiring validation, SMU route and fixture factory labels/photos incomplete; no channel acceptance inferred from transport'],
-            'scope_exclusions': ['No previous sealed results imported', 'No automatic clock/CPLD/MCU programming'],
+            'open_items': gaps + related_findings + ['Fixture factory labels/photos and independent physical wiring verification incomplete; owner-declared routes recorded, no channel acceptance inferred from transport'],
+            'scope_exclusions': ['No other-board results imported', 'No automatic clock/CPLD/MCU programming'],
             'identities': [state['identity']]}
     if any(row.get('command')=='RS' and 'FPGA not ready' in row.get('reply','') for row in record.get('mcu',{}).get('records',[])):
         spec['open_items'].append('MCU RS reports FPGA not ready although endpoint binding passes; raw reply retained')
@@ -147,5 +166,6 @@ if __name__ == '__main__':
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--related',type=Path,action='append',default=[],help='Explicit same-UID hashed batch/plan/analysis evidence')
     p.add_argument('--case-receipt',action='append',default=[],help='Explicit case=normalized-receipt.json; no newest-file selection')
+    p.add_argument('--boundary',type=Path,help='Explicit closed same-UID JTAG acquisition, including failed restoration')
     a = p.parse_args()
-    print(json.dumps(build(a.session, a.measurement, a.out,a.related,a.case_receipt), indent=2))
+    print(json.dumps(build(a.session, a.measurement, a.out,a.related,a.case_receipt,a.boundary), indent=2))
