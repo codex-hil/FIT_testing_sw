@@ -1,5 +1,5 @@
 """Native IPbus2 client for the CERN controller; requests are never emulated."""
-import socket,struct,time,json,array,statistics
+import socket,struct,time,json,array,statistics,os,uuid,importlib.util
 from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
@@ -7,6 +7,14 @@ from adc_decode import decode
 class Client:
  def __init__(self,host='192.168.2.240',port=50001,order='>'):
   self.s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM);self.s.connect((host,port));self.s.settimeout(1);self.order=order;self.tid=0;self.read_retry_events=[]
+  self._trace_stream=None
+  trace=os.environ.get('FIT_IPBUS_TRACE_DIR')
+  if trace:
+   root=Path(trace);root.mkdir(parents=True,exist_ok=True)
+   path=Path(__file__).resolve().parents[1]/'acceptance/ipbus_trace.py'
+   spec=importlib.util.spec_from_file_location('fit_ipbus_trace',path);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+   self._trace_stream=(root/(str(os.getpid())+'-'+uuid.uuid4().hex+'.jsonl')).open('x')
+   self.s=module.TraceSocket(self.s,self._trace_stream,1);self.s.event(direction='open',peer=[host,port])
  def transact(self,kind,address,values=None,count=1,allow_error=False):
   assert 1<=count<=255
   header=0x20000000|((self.tid&4095)<<16)|(count<<8)|(kind<<4)|15;self.tid=(self.tid+1)&4095
@@ -50,7 +58,12 @@ class Client:
   result=[self.block(0x10000+ch*0x1000,4096) for ch in range(12)]
   assert self.read(0x12)==[ident],'Capture changed during download'
   return result
- def close(self):self.s.close()
+ def close(self):
+  try:
+   if self._trace_stream is not None and not self._trace_stream.closed:self.s.event(direction='close',read_retry_events=self.read_retry_events)
+   self.s.close()
+  finally:
+   if self._trace_stream is not None:self._trace_stream.close()
 def describe(data,bank,pattern):
  rows=[]
  for ch,v in enumerate(data):

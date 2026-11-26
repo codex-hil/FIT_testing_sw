@@ -195,7 +195,8 @@ def measure(root,kind,channel,phase,window,points,pairs):
    record['identity_before']=identity(cfg,out/'identity-before')['identity']
    try:
     record['setup']=inhibit(cfg,phase,channel,park=True)
-    with (out/'console.txt').open('w') as log:subprocess.run(cmd,stdout=log,stderr=subprocess.STDOUT,pass_fds=fds,check=True)
+    child_env=dict(os.environ,FIT_IPBUS_TRACE_DIR=str(out/'ipbus-traces'))
+    with (out/'console.txt').open('w') as log:subprocess.run(cmd,env=child_env,stdout=log,stderr=subprocess.STDOUT,pass_fds=fds,check=True)
     record['identity_after']=identity(cfg,out/'identity-after')['identity']
     record['status']='COMPLETE'
    finally:

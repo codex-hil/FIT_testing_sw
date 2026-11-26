@@ -57,12 +57,14 @@ def prepare(station,profile,root):
     for name in ('qualification','kasli_qualification'):shutil.copy2(p[name],artifacts/(name+'.json'))
     tools=out/'sources';tools.mkdir()
     runtime_sources={}
-    for path in [Path(__file__),b.HERE/'ipbus_trace.py',b.HERE/'board_session.py',b.HERE/'boundary.py',b.HERE/'station.py',b.HERE/'identity.py',b.HERE/'identity.tcl',b.HERE/'lease.py',b.HERE/'transport_check.py',b.HERE/'link_profile.py',b.PM/'test_board.py',b.PM/'adc/tools/common.tcl',b.PM/'adc/tools/load_fpga.tcl',b.PM/'ipbus_adc/client.py',b.PM/'ipbus_adc/adc_decode.py',*[Path(cfg['kasli_root'])/'host'/name for name in ('lhc_reference.py','device.py','hardware_test.py')],*[Path(cfg['console_tools'])/name for name in ('pm12_console_regression.py','pm12_power.py')],Path('/home/codex-hil/lab-instruments/tools/pm12-eye-scan/load_diagnostic.py')]:
+    shutil.copy2(b.HERE/'lhc_link_status.py',tools/'lhc_link_status.py')
+    runtime_sources[str((b.HERE/'lhc_link_status.py').resolve())]=b.sha(b.HERE/'lhc_link_status.py')
+    for path in [Path(__file__),b.HERE/'ipbus_trace.py',b.HERE/'lhc_clock_check.py',b.HERE/'analyze_transport.py',b.HERE/'board_session.py',b.HERE/'boundary.py',b.HERE/'station.py',b.HERE/'identity.py',b.HERE/'identity.tcl',b.HERE/'lease.py',b.HERE/'transport_check.py',b.HERE/'link_profile.py',b.PM/'test_board.py',b.PM/'adc/tools/common.tcl',b.PM/'adc/tools/load_fpga.tcl',b.PM/'ipbus_adc/client.py',b.PM/'ipbus_adc/adc_decode.py',*[Path(cfg['kasli_root'])/'host'/name for name in ('lhc_reference.py','device.py','hardware_test.py')],*[Path(cfg['console_tools'])/name for name in ('pm12_console_regression.py','pm12_power.py')],Path('/home/codex-hil/lab-instruments/tools/pm12-eye-scan/load_diagnostic.py')]:
         shutil.copy2(path,tools/path.name)
         runtime_sources[str(path.resolve())]=b.sha(path)
     plan=dict(schema=1,board_uid=uid,artifacts=records,kasli_usb_location='1-6.2',
               kasli_idcode='13636093',baseline_registers=BASELINE,
-              external_stimulation=False,clock_operation='Temporary Kasli Si5324 CKIN1 bypass and SFP1/SFP2 enable, using existing host.lhc_reference.lhc_bypass; saved registers restored; no divider or PM12 PLL changes',
+              external_stimulation=cfg.get('stimulated_channel') is not None,clock_operation='Temporary Kasli Si5324 CKIN1 bypass and SFP1/SFP2 enable, using existing host.lhc_reference.lhc_bypass; saved registers restored; no divider or PM12 PLL changes',
               data_path='Host Ethernet/IPbus -> Kasli SFP2 LAN / SFP1 custom-rate link -> PM12; UART/JTAG for setup and identity only',
               restoration='Original PM12 and Kasli volatile SRAM images; saved Si/PCA/mux state; do not modify approved CPLDs',
               created_utc=b.now(),source_station=str(Path(station).resolve()),source_station_sha256=b.sha(station))
@@ -133,15 +135,19 @@ def preflight(planroot,root):
         r['finished_utc']=b.now();b.write(out/'result.json',r);b.write(out/'files.sha256.json',b.files(out))
     print(json.dumps(dict(path=str(out),**r),indent=2));return r
 
-def run(planroot,root,allow_clock_bypass):
+def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phase=0,adc_window='before-str',startup_probe=False):
     if not allow_clock_bypass:raise ValueError('Explicit temporary Kasli clock-bypass authorization required')
     planroot,p,cfg=validate(planroot)
+    if adc_channel is not None:
+        # Validate declared wiring, sample window and voltage-grid size offline.
+        b.plan(cfg,'adc',adc_channel,Path('/tmp/validate-only'),adc_window,adc_points,None)
+        if not 0<=adc_phase<65536:raise ValueError('ADC phase outside16bits')
     for path,sha in p['runtime_sources'].items():
         if b.sha(path)!=sha:raise ValueError('Runtime source changed since plan: '+path)
     if socket.gethostname()!='greg-OptiPlex-3070':raise ValueError('Hardware belongs on owning Optiplex')
     out=directory(root,b.uid(cfg),'ethernet-batch');b.write(out/'station.json',cfg)
     r=dict(board_uid=b.uid(cfg),status='RUNNING',started_utc=b.now(),plan=str(planroot),plan_manifest_sha256=b.sha(planroot/'files.sha256.json'),
-           temporary_clock_bypass_authorized=True,external_stimulation=False,pm_changed=False,kasli_changed=False)
+           temporary_clock_bypass_authorized=True,external_stimulation=False,adc_requested_channel=adc_channel,pm_changed=False,kasli_changed=False)
     def save():b.write(out/'result.json',r)
     save();Bridge=dependencies(cfg)
     from boundary import physical_identity
@@ -152,6 +158,8 @@ def run(planroot,root,allow_clock_bypass):
     from labinstruments.eye_pm12_leases import ENV as EYE_ENV,LOCKS
     from ipbus_trace import record
     from transport_check import run as transport
+    from lhc_link_status import bridge_snapshot,read_pm,network_snapshot
+    r['host_network_before']=network_snapshot();save()
     loader=Path('/home/codex-hil/lab-instruments/tools/pm12-eye-scan/load_diagnostic.py')
     def bit(name):return planroot/p['artifacts'][name]['path']
     def load_pm(name,fds):
@@ -185,11 +193,18 @@ def run(planroot,root,allow_clock_bypass):
                         with console(cfg) as uart:
                             r['console_lpm']=capture(uart,'RS');r['pll_observation']=capture(uart,'@PLL')
                         if 'PRIMARY' not in r['console_lpm']['reply'] or 'PLL LOCKED' not in r['console_lpm']['reply']:raise ValueError('PM reference not PRIMARY/locked')
+                        from lhc_clock_check import measure as measure_clock
+                        d=Bridge()
+                        try:r['lhc_clock_check']=measure_clock(d,cfg['measurement_configuration']['reference_mhz'],cfg['measurement_configuration']['kasli_reference_multiplier'])
+                        finally:d.close()
+                        save()
+                        if r['lhc_clock_check']['status']!='PASS':raise ValueError('Kasli clock does not match configured LHC ratio')
                         with record(out/'ipbus-udp.jsonl'):
                             import client
                             d=Bridge()
                             try:
                                 d.write(0x120,1)
+                                r['bridge_before_discovery']=bridge_snapshot(d);save()
                                 c=client.Client();c.s.settimeout(.25)
                                 try:
                                     r['discovery']=[]
@@ -199,11 +214,43 @@ def run(planroot,root,allow_clock_bypass):
                                         r['discovery'].append(row);save()
                                 finally:c.close()
                                 expected=[0x504d1202,0x10002,int(cfg['expected_build_id'],16)]
+                                r['bridge_after_discovery']=bridge_snapshot(d)
+                                r['first_three_discovery_passed']=all(x.get('reply')==expected for x in r['discovery']);save()
+                                if startup_probe and any(x.get('reply')!=expected for x in r['discovery'][-2:]):
+                                    # Passive observation, then a separately labelled bounded
+                                    # discovery block. Never reset PHY or rewrite RX mode.
+                                    r['pm_after_failed_discovery']=read_pm(cfg,out/'pm-after-failed-discovery');save()
+                                    c=client.Client();c.s.settimeout(.25)
+                                    try:
+                                        import time
+                                        for i in range(10):
+                                            try:row=dict(index=3+i,phase='followup-after-passive-observation',reply=c.transact(0,0,count=3))
+                                            except Exception as error:row=dict(index=3+i,phase='followup-after-passive-observation',error=repr(error))
+                                            r['discovery'].append(row);save();time.sleep(.1)
+                                    finally:c.close()
+                                    r['bridge_after_followup']=bridge_snapshot(d)
+                                    r['pm_after_followup']=read_pm(cfg,out/'pm-after-followup');save()
+                                r['startup_first_request_passed']=r['discovery'][0].get('reply')==expected
+                                r['host_network_after_discovery']=network_snapshot();save()
                                 if any(x.get('reply')!=expected for x in r['discovery'][-2:]):raise ValueError('Explicit discovery failed')
                                 if cancellation['signal'] is not None:raise InterruptedError('Cancelled before session')
                                 session=b.begin(out/'station.json',root);r['session']=str(session);save()
+                                before_measurements=set(b.read(session/'session.json')['measurements'])
                                 r['transport']=transport(session);r['session_integrity']=b.verify(session);save()
                                 if r['transport']['status']!='PASS':raise ValueError('Transport acquisition failed; rejected raw buffers retained')
+                                added=set(b.read(session/'session.json')['measurements'])-before_measurements
+                                if len(added)!=1:raise ValueError('Ambiguous transport receipt registration')
+                                r['transport_path']=str(session/added.pop());save()
+                                if adc_channel is not None:
+                                    from analyze_transport import compute
+                                    check=compute(Path(r['transport_path']),adc_window)
+                                    r['adc_buffer_precheck']=[row for row in check['channels'] if row['channel']==adc_channel];save()
+                                    if len(r['adc_buffer_precheck'])!=2 or any(row['coherency']!='PASS' for row in r['adc_buffer_precheck']):raise ValueError('Selected ADC channel buffer coherency failed; no external stimulus')
+                                    if cancellation['signal'] is not None:raise InterruptedError('Cancelled before ADC stimulus')
+                                    r['external_stimulation']=True;save()
+                                    r['adc']=b.measure(session,'adc',adc_channel,adc_phase,adc_window,adc_points,None)
+                                    r['session_integrity']=b.verify(session);save()
+                                    if r['adc']['status']!='COMPLETE':raise ValueError('ADC acquisition did not complete; failed raw data retained')
                             finally:
                                 d.write(0x120,0);d.close()
                     except BaseException as error:
@@ -236,6 +283,11 @@ if __name__=='__main__':
     parser.add_argument('action',choices=['prepare','preflight','run','verify'])
     for name in ('station','profile','plan','root','batch'):parser.add_argument('--'+name,type=Path)
     parser.add_argument('--allow-kasli-clock-bypass',action='store_true')
+    parser.add_argument('--adc-channel',type=int,choices=range(1,13))
+    parser.add_argument('--adc-points',type=int,default=17)
+    parser.add_argument('--adc-phase',type=int,default=0)
+    parser.add_argument('--adc-window',choices=['before-str','str-rise'],default='before-str')
+    parser.add_argument('--startup-probe',action='store_true',help='On discovery failure, observe native status and preserve10 separate follow-up reads; never reset PHY')
     a=parser.parse_args()
     if a.action=='verify':
         if not a.batch:parser.error('--batch required')
@@ -246,5 +298,5 @@ if __name__=='__main__':
         prepare(a.station,a.profile,a.root)
     else:
         if not a.plan or not a.root:parser.error('--plan and --root required')
-        result=preflight(a.plan,a.root) if a.action=='preflight' else run(a.plan,a.root,a.allow_kasli_clock_bypass)
+        result=preflight(a.plan,a.root) if a.action=='preflight' else run(a.plan,a.root,a.allow_kasli_clock_bypass,a.adc_channel,a.adc_points,a.adc_phase,a.adc_window,a.startup_probe)
         raise SystemExit(0 if result['status']=='COMPLETE' else 1)

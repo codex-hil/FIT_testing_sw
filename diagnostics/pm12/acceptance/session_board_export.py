@@ -1,4 +1,4 @@
-"""Offline partial dossier for an explicitly selected board_check acquisition.
+"""Offline partial dossier for an explicitly selected board or transport acquisition.
 
 Keeps the full 89-case matrix. NOT_RUN is evidence of a gap, never a passed
 measurement. No historical board results are imported and no hardware is opened.
@@ -11,6 +11,7 @@ from pathlib import Path
 
 import board_session as b
 import board_check
+import transport_check
 import dossier
 
 BOARD = ('jtag', 'mcu', 'i2c', 'hdmi', 'ethernet')
@@ -22,45 +23,67 @@ def matrix():
         (f'{test}:{ch}', test, ch) for test in CHANNEL for ch in range(1, 13)]
 
 
-def build(session, measurement, out):
+def build(session, measurement, out, related=()):
     session, state, cfg = b.load_session(session)
     b.verify(session)
     measurement = Path(measurement).resolve()
     if not measurement.is_relative_to(session) or str(measurement.relative_to(session)) not in state['measurements']:
         raise ValueError('Select an explicit registered measurement from this session')
     record = b.read(measurement / 'measurement.json')
-    if record['test'] != 'board-final' or record['board_uid'] != state['board_uid']:
-        raise ValueError('Expected board-final receipt for this UID')
+    if record['test'] not in ('board-final','transport') or record['board_uid'] != state['board_uid']:
+        raise ValueError('Expected board-final/transport receipt for this UID')
     if not record.get('finished_utc'):
         raise ValueError('Acquisition still open')
     # Re-run the shared analysis, including all binary buffers. An ERROR never
     # inherits a PASS from some successful intermediate field.
-    validation = board_check.validate(measurement) if record['status'] == 'PASS' else None
+    validation=None
+    transport_only=record['test']=='transport'
+    if record['status']=='PASS':
+        if transport_only:
+            transport_check.validate_transport(record,measurement)
+            validation=dict(transport_bytes_compared=record['bytes_compared'],scope=record['scope'])
+        else:validation=board_check.validate(measurement)
     out = Path(out).resolve()
     out.mkdir(parents=True, exist_ok=False)
     source = out / 'source'
     shutil.copytree(session, source / 'session', ignore=shutil.ignore_patterns('jtag-work', '__pycache__'))
+    related_records=[];related_findings=[]
+    for path in map(lambda p:Path(p).resolve(),related):
+        if out.is_relative_to(path):raise ValueError('Output must be outside related evidence')
+        if b.read(path/'files.sha256.json')!=b.files(path):raise ValueError('Related evidence modified')
+        descriptor=next((path/name for name in ('result.json','plan.json','coherency.json') if (path/name).is_file()),None)
+        if descriptor is None or b.read(descriptor)['board_uid']!=state['board_uid']:raise ValueError('Related evidence UID missing/different')
+        item=b.read(descriptor)
+        if item.get('status')=='ERROR':related_findings.append('Related batch ERROR: '+path.name+'; '+item.get('error','see raw receipt'))
+        if item.get('startup_first_request_passed') is False:related_findings.append('First startup request failed in '+path.name+'; later discovery never qualifies first-startup reliability')
+        if item.get('buffer_coherency')=='FAIL':
+            related_findings.extend('ADC buffer coherency ch'+str(row['channel'])+' bank'+str(row['bank'])+': '+row['coherency']+'; '+row.get('error','see raw evidence') for row in item['channels'] if row['coherency']!='PASS')
+        target=source/'related'/path.name
+        shutil.copytree(path,target,ignore=shutil.ignore_patterns('jtag-work','__pycache__'))
+        related_records.append(dict(path=str(target.relative_to(source)),manifest_sha256=b.sha(path/'files.sha256.json')))
     tools = source / 'offline-tools'
     tools.mkdir()
-    for name in ('board_session.py', 'board_check.py', 'identity.py', 'lease.py', 'dossier.py', 'session_board_export.py'):
+    for name in ('board_session.py', 'board_check.py', 'transport_check.py', 'identity.py', 'lease.py', 'dossier.py', 'session_board_export.py'):
         shutil.copy2(b.HERE / name, tools / name)
     repo = b.HERE.parents[2]
     provenance = {'git_head': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=repo, text=True).strip(),
                   'selected_measurement': str(measurement.relative_to(session)),
                   'station_sha256': state['station_sha256'],
                   'offline_analysis': validation}
+    provenance['related_evidence']=related_records
     (source / 'git-diff.patch').write_bytes(subprocess.check_output(['git', 'diff', '--binary'], cwd=repo))
     b.write(source / 'provenance.json', provenance)
     required = matrix()
     selections = []
     for case, test, channel in required:
         status = 'NOT_RUN'
-        basis = ('Current connection not confirmed; no measurement selected' if channel else
+        basis = ('No stimulated channel measurement selected in this batch' if channel else
                  'Boundary scan not executed; DNA identification does not substitute for boundary scan')
         metrics = []
-        if test in ('mcu', 'i2c', 'hdmi', 'ethernet'):
+        if test in (('mcu','i2c','ethernet') if transport_only else ('mcu', 'i2c', 'hdmi', 'ethernet')):
             status = 'PASS_FUNCTIONAL' if validation else record['status']
-            basis = 'Shared board_check.validate; finite functional scope only'
+            basis = ('Shared transport_check.validate_transport; finite frozen-buffer functional scope only'
+                     if transport_only else 'Shared board_check.validate; finite functional scope only')
             if test == 'i2c':
                 # INA replies are retained observations, with no calibrated
                 # rail/current acceptance or fitting assumptions introduced here.
@@ -73,7 +96,7 @@ def build(session, measurement, out):
         relative = 'receipts/' + case.replace(':', '-') + '.json'
         (source / 'receipts').mkdir(exist_ok=True)
         receipt = {'board_uid': state['board_uid'], 'channel': channel, 'test': test,
-                   'status': status, 'method': 'session-board-check-partial-v1', 'basis': basis,
+                   'status': status, 'method': 'session-transport-partial-v1' if transport_only else 'session-board-check-partial-v1', 'basis': basis,
                    'measured_utc': record['finished_utc'] if status != 'NOT_RUN' else None,
                    'source_files': ['session/session.json', 'session/station.json',
                                     'session/' + str(measurement.relative_to(session)) + '/measurement.json',
@@ -85,12 +108,13 @@ def build(session, measurement, out):
                                receipt=relative, status=status, method=receipt['method'],
                                basis=basis, measured_utc=receipt['measured_utc']))
     gaps = [r['case'] + ': ' + r['status'] for r in selections if r['status'] not in ('PASS', 'PASS_FUNCTIONAL')]
-    spec = {'board_uid': state['board_uid'], 'scope': 'PARTIAL current-session board checks; full 89-case matrix retained',
+    spec = {'board_uid': state['board_uid'], 'scope': 'PARTIAL current-session '+('transport' if transport_only else 'board')+' checks; full 89-case matrix retained',
             'required_cases': [c for c, _, _ in required], 'selections': selections,
-            'open_items': gaps + ['Physical CFD/USB/SMU connections and fixture labels/photos unconfirmed',
-                                  'MCU RS reports FPGA not ready although endpoint binding passes; raw reply retained'],
+            'open_items': gaps + related_findings + ['Independent physical wiring validation, SMU route and fixture factory labels/photos incomplete; no channel acceptance inferred from transport'],
             'scope_exclusions': ['No previous sealed results imported', 'No automatic clock/CPLD/MCU programming'],
             'identities': [state['identity']]}
+    if any(row.get('command')=='RS' and 'FPGA not ready' in row.get('reply','') for row in record.get('mcu',{}).get('records',[])):
+        spec['open_items'].append('MCU RS reports FPGA not ready although endpoint binding passes; raw reply retained')
     b.write(out / 'EXPLICIT_SELECTION.json', spec)
     result = dossier.build(out / 'EXPLICIT_SELECTION.json', out / 'dossier')
     dossier.export(out / 'dossier', out / 'report-inputs')
@@ -102,5 +126,6 @@ if __name__ == '__main__':
     p.add_argument('--session', type=Path, required=True)
     p.add_argument('--measurement', type=Path, required=True)
     p.add_argument('--out', type=Path, required=True)
+    p.add_argument('--related',type=Path,action='append',default=[],help='Explicit same-UID hashed batch/plan/analysis evidence')
     a = p.parse_args()
-    print(json.dumps(build(a.session, a.measurement, a.out), indent=2))
+    print(json.dumps(build(a.session, a.measurement, a.out,a.related), indent=2))

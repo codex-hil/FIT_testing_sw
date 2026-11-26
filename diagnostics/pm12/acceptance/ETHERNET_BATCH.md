@@ -44,7 +44,8 @@ changes requires explicit authorization before using the following entry:
 The run owns all canonical station leases across load, acquisition and cleanup.
 It refuses an unexpected baseline or UID. The only Kasli CSR writes allowed
 through its bridge adapter are forwarding enable/disable. It does not retune
-dividers or the PM12 PLL, program MCU/CPLD/NVM, or apply external analog stimulus.
+dividers or the PM12 PLL, or program MCU/CPLD/NVM. Default transport mode applies
+no external analog stimulus. Optional ADC mode is described below.
 The MCU SPI-scratch test includes restoration; sensors are observations.
 
 Three explicit discovery reads are preserved; the last two must match the
@@ -53,6 +54,26 @@ A new strict endpoint-bound session then runs `transport_check.py`: both ADC
 banks, all12channels,4096words/channel, each buffer read twice with a generation
 check. Rejected buffers stay in the measurement directory. Firmware-readback
 PASS is a prerequisite, not ADC analog acceptance.
+
+`--startup-probe` preserves an unsuccessful first discovery block, reads passive
+PM USER1 telemetry and Kasli frame/drop/init counters, then issues ten separately
+labelled discovery requests with new transaction IDs. No PHY reset, RX-mode write
+or write retry occurs. The final two replies must still match before a session
+can begin; later recovery never becomes a passed first-startup claim. Host route,
+ARP-neighbor and actual NIC speed/duplex observations are kept with the attempt.
+
+Before discovery, `lhc_clock_check.py` compares a finite SYS/fixed-Ethernet counter
+ratio against40.0787MHz×3=120.2361MHz (500ppm tolerance). This uses nominal125MHz
+Ethernet PLL as reference, never assumes SYS=125MHz and is not calibrated metrology.
+
+For a freshly declared fitting, optional `--adc-channel N --adc-points 17
+--adc-phase 0 --adc-window before-str` runs a preliminary ADC sweep through the
+existing `board_session.measure`/`adc_line_test.py` entry. The selected channel
+must have both bank coherency checks pass and its USB/DAC routes declared before
+stimulus. Common voltage limits, identity guards and parking cleanup remain.
+Raw child-process IPbus traffic is captured via `FIT_IPBUS_TRACE_DIR` in the
+native client; the acquisition wrapper sets this to its own `ipbus-traces/`.
+The hook changes no request, response, timeout or retry policy.
 
 `ipbus_trace.py` records byte-exact sent/received UDP datagrams, native receive
 errors and client read-retry events to `ipbus-udp.jsonl`; the batch summary counts
@@ -81,12 +102,14 @@ restoration error is explicit and prevents a completed-batch claim.
 UID `PM12-K7-2A17A1B40221242B`. Read-only run:
 `/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T143030Z-ethernet-preflight-4a7b2526`
 
-Current complete prepared plan (not executed):
+Historical prepared plan (subsequently executed):
 `/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T143320Z-ethernet-plan-10935734`
 Earlier preparation directories remain preserved. This plan adds source pinning
 and offline trace verification to the same reviewed bitstream pair; it does not
 change the proposed clock operation. The owner was asked for authorization via
-the asynchronous question; no answer has yet been received.
+the asynchronous question and explicitly approved it, reiterating LHC clock
+operation with Kasli as rate translator. The entries below describe that earlier
+read-only preflight; completed batches supersede its live-readiness observation.
 
 | Coverage | Result |
 | --- | --- |
@@ -98,5 +121,43 @@ the asynchronous question; no answer has yet been received.
 
 The timeout does not identify a faulty board. The observed bridge baseline is
 consistent with the neighbor's original-image restoration; a disk LPM profile
-alone never establishes live IPbus readiness. Pending clock-path authorization
-is separate from the already completed, approved CPLD programming.
+alone never establishes live IPbus readiness. The later explicit clock-path
+authorization is separate from the already completed, approved CPLD programming.
+
+## Completed first batch and retained failed restart
+
+First batch: `setup/20261126T143944Z-ethernet-batch-eaaba71c`, session
+`20261126T144334Z-9ad211f8`, selected receipt
+`measurements/transport-e2e895b5/measurement.json`, under the same UID root
+`/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B`.
+Transport24/24PASS, MCU/SPI PASS;1633sent/1633received UDP datagrams, zero receive
+errors/read retries. Original images/saved clock path and final DNA/PGOOD/CSRs
+restored/verified. No external stimulus in this batch.
+
+`analyze_transport.py` recomputes STR/word coherency with the existing decoder,
+preserves failures and exports JSON/CSV plus raw source and offline tools.
+Selected analysis: `analysis/20261126T144334Z-coherency-before-str-v2`.
+23/24buffers PASS; ch11bank0FAIL, wrong STR edge count. It is not an analog
+acceptance or a proven component defect. Phase was not recorded by that source.
+The first analysis directory is retained: its packaged verifier had a JSON
+integer-key roundtrip bug, corrected in v2 with a regression test. Raw data and
+physical diagnostic decisions were unchanged.
+
+Verified partial release: `releases/20261126-ethernet-transport-v2`, including
+dossier and `report-inputs/{measurements.json,coverage.csv,series.csv}`. Full89-case
+matrix retained:2PASS_FUNCTIONAL (MCU/finite Ethernet),1COMPLETE(sensor observations),
+86NOT_RUN; ch11 STR failure is an explicit open item. No analog curves yet.
+Archive SHA256 `4e0865d091a6b54be5bafceea98b9909617cb3301dfde4ddc458c88825a24ab6`,
+7,970,144bytes, archive readback PASS. SMB upload to192.168.2.6:445 was refused;
+local verified package remains available. Do not claim a remote copy was verified.
+
+Second batch: `setup/20261126T145248Z-ethernet-batch-d7a863b2`, ERROR before analog
+stimulus, all3discovery requests timed out. LHC ratio check PASS, observed SYS
+120.244842MHz relative to nominal Ethernet PLL, +72.7ppm from expected120.2361MHz.
+Both original images and saved clock path restored; final audit/DNA/PGOOD PASS.
+The attempted ADC scan did not run and no second session was created.
+
+Third attempt adds passive startup telemetry and separate follow-up discovery:
+`setup/20261126T150138Z-ethernet-batch-42b1e26f`, plan
+`setup/20261126T150131Z-ethernet-plan-e222eb17`. Consult result.json and canonical
+leases for actual live state; no concurrent hardware access is allowed.

@@ -1,3 +1,27 @@
+## 26 listopada 2026 — LHC Ethernet: partia1 zamknięta, partia3 aktywna
+
+Właściciel jawnie zatwierdził tymczasowy bypass CKIN1 Kasli + parę SRAM LPM,
+podtrzymując referencję LHC40.0787MHz i rolę Kasli jako translatora. Nie pytaj
+ponownie o ten sam zatwierdzony setup. Bez zmian dzielników/PLL PM12/MCU/CPLD/NVM.
+UID nadal `PM12-K7-2A17A1B40221242B`. Indeks danych i ograniczeń:
+[evidence-board2-ethernet-20261126/index.json](evidence-board2-ethernet-20261126/index.json).
+
+Partia1: transport24/24PASS, MCU/SPI PASS,1633/1633UDP bez timeout/retry; STR/word
+coherency23/24PASS, ch11bank0FAIL. Stan końcowy przywrócony i zweryfikowany.
+Dossier częściowy + measurements.json/coverage.csv/series.csv:
+`/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/releases/20261126-ethernet-transport-v2`.
+Pełna macierz89:2PASS_FUNCTIONAL,1COMPLETE,86NOT_RUN; ch11 jawnie w open_items.
+Archiwum/readback PASS; SMB192.168.2.6:445 odrzuciło połączenie, brak potwierdzonej kopii.
+Partia2 ERROR:3timeouty przed pobudzeniem; zegar zgodny z LHC w kontroli licznikowej,
+przywrócenie/finalaudit PASS. Próby i błędy zachowane, nie reinterpretuj ich jako PASS.
+
+AKTYWNA partia3 z pasywną telemetrią rozruchu i osobnym blokiem discovery:
+`/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T150138Z-ethernet-batch-42b1e26f/result.json`.
+Trzyma canonical leases; NIE uruchamiaj równolegle JTAG/UART/IPbus/ADC ani resetów.
+Po zdrowym transporcie planuje wstępny17-punktowy ADC1 przy potwierdzonych CFD1–4,
+USB1 (DAC0/1 ADC,2/3 integrator). Każdy błąd ma zatrzymać pobudzenie i zachować raw.
+Szczegóły i wejścia wspólne: [ETHERNET_BATCH.md](ETHERNET_BATCH.md).
+
 ## 26 listopada 2026 — następna partia Ethernet: preflight zapisany, oczekiwanie na zgodę dotyczącą Kasli
 
 Świeży read-only preflight po zapisie CPLD potwierdza DNA drugiej płyty,
