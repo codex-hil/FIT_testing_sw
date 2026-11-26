@@ -1,3 +1,17 @@
+## 26 listopada 2026 — aktywne testy powrotu fazy kanałów1–3
+
+Owner requested other channels explicitly. AKTYWNA partia12:
+`/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T213807Z-ethernet-batch-e13267e2/result.json`.
+Plan42bda707; canonicalleases trzyma parent. Nie ruszaj sprzętu ani producer sources.
+Jawne --fixture-kind phase --phase-channels1 2 3 --continue-phase-return-errors.
+Nowe physicalDNA/USB/JTAG/clock/SFP0/PMIPbus/MCU/transport/HDMI guards przed
+pobudzeniem; pełne101nastaw DAC-A,1ssettle i ten sam limit powrotu1bin.
+Dalszy wybrany kanał tylko po kompletnym104raw-replayed błędzie powrotu fazy,
+zaakceptowanym DAC-A0 i sprawdzonym per-channel inhibit/PGOOD. Inne błędy stop.
+Błędy zostają wparentERROR; ch4 nie jest powtarzany.154softwaretests PASS.
+Pełny rollback SRAM/Si/PCA/mux/DIO/DNA/PGOOD/baseline obowiązkowy.
+Zamknięty pakietv5 i wcześniejsze wyniki pozostają bez zmian.
+
 ## 26 listopada 2026 — zamknięte partie10/11, zweryfikowany pakiet v5, REVIEW
 
 Brak aktywnej akwizycji; canonicalleases zwolnione. DUT DNA2A17A1B40221242B.

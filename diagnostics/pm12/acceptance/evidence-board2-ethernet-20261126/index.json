@@ -95,7 +95,7 @@
     "old_endpoint_writes": false
   },
   "clock_authorization": "Owner explicitly approved temporary Kasli CKIN1 bypass/SFP enable and matched SRAM images; reiterated LHC reference and Kasli rate translation. Dividers/PM12 PLL/MCU/CPLD/NVM unchanged.",
-  "software_validation": "153 acceptance tests PASS; includes forged balance-success and corrupted raw-buffer rejection.",
+  "software_validation": "154 acceptance tests PASS, including selected-channel guard, real synthetic6bin return failure raw replay and refusal after unaccepted restoration.",
   "fourth_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T152642Z-ethernet-batch-dc39c24b",
   "fourth_status": "COMPLETE; monitors4/4PASS, DAC B/C/D4/4PASS;3636samples plus12reference checks; exact image/clock restoration and DNA/PGOOD/baseline audit PASS",
   "fourth_session": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/20261126T153037Z-8c3801b4",
@@ -160,7 +160,7 @@
   "eleventh_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T180529Z-ethernet-batch-6ea54386",
   "eleventh_session": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/20261126T180924Z-f4bee213",
   "eleventh_status": "ERROR before balance search: bankA3valid baseline buffers, bankB3Ambiguous reference integration pair. All6raw buffers replay identically using retained numerical functions and decoder. Native cleanup and exact SRAM/Si/PCA/mux/DIO/DNA/PGOOD/baseline restoration PASS.",
-  "active_hardware_batch": null,
+  "active_hardware_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T213807Z-ethernet-batch-e13267e2",
   "coverage_after_eleventh": {
     "required_cases": 89,
     "PASS": 10,
@@ -172,5 +172,6 @@
   },
   "disposition": "REVIEW",
   "v5_offline_replay": "All16 selected result JSON byte-identical from packaged raw and analyzers; original project files/network/devices denied. Failure statuses retained. Includes all11closed Ethernet batches/plans, allselected/raw related sessions, earlier boundary errors, CPLD inventory and programming verification.",
-  "final_hardware_state": "Both original SRAM images and exact Si/PCA/mux/DIO/baseline restored; physical DNA/PGOOD audited. Canonical leases released. Do not infer operational private IPbus from restored original images: next acquisition must explicitly load the selected matched LPM plan."
+  "final_hardware_state": "Both original SRAM images and exact Si/PCA/mux/DIO/baseline restored; physical DNA/PGOOD audited. Canonical leases released. Do not infer operational private IPbus from restored original images: next acquisition must explicitly load the selected matched LPM plan.",
+  "twelfth_scope": "Owner requested other physical phase channels1-3. Fresh full identity/transport/HDMI guards;101DACcodes and unchanged1bin return limit. Explicit selection and bounded continuation only after full raw-replayed return failure, accepted DAC0 and checked inhibition. Parent ERROR retained if any fails. No retry ch4."
 }
