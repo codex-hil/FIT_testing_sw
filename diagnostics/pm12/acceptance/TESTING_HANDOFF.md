@@ -1,3 +1,22 @@
+## 26 listopada 2026 — partia10 zamknięta ERROR fazy; osobny integrator w partii11
+
+Partia10 ad818d90 zamknięta. Board-final PASS (MCU/24bufory/12okien zegara i HDMI),
+ADC1 dense257/bank COMPLETE; wspólne DC i linie PASS. Świeża mapa DIO7 port0..3
+→ PM12ch4,3,2,1. TDC128captures komplet; po rewalidacji raw eksport COMPLETE,
+bez promowania do PASS z błędnego parenta. Pierwszy skan fazy ch4 ma104raw,
+101punktów, ale powrót DAC-A0 różni się od bazowego o5.9971/6.0binów: FAIL.
+Nie zmieniono limitu ani nie powtórzono tej próby. Ch1–3 faza i integrator nie
+zostały uruchomione. Pełny rollback SRAM/Si/PCA/mux/DIO/DNA/PGOOD/CSR PASS.
+Nowy wspólny --retain-failed-parent odtwarza raw, zachowuje ERROR parenta,
+TDC COMPLETE i rzeczywisty FAIL fazy; domyślny guard nadal wymaga COMPLETE.
+152testy acceptance PASS. ADC i timing normalizacje w analysis/20261126-*.
+
+AKTYWNA partia11: `/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T180529Z-ethernet-batch-6ea54386/result.json`.
+Plan f554a858: wyłącznie nieuruchomiony wcześniej integrator1/balance; bez retry
+fazy. Świeże identity/clock/MCU/transport/heldHDMI guards i pełny rollback.
+Nie dotykaj sprzętu ani producer sources podczas aktywnej partii. Pakietv4
+budowany z zamkniętych danych partii1–10, oddzielnie od aktywnej11.
+
 ## 26 listopada 2026 — partia9 bez zapisu resetu; partia10 UART-preparation aktywna
 
 Partia9 ERROR przed pobudzeniem. Początkowy prywatnyTXcounter0; SFP0 odczytABI

@@ -125,6 +125,9 @@
   "offline_replay": "ADC DC/lines and all8monitor/DAC normalized receipts reproduced byte-identically using only packaged primary/related sessions and bundled analyzers, with external project file reads and network/device access denied by shared offline_replay.py.",
   "ninth_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T171228Z-ethernet-batch-532bdea4",
   "ninth_status": "ERROR before stimulus: initial private TXcounter0; SFP0 scalar read timed out before link preparation. Actual private reset writes0. Full SRAM/Si/PCA/mux/DNA/PGOOD/baseline restoration PASS.",
-  "active_tenth_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T172958Z-ethernet-batch-ad818d90",
-  "tenth_scope": "Same guarded private-PHY register procedure via physically identified UART, only after exact USB/JTAG/bitSHA and only if initial private clocks/PCS fail. At most CTRL100256->0 once; raw UART bytes retained. SFP0 separate bounded read-only discovery then two-way physical/network binding before any network measurement. No MCU/CPLD/NVM or clock-generator/divider config writes."
+  "tenth_scope": "Same guarded private-PHY register procedure via physically identified UART, only after exact USB/JTAG/bitSHA and only if initial private clocks/PCS fail. At most CTRL100256->0 once; raw UART bytes retained. SFP0 separate bounded read-only discovery then two-way physical/network binding before any network measurement. No MCU/CPLD/NVM or clock-generator/divider config writes.",
+  "tenth_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T172958Z-ethernet-batch-ad818d90",
+  "tenth_status": "ERROR at phase return ch4: both lanes about+6bins, all104raw captures retained. Dense ADC1 DC/linesPASS, board-finalPASS, TDC128captures retained as COMPLETE only. No integrator reached. Exact SRAM/Si/PCA/mux/DIO/DNA/PGOOD/baseline restoredPASS.",
+  "active_eleventh_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T180529Z-ethernet-batch-6ea54386",
+  "eleventh_scope": "Independent integrator1 balance only, not reached in batch10; same current fitting and LHC/matched LPM, fresh identity/MCU/transport/HDMI guards. No phase retry."
 }
