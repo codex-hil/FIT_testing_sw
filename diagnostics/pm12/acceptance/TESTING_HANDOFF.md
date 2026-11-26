@@ -1,3 +1,23 @@
+## 26 listopada 2026 — następna partia Ethernet: preflight zapisany, oczekiwanie na zgodę dotyczącą Kasli
+
+Świeży read-only preflight po zapisie CPLD potwierdza DNA drugiej płyty,
+PGOOD/konsolę i USB Kasli00001; odczyty CSR odpowiadają stanowi oryginalnych
+obrazów. Jedno natywne żądanie identyfikacji IPbus przez Ethernet zakończyło
+się timeoutem (1wysłany datagram,0odpowiedzi,bez retries); ramka i błąd zachowane.
+Dane: `PM12-K7-2A17A1B40221242B/setup/20261126T143030Z-ethernet-preflight-4a7b2526`
+w `/srv/codex-hil-nvme/pm12-board-sessions`. Integralność offline PASS.
+
+Wspólne `ethernet_batch.py` i `ipbus_trace.py` przygotowują UID-bound plan,
+ponownie sprawdzają aktualne źródła/obrazy, zachowują pełne ramki UDP i bufory,
+oraz korzystają z istniejącego `transport_check.py`. Gotowy plan:
+`PM12-K7-2A17A1B40221242B/setup/20261126T143320Z-ethernet-plan-10935734`.
+Nie wykonano jeszcze ładowania SRAM ani bypassu. Właściciel otrzymał pytanie
+asynchroniczne o tymczasowy Si5324 CKIN1 bypass w Kasli + SFP1/SFP2 + parę LPM
+na czas testu, z przywróceniem. Odpowiedź jeszcze nie nadeszła. Nie zakładaj zgody
+z upływu czasu. Zakaz automatycznej zmiany zegarów pozostaje w mocy; PLL PM12,
+dzielniki, MCU/CPLD/NVM nie są objęte tą operacją. Fizyczny ADC po zapisie CPLD
+nadal NOT_RUN. Procedura i pokrycie: [ETHERNET_BATCH.md](ETHERNET_BATCH.md).
+
 ## 26 listopada 2026 — CPLD drugiej płyty zaprogramowane i zweryfikowane
 
 UID `PM12-K7-2A17A1B40221242B`; właściciel jawnie zatwierdził zapis normal20
