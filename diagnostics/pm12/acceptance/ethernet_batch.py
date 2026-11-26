@@ -152,9 +152,15 @@ def preflight(planroot,root):
         r['finished_utc']=b.now();b.write(out/'result.json',r);b.write(out/'files.sha256.json',b.files(out))
     print(json.dumps(dict(path=str(out),**r),indent=2));return r
 
-def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phase=0,adc_window='before-str',startup_probe=False,fixture_kinds=()):
+def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phase=0,adc_window='before-str',startup_probe=False,fixture_kinds=(),repeat_of=None,repeat_reason=None):
     if not allow_clock_bypass:raise ValueError('Explicit temporary Kasli clock-bypass authorization required')
     planroot,p,cfg=validate(planroot)
+    repeat=None
+    if bool(repeat_of)!=bool(repeat_reason):raise ValueError('Repeat requires both original batch and reason')
+    if repeat_of:
+        previous=verify(repeat_of)
+        if previous['board_uid']!=b.uid(cfg) or previous['acquisition']=='RUNNING':raise ValueError('Repeat must name a closed same-UID batch')
+        repeat=dict(path=str(Path(repeat_of).resolve()),manifest_sha256=b.sha(Path(repeat_of)/'files.sha256.json'),reason=repeat_reason)
     if fixture_kinds:
         from fixture_batch import validate_config
         for kind in fixture_kinds:validate_config(cfg,kind)
@@ -170,6 +176,7 @@ def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phas
     out=directory(root,b.uid(cfg),'ethernet-batch');b.write(out/'station.json',cfg)
     r=dict(board_uid=b.uid(cfg),status='RUNNING',started_utc=b.now(),plan=str(planroot),plan_manifest_sha256=b.sha(planroot/'files.sha256.json'),
            temporary_clock_bypass_authorized=True,external_stimulation=False,adc_requested_channel=adc_channel,pm_changed=False,kasli_changed=False)
+    if repeat:r['repeat_of']=repeat
     def save():b.write(out/'result.json',r)
     save();Bridge=dependencies(cfg)
     from boundary import physical_identity
@@ -341,6 +348,7 @@ if __name__=='__main__':
     parser.add_argument('--adc-window',choices=['before-str','str-rise'],default='before-str')
     parser.add_argument('--startup-probe',action='store_true',help='On discovery failure, observe native status and preserve10 separate follow-up reads; never reset PHY')
     parser.add_argument('--fixture-kind',choices=['monitors','dacs','timing','phase'],action='append',default=[])
+    parser.add_argument('--repeat-of',type=Path);parser.add_argument('--repeat-reason')
     a=parser.parse_args()
     if a.action=='verify':
         if not a.batch:parser.error('--batch required')
@@ -351,5 +359,5 @@ if __name__=='__main__':
         prepare(a.station,a.profile,a.root)
     else:
         if not a.plan or not a.root:parser.error('--plan and --root required')
-        result=preflight(a.plan,a.root) if a.action=='preflight' else run(a.plan,a.root,a.allow_kasli_clock_bypass,a.adc_channel,a.adc_points,a.adc_phase,a.adc_window,a.startup_probe,a.fixture_kind)
+        result=preflight(a.plan,a.root) if a.action=='preflight' else run(a.plan,a.root,a.allow_kasli_clock_bypass,a.adc_channel,a.adc_points,a.adc_phase,a.adc_window,a.startup_probe,a.fixture_kind,a.repeat_of,a.repeat_reason)
         raise SystemExit(0 if result['status']=='COMPLETE' else 1)
