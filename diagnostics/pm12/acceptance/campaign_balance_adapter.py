@@ -5,11 +5,12 @@ Replays the executed plot_balance20 analysis with its retained decoder. COMPLETE
 means characterized with raw revalidation; manufacturing acceptance is separate.
 """
 import argparse
+import contextlib
 import csv
 import json
 from pathlib import Path
 import shutil
-import subprocess
+import runpy
 import sys
 import board_session as b
 
@@ -53,9 +54,12 @@ def normalize(source,output,root):
     shutil.copy2(source/'native'/decoders[0],tools/'adc_decode.py')
     shutil.copy2(source/'analysis/executed-analysis.py',tools/'plot_balance20.py')
     sources+=['analysis-sources/adc_decode.py','analysis-sources/plot_balance20.py']
-    with (output/'replay.log').open('w') as log:
-        subprocess.run([sys.executable,str(tools/'plot_balance20.py'),'--run',str(output/'acquisition/native'),
-                        '--out',str(output/'recomputed-analysis')],stdout=log,stderr=subprocess.STDOUT,check=True)
+    previous_argv=sys.argv;sys.path.insert(0,str(tools))
+    try:
+        sys.argv=[str(tools/'plot_balance20.py'),'--run',str(output/'acquisition/native'),'--out',str(output/'recomputed-analysis')]
+        with (output/'replay.log').open('w') as log,contextlib.redirect_stdout(log):
+            runpy.run_path(str(tools/'plot_balance20.py'),run_name='__main__')
+    finally:sys.argv=previous_argv;sys.path.remove(str(tools))
     calculated=b.read(output/'recomputed-analysis/summary.json')
     if calculated!=b.read(source/'analysis/summary.json'):raise ValueError('Balance analysis differs when rebuilt from raw buffers')
     from fixture_batch import archive_session_context
