@@ -54,14 +54,20 @@ def verify(root):
  root=Path(root).resolve();m=read(root/'files.sha256.json')
  actual={str(p.relative_to(root)):sha(p) for p in sorted(root.rglob('*')) if p.is_file() and p.name!='files.sha256.json'}
  if m!=actual:raise ValueError('Dossier file hash mismatch')
- d=read(root/'release.json');uid=d['board_uid'];keys=set()
+ d=read(root/'release.json');uid=d['board_uid'];keys=set();checked_blobs=set();checked_names=set()
  for r in d['cases']:
   if r['case'] in keys:raise ValueError('Duplicate case')
   keys.add(r['case'])
   for name,h in r['files'].items():
    if len(h)!=64 or any(c not in '0123456789abcdef' for c in h):raise ValueError('Invalid content hash')
-   if sha(contained(root,'blobs/'+h))!=h:raise ValueError('Evidence blob modified')
-   contained(Path('/tmp/dossier-contained'),name)
+   # The authoritative manifest pass above already hashed every blob. Cases
+   # frequently share the same raw session; verify each unique reference once.
+   if h not in checked_blobs:
+    contained(root,'blobs/'+h)
+    if actual.get('blobs/'+h)!=h:raise ValueError('Evidence blob modified/missing')
+    checked_blobs.add(h)
+   if name not in checked_names:
+    contained(Path('/tmp/dossier-contained'),name);checked_names.add(name)
   receipt=read(root/'blobs'/r['files'][r['receipt']])
   if receipt.get('board_uid',receipt.get('uid'))!=uid:raise ValueError('Mixed board identities')
  return dict(board_uid=uid,integrity='PASS',coverage=d['coverage'],disposition=d['disposition'],open_items=d['open_items'])
