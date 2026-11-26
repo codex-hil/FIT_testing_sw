@@ -33,4 +33,15 @@ class Binding(unittest.TestCase):
     r=binding.bind({},out,None)
    self.assertEqual(call.call_count,2);self.assertEqual(r['status'],'PASS')
    self.assertEqual([a['status'] for a in r['attempts']],['ERROR','PASS'])
+ def test_repeat_exhaustion_and_identity_errors_stop(self):
+  for error,expected in [(ToolStartupError('tool failed'),2),(ValueError('wrong board'),1)]:
+   with tempfile.TemporaryDirectory() as directory:
+    out=Path(directory)/'binding'
+    def attempt(cfg,path,uart):
+     path.mkdir();(path/'binding-jtag.log').write_text("Error during cs_server initialization\n'connect_hw_server' failed")
+     raise error
+    with patch.object(binding,'_bind_once',side_effect=attempt) as call:
+     with self.assertRaises(type(error)):binding.bind({},out,None)
+    self.assertEqual(call.call_count,expected)
+    self.assertIn('ERROR',(out/'result.json').read_text())
 if __name__=='__main__':unittest.main()
