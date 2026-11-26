@@ -1,3 +1,37 @@
+## 26 listopada 2026 — zamknięte partie10/11, zweryfikowany pakiet v5, REVIEW
+
+Brak aktywnej akwizycji; canonicalleases zwolnione. DUT DNA2A17A1B40221242B.
+Partia10 ad818d90: board-final PASS, ADC1dense257/bank COMPLETE; DC/linie PASS.
+Mapa DIO7 port0..3→PM12ch4,3,2,1. TDC128captures komplet: eksport COMPLETE,
+bez PASS z ERROR parenta. Faza ch4:104raw/101punktów, powrót+5.9971/+6.0binów
+przy limicie1bin→FAIL. Faza1–3 nieuruchomiona, brak automatycznego retry.
+Partia11 6ea54386, sesja180924Z-f4bee213: board-final PASS, integrator1 ERROR
+przed coarse/fine. BankA3poprawne bufory bazowe; bankB3×Ambiguous reference
+integration pair. Nie błąd Ethernet ani dowód obcięcia. Wszystkie6raw zachowane
+z oryginalnymi decyzjami. Wspólny --retain-failed odtwarza dokładnie retained
+align/point_mean + ADCdecoder bez importowania driverów. Żadnego zmyślonego
+balansu/gain/PASS.153acceptancetests PASS. Obie partie: pełny rollback oryginalnych
+SRAM/Si/PCA/mux/DIO/DNA/PGOOD/CSR PASS. Oryginalne obrazy po rollback NIE dowodzą
+gotowego prywatnegoIPbus: następne testy wymagają jawnego matchedLPM planu.
+MCU/CPLD/NVM ani generatoryPLL/dzielniki nie zostały w tych partiach zapisane;
+prywatnyPHYreset nie był potrzebny i nie został wykonany.
+
+Pakiet: `/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/releases/20261126-lhc-consolidated-v5`.
+Dossier+measurements.json/coverage.csv/series.csv; pełna macierz89:
+10PASS,3PASS_FUNCTIONAL,5COMPLETE,1FAIL,2ERROR,68NOT_RUN; disposition REVIEW.
+Wszystkie16selected receiptJSON odtworzone byte-identycznie z SAMYCH plików
+pakietu przy zabronionej sieci/device/externalprojectfiles. Pakiet zawiera raw,
+wersje źródeł, błędy i powtórki11partii/plany, pełne sesje, starsze boundaryERROR,
+CPLD inventory/program/verify. Offline Python3.12.3,numpy2.5.4,matplotlib3.10.7.
+Archiwum172237628B, SHA256
+`47e8f930d0ec5ea42ff9b4dd9ac47d15e5cecaab091fba8ef34f36015a7b207f`.
+Localarchive/readback PASS; SMB192.168.2.18 codex-hil pod
+ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/lhc-consolidated-20261126-v5,
+remote readback PASS. V4 zachowany. Indeks/receipts wrepo evidence-board2-ethernet-20261126.
+Dalsze otwarte sprawy: faza-returnch4, integratorB1template, boundaryoverallERROR,
+faza1–3,ADC2–12,integrator2–12,CFD/TDC5–12; fixturelabels/photos nadal niepełne.
+Nie generowano raportu LaTeX/PDF. Nie przypisuj danych doEEPROM1803/innej płyty.
+
 ## 26 listopada 2026 — partia10 zamknięta ERROR fazy; osobny integrator w partii11
 
 Partia10 ad818d90 zamknięta. Board-final PASS (MCU/24bufory/12okien zegara i HDMI),

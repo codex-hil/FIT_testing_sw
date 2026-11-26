@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "script": "source/additional/cfd-dacs-1/analysis-sources/campaign_smu_adapter.py",
+  "network": "DENIED",
+  "external_project_files": "DENIED",
+  "sha256": "0594aebd963135fb39412fca3feff7ed871b3711e8bfbff0401fd11cdb858afb",
+  "bytes": 32634,
+  "blocked_external_imports": []
+}

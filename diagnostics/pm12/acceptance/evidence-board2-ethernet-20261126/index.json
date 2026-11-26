@@ -95,7 +95,7 @@
     "old_endpoint_writes": false
   },
   "clock_authorization": "Owner explicitly approved temporary Kasli CKIN1 bypass/SFP enable and matched SRAM images; reiterated LHC reference and Kasli rate translation. Dividers/PM12 PLL/MCU/CPLD/NVM unchanged.",
-  "software_validation": "152 acceptance tests PASS including UART/backend guard, raw-byte preservation and failed SFP0 discovery blocking register-device construction.",
+  "software_validation": "153 acceptance tests PASS; includes forged balance-success and corrupted raw-buffer rejection.",
   "fourth_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T152642Z-ethernet-batch-dc39c24b",
   "fourth_status": "COMPLETE; monitors4/4PASS, DAC B/C/D4/4PASS;3636samples plus12reference checks; exact image/clock restoration and DNA/PGOOD/baseline audit PASS",
   "fourth_session": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/20261126T153037Z-8c3801b4",
@@ -128,23 +128,22 @@
   "tenth_scope": "Same guarded private-PHY register procedure via physically identified UART, only after exact USB/JTAG/bitSHA and only if initial private clocks/PCS fail. At most CTRL100256->0 once; raw UART bytes retained. SFP0 separate bounded read-only discovery then two-way physical/network binding before any network measurement. No MCU/CPLD/NVM or clock-generator/divider config writes.",
   "tenth_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T172958Z-ethernet-batch-ad818d90",
   "tenth_status": "ERROR at phase return ch4: both lanes about+6bins, all104raw captures retained. Dense ADC1 DC/linesPASS, board-finalPASS, TDC128captures retained as COMPLETE only. No integrator reached. Exact SRAM/Si/PCA/mux/DIO/DNA/PGOOD/baseline restoredPASS.",
-  "active_eleventh_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T180529Z-ethernet-batch-6ea54386",
   "eleventh_scope": "Independent integrator1 balance only, not reached in batch10; same current fitting and LHC/matched LPM, fresh identity/MCU/transport/HDMI guards. No phase retry.",
-  "latest_release": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/releases/20261126-lhc-adc-timing-partial-v4",
-  "latest_archive": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/releases/PM12-K7-2A17A1B40221242B-lhc-adc-timing-partial-20261126-v4.tar.gz",
-  "latest_archive_sha256": "a92fdfd160806bcce76813ea714168d7682fc6ee4274bb4bd2e7e837ebabba6a",
+  "latest_release": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/releases/20261126-lhc-consolidated-v5",
+  "latest_archive": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/releases/PM12-K7-2A17A1B40221242B-lhc-consolidated-20261126-v5.tar.gz",
+  "latest_archive_sha256": "47e8f930d0ec5ea42ff9b4dd9ac47d15e5cecaab091fba8ef34f36015a7b207f",
   "latest_publication": {
     "board_uid": "PM12-K7-2A17A1B40221242B",
     "host": "192.168.2.18",
     "share": "codex-hil",
-    "directory": "ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/lhc-adc-timing-partial-20261126-v4",
-    "archive": "ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/lhc-adc-timing-partial-20261126-v4/PM12-K7-2A17A1B40221242B-lhc-adc-timing-partial-20261126-v4.tar.gz",
-    "sha256": "a92fdfd160806bcce76813ea714168d7682fc6ee4274bb4bd2e7e837ebabba6a",
-    "bytes": 145237596,
+    "directory": "ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/lhc-consolidated-20261126-v5",
+    "archive": "ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/lhc-consolidated-20261126-v5/PM12-K7-2A17A1B40221242B-lhc-consolidated-20261126-v5.tar.gz",
+    "sha256": "47e8f930d0ec5ea42ff9b4dd9ac47d15e5cecaab091fba8ef34f36015a7b207f",
+    "bytes": 172237628,
     "readback": "PASS",
     "existing_archive_verification": {
-      "path": "ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/lhc-cfd01-04-smu-20261126-v3/PM12-K7-2A17A1B40221242B-lhc-cfd01-04-smu-20261126-v3.tar.gz",
-      "sha256": "22daf4e06f140f5f3fb3437ba83ea2692048e56eb232c7702871050b51664e51",
+      "path": "ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/lhc-adc-timing-partial-20261126-v4/PM12-K7-2A17A1B40221242B-lhc-adc-timing-partial-20261126-v4.tar.gz",
+      "sha256": "a92fdfd160806bcce76813ea714168d7682fc6ee4274bb4bd2e7e837ebabba6a",
       "readback": "PASS"
     }
   },
@@ -157,5 +156,21 @@
     "ERROR": 1,
     "NOT_RUN": 69
   },
-  "v4_offline_replay": "All15 selected normalized receipt JSON byte-identical from packaged raw and tools; external project files/network/devices denied. Includes original phase-return FAIL and conservative TDC COMPLETE."
+  "v4_offline_replay": "All15 selected normalized receipt JSON byte-identical from packaged raw and tools; external project files/network/devices denied. Includes original phase-return FAIL and conservative TDC COMPLETE.",
+  "eleventh_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T180529Z-ethernet-batch-6ea54386",
+  "eleventh_session": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/20261126T180924Z-f4bee213",
+  "eleventh_status": "ERROR before balance search: bankA3valid baseline buffers, bankB3Ambiguous reference integration pair. All6raw buffers replay identically using retained numerical functions and decoder. Native cleanup and exact SRAM/Si/PCA/mux/DIO/DNA/PGOOD/baseline restoration PASS.",
+  "active_hardware_batch": null,
+  "coverage_after_eleventh": {
+    "required_cases": 89,
+    "PASS": 10,
+    "PASS_FUNCTIONAL": 3,
+    "COMPLETE": 5,
+    "FAIL": 1,
+    "ERROR": 2,
+    "NOT_RUN": 68
+  },
+  "disposition": "REVIEW",
+  "v5_offline_replay": "All16 selected result JSON byte-identical from packaged raw and analyzers; original project files/network/devices denied. Failure statuses retained. Includes all11closed Ethernet batches/plans, allselected/raw related sessions, earlier boundary errors, CPLD inventory and programming verification.",
+  "final_hardware_state": "Both original SRAM images and exact Si/PCA/mux/DIO/baseline restored; physical DNA/PGOOD audited. Canonical leases released. Do not infer operational private IPbus from restored original images: next acquisition must explicitly load the selected matched LPM plan."
 }

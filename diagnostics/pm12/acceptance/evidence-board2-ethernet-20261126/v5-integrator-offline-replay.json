@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "script": "source/additional/integrator-1/analysis-sources/campaign_balance_adapter.py",
+  "network": "DENIED",
+  "external_project_files": "DENIED",
+  "sha256": "4ff080a89d595c5466692ad821273eb2a05957c70f0006b4732b647d1bfdeff2",
+  "bytes": 71221,
+  "blocked_external_imports": []
+}
