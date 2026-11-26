@@ -57,7 +57,7 @@ def prepare(station,profile,root):
     for name in ('qualification','kasli_qualification'):shutil.copy2(p[name],artifacts/(name+'.json'))
     tools=out/'sources';tools.mkdir()
     runtime_sources={}
-    timing_sources=[b.HERE/'timing_fixture.py',b.HERE/'board_check.py',b.PM/'cfd_simulator/phase_scan.py',b.PM/'tdc_live120/clock40/retest.py',b.PM/'system/hold_spi.py']
+    timing_sources=[b.HERE/'timing_fixture.py',b.HERE/'board_check.py',b.HERE/'endpoint_binding.py',b.HERE/'bind_endpoint.tcl',b.PM/'cfd_simulator/phase_scan.py',b.PM/'tdc_live120/clock40/retest.py',b.PM/'system/hold_spi.py']
     for path in timing_sources:
         shutil.copy2(path,tools/path.name);runtime_sources[str(path.resolve())]=b.sha(path)
     for path in [b.HERE/'fixture_batch.py',*[b.PM/'cfd_simulator'/name for name in ('smu_monitor_scan.py','smu_dac_sweep.py','smu_finish_state.py','smu_voltage.py')]]:
@@ -258,7 +258,11 @@ def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phas
                                 r['host_network_after_discovery']=network_snapshot();save()
                                 if any(x.get('reply')!=expected for x in r['discovery'][-2:]):raise ValueError('Explicit discovery failed')
                                 if cancellation['signal'] is not None:raise InterruptedError('Cancelled before session')
-                                session=b.begin(out/'station.json',root);r['session']=str(session);save()
+                                try:session=b.begin(out/'station.json',root)
+                                except BaseException as error:
+                                    if getattr(error,'session_path',None):r['failed_session']=error.session_path;save()
+                                    raise
+                                r['session']=str(session);save()
                                 before_measurements=set(b.read(session/'session.json')['measurements'])
                                 r['transport']=transport(session);r['session_integrity']=b.verify(session);save()
                                 if r['transport']['status']!='PASS':raise ValueError('Transport acquisition failed; rejected raw buffers retained')

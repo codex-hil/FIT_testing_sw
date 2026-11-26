@@ -122,7 +122,8 @@ def begin(station,root):
   with locks(cfg):row['identity']=identity(cfg,session/'identity')['identity']
   row['status']='READY';write(session/'session.json',row)
  except BaseException as error:
-  row.update(status='ERROR',error=repr(error));write(session/'session.json',row);raise
+  row.update(status='ERROR',error=repr(error),finished_utc=now());write(session/'session.json',row)
+  write(session/'files.sha256.json',files(session));error.session_path=str(session);raise
  print(session);return session
 
 def plan(cfg,kind,channel,out,window,points,pairs):

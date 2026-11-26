@@ -23,7 +23,7 @@ def matrix():
         (f'{test}:{ch}', test, ch) for test in CHANNEL for ch in range(1, 13)]
 
 
-def build(session, measurement, out, related=(), additional=(), boundary_measurement=None):
+def build(session, measurement, out, related=(), additional=(), boundary_measurement=None, failed_sessions=()):
     session, state, cfg = b.load_session(session)
     b.verify(session)
     measurement = Path(measurement).resolve()
@@ -48,6 +48,18 @@ def build(session, measurement, out, related=(), additional=(), boundary_measure
     source = out / 'source'
     shutil.copytree(session, source / 'session', ignore=shutil.ignore_patterns('jtag-work', '__pycache__'))
     related_records=[];related_findings=[]
+    for failed in map(lambda p:Path(p).resolve(),failed_sessions):
+        directory,failed_state,_=b.load_session(failed);b.verify(directory)
+        if failed_state['board_uid']!=state['board_uid'] or failed_state['status']!='ERROR':
+            raise ValueError('Expected failed session of the same physical UID')
+        if out.is_relative_to(directory):raise ValueError('Output must be outside failed session')
+        manifest=directory/'files.sha256.json'
+        if manifest.exists() and b.read(manifest)!=b.files(directory):raise ValueError('Failed-session manifest differs')
+        dest=source/'failed-sessions'/state['board_uid']/directory.name
+        shutil.copytree(directory,dest,ignore=shutil.ignore_patterns('jtag-work','__pycache__'))
+        related_records.append(dict(path=str(dest.relative_to(source)),
+            integrity_scope='Original error-session manifest verified' if manifest.exists() else 'Historical failed session has no original root manifest; package hashes the retained copy, not a successful acquisition'))
+        related_findings.append('Failed session '+directory.name+': '+failed_state.get('error','see raw logs'))
     for path in map(lambda p:Path(p).resolve(),related):
         if out.is_relative_to(path):raise ValueError('Output must be outside related evidence')
         if b.read(path/'files.sha256.json')!=b.files(path):raise ValueError('Related evidence modified')
@@ -179,5 +191,6 @@ if __name__ == '__main__':
     p.add_argument('--related',type=Path,action='append',default=[],help='Explicit same-UID hashed batch/plan/analysis evidence')
     p.add_argument('--case-receipt',action='append',default=[],help='Explicit case=normalized-receipt.json; no newest-file selection')
     p.add_argument('--boundary',type=Path,help='Explicit closed same-UID JTAG acquisition, including failed restoration')
+    p.add_argument('--failed-session',type=Path,action='append',default=[],help='Explicit failed same-UID session, including raw identity/tool logs')
     a = p.parse_args()
-    print(json.dumps(build(a.session, a.measurement, a.out,a.related,a.case_receipt,a.boundary), indent=2))
+    print(json.dumps(build(a.session, a.measurement, a.out,a.related,a.case_receipt,a.boundary,a.failed_session), indent=2))
