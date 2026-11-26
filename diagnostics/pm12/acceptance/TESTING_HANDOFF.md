@@ -1,3 +1,23 @@
+## 26 listopada 2026 — CPLD drugiej płyty zaprogramowane i zweryfikowane
+
+UID `PM12-K7-2A17A1B40221242B`; właściciel jawnie zatwierdził zapis normal20
+ADC/mux do wszystkich 12 CPLD. JEDEC SHA256
+`bbcae0c51ae947ee73ea7c2ab94821edae838a865bea243278ffaa04f8e58726`.
+Wspólny `cpld_program.py`: COMPLETE, firmware verification PASS; vendor verify
+oraz niezależne dwukrotne odczyty NVM i SRAM zgodne z JEDEC we wszystkich12,
+po55341bitów/układ, zero różnic. DNA przed/po zgodne, PGOOD i konsola poprawne,
+tryb funkcjonalny przywrócony. Bez zmian MCU/FPGA/PLL. Leases zwolnione.
+Surowe dane, konfiguracje, źródła i odtwarzalna weryfikacja offline:
+`/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T141145Z-cpld-program-f51c920b`
+Procedura i macierz pokrycia: [CPLD_PROGRAMMING.md](CPLD_PROGRAMMING.md).
+
+Obsada potwierdzona przez właściciela: CFD1–4, oba analogoweUSB na kanale1.
+Fizyczny ADC po zapisie NIE był jeszcze testowany; wcześniejsze0x3fff pozostaje
+zachowanym ERROR, a analog/timing/integrator NOT_RUN. Dopiero świeża sesja pod
+zgodną parą LPM PM12/Kasli może zweryfikować transport. Ta operacja nie ładowała
+pary LPM ani nie zmieniała ustawień zegarów. Zastępuje wcześniejsze stwierdzenie,
+że wsad CPLD jest niezweryfikowany lub oczekuje zgody; starsze wpisy są historią.
+
 # Przekazanie wątku pomiarowego PM12 — 19 listopada 2026
 
 ## Cel i podział odpowiedzialności
