@@ -51,4 +51,15 @@ class Dossier(unittest.TestCase):
   d.build(self.p/'spec.json',self.p/'out');root=self.p/'out';blob=root/'blobs'/d.sha(self.p/'source/raw.bin');blob.write_bytes(b'changed')
   manifest=d.read(root/'files.sha256.json');manifest[str(blob.relative_to(root))]=d.sha(blob);d.write(root/'files.sha256.json',manifest)
   with self.assertRaisesRegex(ValueError,'blob modified'):d.verify(root)
+ def test_changed_input_during_snapshot_is_rejected(self):
+  from unittest.mock import patch
+  original=d.sha;changed=False
+  def mutate(path):
+   nonlocal changed
+   value=original(path)
+   if Path(path)==self.p/'source/raw.bin' and not changed:
+    changed=True;Path(path).write_bytes(b'new measurement bytes')
+   return value
+  with patch.object(d,'sha',side_effect=mutate):
+   with self.assertRaisesRegex(ValueError,'source changed'):d.build(self.p/'spec.json',self.p/'out')
 if __name__=='__main__':unittest.main()
