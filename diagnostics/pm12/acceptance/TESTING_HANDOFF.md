@@ -1,3 +1,30 @@
+## 26 listopada 2026 — partia8: TXclock0; osobne przygotowanie linku w partii9
+
+Partia8 ERROR przed sesją/pobudzeniem:3coherent CLK2okna zTXhalf0, RXhalf30M,
+invalid30M iCI0. RatioSYS/LHC PASS. Pełny rollback SRAM/Si/PCA/mux/DNA/PGOOD/CSR PASS.
+Nie jest to nowy pomiarADC/TDC ani dowód awariiPM12. PomiarySMU/ADC1 pozostają
+zachowane; rozruch translatora nadal wymaga REVIEW. MCUreadBUSYhandling nie
+zostało w tej próbie użyte, bo preclockguard zatrzymał przebieg wcześniej.
+
+AKTYWNA partia9: `/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T171228Z-ethernet-batch-532bdea4/result.json`.
+Planc198e33b, jawny repeat-of8 + --prepare-private-link: ODREBNE przygotowanie
+stanowiska, po sprawdzeniuUID iSFP0UART/IPbus. Jeśli początkoweclock/PCS niegotowe,
+maksymalnie1× istniejące link_recovery.restart (prywatny CTRL100256→0), bez zmian
+konfiguracjiPLL/dzielników/SFP0/DIO/MCU/CPLD/NVM. Początkowy błąd zostaje osobno,
+po przygotowaniu nowe rawwindows muszą mieć poprawne TX/RX/PCS. Dopiero potem
+pełne identity/transport/heldHDMI/MCU guards i planowaneADC1dense257/TDC/faza1–4/
+integrator1. Warm prepared state niekwalifikuje unassisted startup. Domyślny
+runner nie resetujePHY. Zmianaparametrów wyłącznie jawna i opisana wETHERNET_BATCH.
+Nie ruszaj sprzętu lub ładowanych źródeł: canonicalleases pod kontrolerem.
+148acceptancetestsPASS. Obaendpointy danych .240/.241 są instrumentowane nativeUDP.
+
+PakietSMUv3 zweryfikowany i opublikowanySMB: 71134076B,
+SHA256 `22daf4e06f140f5f3fb3437ba83ea2692048e56eb232c7702871050b51664e51`. Zawiera też pełną sesjęADC3 oraz błędy5/6.
+ADC DC/linie i8SMU JSON odtworzone identycznie z SAMYCH plików pakietu przy
+zablokowanej sieci/device i odczytach oryginalnych plikówprojektu. V3 nieobejmuje
+jeszcze partii7–9. Pełna macierz89:10PASS+2PASS_FUNCTIONAL+1COMPLETE+1ERROR+75NOT_RUN.
+Aktualny indeks: evidence-board2-ethernet-20261126/index.json.
+
 ## 26 listopada 2026 — partia7 ERROR na odczycie MCU; jawna partia8 aktywna
 
 Partia7: prywatne TX/RX60.118MHz i0invalid w3coherent windows, SFP0 dwukierunkowy

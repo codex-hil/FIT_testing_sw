@@ -50,11 +50,11 @@
     "analysis/20261126-adc01-preliminary-lines-v2/campaign-result.json"
   ],
   "adc_reproduction": "PASS: complete normalized DC/line JSON byte-identical when replayed from copied raw session and bundled analysis tools, no original checkout/hardware required. v2 adds explicit phase/window metadata; prior versions retained.",
-  "current_partial_release": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/releases/20261126-lhc-cfd01-04-smu-v2",
+  "current_partial_release": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/releases/20261126-lhc-cfd01-04-smu-v3",
   "current_archive": {
-    "archive": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/releases/PM12-K7-2A17A1B40221242B-lhc-cfd01-04-smu-20261126-v2.tar.gz",
-    "sha256": "af9b644062b28008bb727053dccc175639e4c149009d04a1001d83953dc9070c",
-    "bytes": 64247314,
+    "archive": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/releases/PM12-K7-2A17A1B40221242B-lhc-cfd01-04-smu-20261126-v3.tar.gz",
+    "sha256": "22daf4e06f140f5f3fb3437ba83ea2692048e56eb232c7702871050b51664e51",
+    "bytes": 71134076,
     "archive_readback": "PASS"
   },
   "current_coverage": {
@@ -72,14 +72,14 @@
     "board_uid": "PM12-K7-2A17A1B40221242B",
     "host": "192.168.2.18",
     "share": "codex-hil",
-    "directory": "ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/lhc-cfd01-04-smu-20261126-v2",
-    "archive": "ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/lhc-cfd01-04-smu-20261126-v2/PM12-K7-2A17A1B40221242B-lhc-cfd01-04-smu-20261126-v2.tar.gz",
-    "sha256": "af9b644062b28008bb727053dccc175639e4c149009d04a1001d83953dc9070c",
-    "bytes": 64247314,
+    "directory": "ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/lhc-cfd01-04-smu-20261126-v3",
+    "archive": "ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/lhc-cfd01-04-smu-20261126-v3/PM12-K7-2A17A1B40221242B-lhc-cfd01-04-smu-20261126-v3.tar.gz",
+    "sha256": "22daf4e06f140f5f3fb3437ba83ea2692048e56eb232c7702871050b51664e51",
+    "bytes": 71134076,
     "readback": "PASS",
     "existing_archive_verification": {
-      "path": "ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/lhc-adc01-preliminary-20261126-v1/PM12-K7-2A17A1B40221242B-lhc-adc01-preliminary-20261126-v1.tar.gz",
-      "sha256": "c06b53aa94d3eba0c3d8734dce4aab334c866d44eaea200f9b3d3e9ca1c1ee81",
+      "path": "ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/lhc-cfd01-04-smu-20261126-v2/PM12-K7-2A17A1B40221242B-lhc-cfd01-04-smu-20261126-v2.tar.gz",
+      "sha256": "af9b644062b28008bb727053dccc175639e4c149009d04a1001d83953dc9070c",
       "readback": "PASS"
     }
   },
@@ -95,7 +95,7 @@
     "old_endpoint_writes": false
   },
   "clock_authorization": "Owner explicitly approved temporary Kasli CKIN1 bypass/SFP enable and matched SRAM images; reiterated LHC reference and Kasli rate translation. Dividers/PM12 PLL/MCU/CPLD/NVM unchanged.",
-  "software_validation": "147 acceptance tests PASS after shared MCU live/offline parser;5targeted MCU parser tests PASS including captured transcript and wrong-chip rejection. Earlier14phase-flow tests PASS.",
+  "software_validation": "148 acceptance tests PASS including guarded existing private-PHY procedure, raw MCU reply parser/BUSY bounds, clock-window checks and offline isolation tests.",
   "fourth_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T152642Z-ethernet-batch-dc39c24b",
   "fourth_status": "COMPLETE; monitors4/4PASS, DAC B/C/D4/4PASS;3636samples plus12reference checks; exact image/clock restoration and DNA/PGOOD/baseline audit PASS",
   "fourth_session": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/20261126T153037Z-8c3801b4",
@@ -118,6 +118,10 @@
   "seventh_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T163517Z-ethernet-batch-63610a0c",
   "seventh_session": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/20261126T164043Z-479cb999",
   "seventh_status": "ERROR before stimulus: private TX/RX60.118MHz, zero invalid symbols in3coherent windows; SFP0 and PM12 physical binding PASS; transport24/24PASS; HDMI signatures3/3PASS. Full precheck failed on MCU POWER=3xERR I2C BUSY before12clock trials. Both images/clock/DIO/baseline/DNA/PGOOD restored PASS.",
-  "active_eighth_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T165720Z-ethernet-batch-83528b26",
-  "eighth_reason": "Explicit repeat with bounded read-only sensor BUSY handling; all earlier replies/errors retained. Same PM-first SRAM order, configured LHC, no write/scratch/timeout retries, no firmware/divider/PHY reset changes."
+  "eighth_reason": "Explicit repeat with bounded read-only sensor BUSY handling; all earlier replies/errors retained. Same PM-first SRAM order, configured LHC, no write/scratch/timeout retries, no firmware/divider/PHY reset changes.",
+  "eighth_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T165720Z-ethernet-batch-83528b26",
+  "eighth_status": "ERROR before session/stimulus:3coherent CLK2windows TXhalf delta0, RXhalf30M, invalid30M,CI0. SYS/LHC ratioPASS. SRAM/Si/PCA/mux/DNA/PGOOD/baseline restoredPASS.",
+  "active_ninth_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T171228Z-ethernet-batch-532bdea4",
+  "ninth_scope": "Explicit separate private-link bring-up preparation requested: initial failure kept; after SFP0 physical binding, at most one existing guarded CTRL100256->0 if clocks/PCS not ready. No divider/PLL configuration/DIO/MCU/CPLD/NVM changes; strict post-setup and PM12 guards before stimulus.",
+  "offline_replay": "ADC DC/lines and all8monitor/DAC normalized receipts reproduced byte-identically using only packaged primary/related sessions and bundled analyzers, with external project file reads and network/device access denied by shared offline_replay.py."
 }
