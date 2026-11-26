@@ -136,6 +136,17 @@ def check_endpoint(state,save,physical):
     import client
     from host.gate_phase_ipbus import GatePhaseIPbusDevice
     state['physical_registers']={hex(reg):physical.read(reg) for reg in (0,4,0xd0,0xd4,0x144,0x150)};save()
+    import time
+    state['discovery']=[]
+    for index in range(10):
+        probe=client.Client('192.168.2.241');probe.s.settimeout(.25)
+        try:row=dict(index=index,reply=probe.transact(0,0xd0//4,count=1))
+        except Exception as error:row=dict(index=index,error=repr(error))
+        finally:probe.close()
+        state['discovery'].append(row);save()
+        if len(state['discovery'])>=2 and all(item.get('reply')==[0x49504232] for item in state['discovery'][-2:]):break
+        time.sleep(.5)
+    else:raise ValueError('SFP0 explicit discovery failed; no network measurement or stimulus')
     d=GatePhaseIPbusDevice(client=client.Client('192.168.2.241'))
     try:
         bind_endpoint(d,physical,state,save)

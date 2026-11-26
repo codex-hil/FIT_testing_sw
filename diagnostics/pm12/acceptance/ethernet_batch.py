@@ -57,7 +57,7 @@ def prepare(station,profile,root):
     for name in ('qualification','kasli_qualification'):shutil.copy2(p[name],artifacts/(name+'.json'))
     tools=out/'sources';tools.mkdir()
     runtime_sources={}
-    timing_sources=[b.HERE/'timing_fixture.py',b.HERE/'link_recovery.py',b.HERE/'board_check.py',b.HERE/'mcu_analysis.py',b.HERE/'endpoint_binding.py',b.HERE/'bind_endpoint.tcl',b.HERE/'production_integrator.py',b.PM/'cfd_simulator/balance20.py',b.PM/'cfd_simulator/plot_balance20.py',b.PM/'cfd_simulator/phase_scan.py',b.PM/'tdc_live120/clock40/retest.py',b.PM/'system/hold_spi.py']
+    timing_sources=[b.HERE/'timing_fixture.py',b.HERE/'link_recovery.py',b.HERE/'uart_trace.py',b.HERE/'board_check.py',b.HERE/'mcu_analysis.py',b.HERE/'endpoint_binding.py',b.HERE/'bind_endpoint.tcl',b.HERE/'production_integrator.py',b.PM/'cfd_simulator/balance20.py',b.PM/'cfd_simulator/plot_balance20.py',b.PM/'cfd_simulator/phase_scan.py',b.PM/'tdc_live120/clock40/retest.py',b.PM/'system/hold_spi.py']
     for path in timing_sources:
         shutil.copy2(path,tools/path.name);runtime_sources[str(path.resolve())]=b.sha(path)
     for path in [b.HERE/'fixture_batch.py',*[b.PM/'cfd_simulator'/name for name in ('smu_monitor_scan.py','smu_dac_sweep.py','smu_finish_state.py','smu_voltage.py')]]:
@@ -115,6 +115,13 @@ def dependencies(cfg):
     load_dependencies(cfg)
     from host.device import Device
     class Bridge(Device):
+        def exchange(self,*args,**kwargs):
+            trace=cfg.get('kasli_uart_trace_dir')
+            if trace and not getattr(self.serial,'_fit_uart_trace',False):
+                from uart_trace import TraceSerial
+                directory=Path(trace);directory.mkdir(exist_ok=True)
+                self.serial=TraceSerial(self.serial,directory/(uuid.uuid4().hex+'.jsonl'))
+            return super().exchange(*args,**kwargs)
         def identify(self):
             if (self.read(0),self.read(4),self.read(0x13c),self.read(0x140))!=(0x52504831,0x10002,0x42524731,0x48444d31):raise ValueError('Unexpected Kasli bridge image')
         def write(self,address,value):
@@ -123,6 +130,9 @@ def dependencies(cfg):
         def identity_cursor(self,value):
             if type(value) is not int or not 0<=value<4096:raise ValueError('Only finite RAW read cursor is allowed for identity binding')
             super().write(0x20,value)
+        def prepare_private_phy(self,value):
+            if type(value) is not int or value not in (0,256):raise ValueError('Only private-PHY request/clear permitted during explicit setup')
+            return super().write(0x100,value)
     return Bridge
 
 def preflight(planroot,root):
@@ -186,7 +196,7 @@ def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phas
     r['private_link_preparation_requested']=prepare_private_link
     if repeat:r['repeat_of']=repeat
     def save():b.write(out/'result.json',r)
-    save();Bridge=dependencies(cfg)
+    save();Bridge=dependencies(dict(cfg,kasli_uart_trace_dir=str(out/'kasli-uart-traces')))
     from boundary import physical_identity
     from station import console
     from pm12_console_regression import capture
@@ -245,24 +255,24 @@ def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phas
                             import client
                             d=Bridge()
                             try:
-                                if timing:
-                                    from timing_fixture import check_endpoint
-                                    r['kasli_endpoint']={};save();check_endpoint(r['kasli_endpoint'],save,d)
                                 d.write(0x120,1)
                                 initial=r['private_clock_check']
                                 healthy=initial['status']=='PASS' and initial.get('pcs_window')=='PASS'
                                 if prepare_private_link and not healthy:
-                                    from link_recovery import restart
+                                    from link_recovery import restart_uart
                                     setup=out/'private-link-preparation';setup.mkdir()
                                     r['private_link_preparation']=dict(status='STARTED',path=str(setup),before=bridge_snapshot(d),
                                         scope='One existing guarded private-PHY preparation before measurements; no PLL/divider/mode/NVM/DIO/MCU writes; initial failure retained');save()
-                                    r['private_link_preparation']['result']=restart(cfg,setup)
+                                    r['private_link_preparation']['result']=restart_uart(d,setup)
                                     r['private_link_preparation']['after']=bridge_snapshot(d)
                                     r['private_link_preparation']['status']='COMPLETE'
                                     r['private_clock_after_preparation']=measure_private(d,cfg['measurement_configuration']['reference_mhz']);save()
                                     selected=r['private_clock_after_preparation']
                                     healthy=selected['status']=='PASS' and selected.get('pcs_window')=='PASS'
                                 if not healthy:raise ValueError('Private GTP clock/PCS readiness failed; no measurement stimulus')
+                                if timing:
+                                    from timing_fixture import check_endpoint
+                                    r['kasli_endpoint']={};save();check_endpoint(r['kasli_endpoint'],save,d)
                                 r['bridge_before_discovery']=bridge_snapshot(d);save()
                                 c=client.Client();c.s.settimeout(.25)
                                 try:
@@ -378,7 +388,7 @@ if __name__=='__main__':
     parser.add_argument('--fixture-kind',choices=['monitors','dacs','timing','phase','balance'],action='append',default=[])
     parser.add_argument('--repeat-of',type=Path);parser.add_argument('--repeat-reason')
     parser.add_argument('--load-order',choices=['kasli-first','pm-first'],default='kasli-first')
-    parser.add_argument('--prepare-private-link',action='store_true',help='Explicit separate setup: at most one existing guarded SFP1 PHY restart on failed initial clock/PCS readiness, after SFP0 physical binding; never during measurements')
+    parser.add_argument('--prepare-private-link',action='store_true',help='Explicit separate setup: at most one existing guarded SFP1 PHY restart on failed initial clock/PCS readiness, over physically identified UART; network binding still mandatory before measurements')
     a=parser.parse_args()
     if a.action=='verify':
         if not a.batch:parser.error('--batch required')

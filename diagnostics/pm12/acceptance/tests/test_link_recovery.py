@@ -41,6 +41,13 @@ class RecoveryPolicy(unittest.TestCase):
         self.client.values[0x100]=16
         with self.assertRaises(ValueError):self.call()
         self.assertEqual(self.client.writes,[])
+    def test_same_fixed_register_operation_over_physical_uart(self):
+        device=types.SimpleNamespace(read=lambda address:self.client.values[address],
+            prepare_private_phy=lambda value:self.client.write(0x40,[value]))
+        with patch.object(r.time,'sleep'):
+            result=r.restart_uart(device,self.out)
+        self.assertEqual(result['status'],'COMPLETE');self.assertEqual(self.client.writes,[(0x40,[256]),(0x40,[0])])
+        self.assertIn('physically',result['control_transport'].lower())
 
 
 if __name__=='__main__':unittest.main()

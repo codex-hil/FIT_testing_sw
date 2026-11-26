@@ -3,19 +3,24 @@
 ## Ethernet timing fitting
 
 `--prepare-private-link` explicitly requests a separate bring-up preparation,
-before any measurement stimulus. After exact SRAM hashes, physical DUT identity
-and two-way SFP0 binding, a failed initial private-clock/PCS observation may use
-the existing `link_recovery.restart` once. Its only two writes are private
-CTRL100=256→0, with strict packet/bridge/profile guards and unchanged SFP0,
+before any measurement stimulus. After exact SRAM hashes, physical DUT identity,
+Kasli USB/JTAG and physical UART checks, a failed initial private-clock/PCS
+observation may use the shared `link_recovery.restart_uart` once. Its only two
+writes are private CTRL100=256→0, with strict packet/bridge/profile guards and unchanged SFP0,
 HDMI/DIO and clock-generator configuration. No MCU/CPLD/NVM or divider writes.
 Initial windows remain in `private_clock_check`; the separate preparation receipt
 and post-preparation windows are retained. Only healthy post-setup clocks/PCS
-can admit the normal strict PM12 identity/transport checks. A successful warm
+can admit explicit SFP0 discovery/two-way UART-network binding and the normal
+strict PM12 identity/transport checks. A successful warm
 prepared link never qualifies unassisted startup. Default runs do not reset PHY.
 
 All parent timing/HDMI clients explicitly use the instrumented native IPbus
 client on both192.168.2.240 and192.168.2.241. Child phase/ADC/balance processes
 retain their native per-client traces via FIT_IPBUS_TRACE_DIR.
+Kasli physical UART requests/responses, including short or failed responses,
+are also retained byte-for-byte by the transparent `uart_trace.py` wrapper.
+SFP0 discovery performs at most10 separately logged read-only probes; two
+consecutive ABI matches are required before constructing its register client.
 
 The controller also checks the existing CLK2 coherent hardware window for
 actual private GTP TXUSRCLK2/RXUSRCLK2, relative to the nominal62.5MHz Ethernet

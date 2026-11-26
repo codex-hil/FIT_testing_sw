@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Guarded PM SFP1 PHY restart, as used by the established SRAM restore recipe.
 
+Ethernet entry is retained; the bounded fixture can use the same fixed register
+procedure over its already identified physical Kasli UART before network binding.
+
 No PLL/Silabs/CDCE configuration writes, DIO release, MCU/CPLD/flash programming,
 or bridge enable changes. Only PM PHY CTRL[8] is pulsed then restored to packet
 mode0. The SFP0 management path is not reset.
@@ -17,13 +20,8 @@ from boundary import physical_identity
 from station import load_dependencies
 
 
-def restart(cfg,out):
-    load_dependencies(cfg)
-    from client import Client
-    client=Client(cfg.get('kasli_ip','192.168.2.241'))
+def restart_registers(read,write,r):
     addresses=[0,4,0xb0,0xd0,0xe0,0x100,0x104,0x114,0x120,0x124,0x13c,0x144,0x150]
-    r={'status':'ERROR','writes':[]}
-    read=lambda address:client.read(address//4)[0]
     try:
         r['before']={hex(a):read(a) for a in addresses};before=r['before']
         expected={0:0x52504831,4:0x10002,0xb0:3,0xd0:0x49504232,0x114:0x504d4c31,0x13c:0x42524731}
@@ -31,10 +29,10 @@ def restart(cfg,out):
         if before['0x100']!=0 or before['0x120']!=1:raise ValueError('Translator not in established packet/bridge mode')
         try:
             r['writes'].append({'byte_address':'0x100','value':256})
-            client.write(0x100//4,[256]);time.sleep(.05)
+            r['writes'][-1]['ack']=write(0x100,256);time.sleep(.05)
         finally:
             r['writes'].append({'byte_address':'0x100','value':0})
-            client.write(0x100//4,[0])
+            r['writes'][-1]['ack']=write(0x100,0)
         time.sleep(1)
         r['after']={hex(a):read(a) for a in addresses}
         for key in ('0xb0','0xe0','0x100','0x120','0x144','0x150'):
@@ -42,7 +40,27 @@ def restart(cfg,out):
         r['status']='COMPLETE'
         return r
     except BaseException as error:r['error']=repr(error);raise
+
+def restart(cfg,out):
+    load_dependencies(cfg)
+    from client import Client
+    client=Client(cfg.get('kasli_ip','192.168.2.241'));r={'status':'ERROR','writes':[],'control_transport':'SFP0 Ethernet'}
+    try:return restart_registers(lambda address:client.read(address//4)[0],lambda address,value:client.write(address//4,[value]),r)
     finally:client.close();b.write(out/'phy-restart.json',r)
+
+def restart_uart(device,out):
+    """Same fixed preparation over the already identified physical Kasli UART.
+
+    Caller owns canonical leases and checked USB location, IDCODE and loaded
+    artifact hash. The device exposes a narrow private-PHY method, not raw writes.
+    Network endpoint binding is still required afterwards, before measurements.
+    """
+    r={'status':'ERROR','writes':[],'control_transport':'Physically identified Kasli UART'}
+    def write(address,value):
+        if address!=0x100 or value not in (0,256):raise ValueError('Only one private-PHY request/clear permitted')
+        return device.prepare_private_phy(value)
+    try:return restart_registers(device.read,write,r)
+    finally:b.write(out/'phy-restart.json',r)
 
 
 def run(cfg,root):

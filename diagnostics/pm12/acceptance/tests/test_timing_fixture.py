@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
+import types
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import timing_fixture as t
@@ -49,5 +50,17 @@ class TimingFixture(unittest.TestCase):
             self.assertEqual(value['status'],'PASS')
             self.assertEqual(mask.call_args_list[0].args,(6,0))
             self.assertEqual(mask.call_args_list[1].args,(7,16))
+
+    def test_failed_sfp0_discovery_never_constructs_register_device(self):
+        probe=Mock();probe.transact.side_effect=TimeoutError('no response')
+        client=types.ModuleType('client');client.Client=Mock(return_value=probe)
+        host=types.ModuleType('host');host.__path__=[]
+        module=types.ModuleType('host.gate_phase_ipbus');module.GatePhaseIPbusDevice=Mock()
+        state={}
+        with patch.dict(sys.modules,{'client':client,'host':host,'host.gate_phase_ipbus':module}),patch('time.sleep'):
+            with self.assertRaisesRegex(ValueError,'SFP0 explicit discovery'):
+                t.check_endpoint(state,lambda:None,SimpleNamespace(read=lambda address:0))
+        self.assertEqual(len(state['discovery']),10)
+        module.GatePhaseIPbusDevice.assert_not_called()
 
 if __name__=='__main__':unittest.main()
