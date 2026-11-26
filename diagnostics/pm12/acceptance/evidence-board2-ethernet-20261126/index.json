@@ -95,7 +95,7 @@
     "old_endpoint_writes": false
   },
   "clock_authorization": "Owner explicitly approved temporary Kasli CKIN1 bypass/SFP enable and matched SRAM images; reiterated LHC reference and Kasli rate translation. Dividers/PM12 PLL/MCU/CPLD/NVM unchanged.",
-  "software_validation": "148 acceptance tests PASS including guarded existing private-PHY procedure, raw MCU reply parser/BUSY bounds, clock-window checks and offline isolation tests.",
+  "software_validation": "152 acceptance tests PASS including UART/backend guard, raw-byte preservation and failed SFP0 discovery blocking register-device construction.",
   "fourth_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T152642Z-ethernet-batch-dc39c24b",
   "fourth_status": "COMPLETE; monitors4/4PASS, DAC B/C/D4/4PASS;3636samples plus12reference checks; exact image/clock restoration and DNA/PGOOD/baseline audit PASS",
   "fourth_session": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/20261126T153037Z-8c3801b4",
@@ -121,7 +121,10 @@
   "eighth_reason": "Explicit repeat with bounded read-only sensor BUSY handling; all earlier replies/errors retained. Same PM-first SRAM order, configured LHC, no write/scratch/timeout retries, no firmware/divider/PHY reset changes.",
   "eighth_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T165720Z-ethernet-batch-83528b26",
   "eighth_status": "ERROR before session/stimulus:3coherent CLK2windows TXhalf delta0, RXhalf30M, invalid30M,CI0. SYS/LHC ratioPASS. SRAM/Si/PCA/mux/DNA/PGOOD/baseline restoredPASS.",
-  "active_ninth_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T171228Z-ethernet-batch-532bdea4",
   "ninth_scope": "Explicit separate private-link bring-up preparation requested: initial failure kept; after SFP0 physical binding, at most one existing guarded CTRL100256->0 if clocks/PCS not ready. No divider/PLL configuration/DIO/MCU/CPLD/NVM changes; strict post-setup and PM12 guards before stimulus.",
-  "offline_replay": "ADC DC/lines and all8monitor/DAC normalized receipts reproduced byte-identically using only packaged primary/related sessions and bundled analyzers, with external project file reads and network/device access denied by shared offline_replay.py."
+  "offline_replay": "ADC DC/lines and all8monitor/DAC normalized receipts reproduced byte-identically using only packaged primary/related sessions and bundled analyzers, with external project file reads and network/device access denied by shared offline_replay.py.",
+  "ninth_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T171228Z-ethernet-batch-532bdea4",
+  "ninth_status": "ERROR before stimulus: initial private TXcounter0; SFP0 scalar read timed out before link preparation. Actual private reset writes0. Full SRAM/Si/PCA/mux/DNA/PGOOD/baseline restoration PASS.",
+  "active_tenth_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T172958Z-ethernet-batch-ad818d90",
+  "tenth_scope": "Same guarded private-PHY register procedure via physically identified UART, only after exact USB/JTAG/bitSHA and only if initial private clocks/PCS fail. At most CTRL100256->0 once; raw UART bytes retained. SFP0 separate bounded read-only discovery then two-way physical/network binding before any network measurement. No MCU/CPLD/NVM or clock-generator/divider config writes."
 }

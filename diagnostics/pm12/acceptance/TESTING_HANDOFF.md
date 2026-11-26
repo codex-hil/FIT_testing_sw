@@ -1,3 +1,22 @@
+## 26 listopada 2026 — partia9 bez zapisu resetu; partia10 UART-preparation aktywna
+
+Partia9 ERROR przed pobudzeniem. Początkowy prywatnyTXcounter0; SFP0 odczytABI
+miał timeout zanim dotarł do przygotowaniaPHY. Faktycznie0zapisówCTRL100; pełny
+rollbackSRAM/Si/PCA/mux/DNA/PGOOD/CSR PASS. Nie opisuj tego jako nieudanego resetu.
+Nie ma nowegoADC/TDC/fazy/integratora. Poprzednie wyniki i wszystkie błędy zachowane.
+
+AKTYWNA partia10: `/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T172958Z-ethernet-batch-ad818d90/result.json`.
+Planbee987dd, jawny repeat-of9. Ta sama procedura link_recovery ma backendUART:
+po fizycznymUSB/JTAG iSHA załadowanejKasli, jeśli prywatnyclock/PCS niegotowe,
+maksymalniejeden requestCTRL100256→0 zguardami ABI/profil/packet/bridge i readback.
+Nie zmienia generatorówPLL/dzielników/SFP0/DIO/MCU/CPLD/NVM. Wszystkie bajtyUART
+request/reply/krótkieodpowiedzi zapisywane transparentnie wkasli-uart-traces.
+Po przygotowaniu MUSZĄprzejść clock/PCS, do10jawnychread-onlySFP0probes, dwukierunkowe
+SFP0UART/IPbus oraz późniejszePM12DNA/endpoint/transport/MCU/HDMIguards. Żadnego
+pobudzenia nieidentyfikowanegoendpointu. Dane pomiarowe nadalEthernet. Warm prepared
+link niekwalifikuje unassisted startup. Nie edytuj źródełpodTDC, nie dotykajsprzętu:
+canonicalleases trzyma parent.152acceptancetestsPASS. Aktualnyindeks wrepo.
+
 ## 26 listopada 2026 — partia8: TXclock0; osobne przygotowanie linku w partii9
 
 Partia8 ERROR przed sesją/pobudzeniem:3coherent CLK2okna zTXhalf0, RXhalf30M,
