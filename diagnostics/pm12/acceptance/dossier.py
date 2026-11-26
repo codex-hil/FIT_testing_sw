@@ -14,12 +14,18 @@ def contained(root,relative):
  if not p.is_relative_to(root.resolve()):raise ValueError('Path escapes dossier')
  return p
 
+def source_files(root):
+ for p in sorted(root.rglob('*')):
+  if not p.is_file() or '__pycache__' in p.parts or 'jtag-work' in p.parts:continue
+  if p.is_symlink():raise ValueError('Symlink in evidence source')
+  yield p
+
 def build(spec_path,out):
  spec_path=Path(spec_path).resolve();spec=read(spec_path);uid=spec['board_uid']
  if board_uid(uid.removeprefix('PM12-K7-'))!=uid:raise ValueError('Invalid board UID')
  out=Path(out);out.mkdir(parents=True,exist_ok=False);(out/'blobs').mkdir()
  release={'schema':1,'board_uid':uid,'created_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'scope':spec['scope'],'cases':[],'open_items':spec.get('open_items',[]),'identities':spec.get('identities',[]),'scope_exclusions':spec.get('scope_exclusions',[])}
- keys=set()
+ keys=set();snapshots={}
  for selection in spec['selections']:
   case=selection['case']
   if case in keys:raise ValueError('Duplicate case selection')
@@ -33,14 +39,18 @@ def build(spec_path,out):
   channel=selection.get('channel')
   if record.get('channel',record.get('physical_channel'))!=channel:raise ValueError('Selected receipt has wrong physical channel')
   row=dict(case=case,channel=channel,test=selection['test'],status=selection['status'],basis=selection['basis'],method=selection['method'],measured_utc=selection.get('measured_utc'),receipt=selection['receipt'],files={})
-  for p in sorted(src.rglob('*')):
-   if not p.is_file() or '__pycache__' in p.parts or 'jtag-work' in p.parts:continue
-   if p.is_symlink():raise ValueError('Symlink in evidence source')
-   digest=sha(p);target=out/'blobs'/digest
-   if not target.exists():shutil.copyfile(p,target)
-   elif sha(target)!=digest:raise ValueError('Corrupt existing evidence blob')
-   row['files'][str(p.relative_to(src))]=digest
+  if src not in snapshots:
+   snapshot={}
+   for p in source_files(src):
+    digest=sha(p);target=out/'blobs'/digest
+    if not target.exists():shutil.copyfile(p,target)
+    snapshot[str(p.relative_to(src))]=digest
+   snapshots[src]=snapshot
+  row['files']=dict(snapshots[src])
+  if sha(src/selection['receipt'])!=row['files'].get(selection['receipt']):raise ValueError('Selected receipt changed during snapshot')
   release['cases'].append(row)
+ for src,snapshot in snapshots.items():
+  if {str(p.relative_to(src)):sha(p) for p in source_files(src)}!=snapshot:raise ValueError('Evidence source changed during dossier build')
  missing=set(spec['required_cases'])-keys
  if missing:raise ValueError('Missing selections: '+str(sorted(missing)))
  release['coverage']={'required_cases':len(spec['required_cases']),'included_cases':len(keys),'statuses':{s:sum(r['status']==s for r in release['cases']) for s in sorted({r['status'] for r in release['cases']})}}

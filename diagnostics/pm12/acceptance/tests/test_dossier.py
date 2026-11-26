@@ -38,4 +38,17 @@ class Dossier(unittest.TestCase):
  def test_wrong_channel_rejected(self):
   self.spec['selections'][0]['channel']=2;d.write(self.p/'spec.json',self.spec)
   with self.assertRaises(ValueError):d.build(self.p/'spec.json',self.p/'out')
+ def test_shared_source_snapshotted_once_then_revalidated(self):
+  from unittest.mock import patch
+  base=dict(self.spec['selections'][0]);self.spec['selections']=[dict(base,case=f'case{i}') for i in range(4)];self.spec['required_cases']=[f'case{i}' for i in range(4)];d.write(self.p/'spec.json',self.spec)
+  original=d.sha;calls=[]
+  def observe(path):
+   if Path(path)==self.p/'source/raw.bin':calls.append(path)
+   return original(path)
+  with patch.object(d,'sha',side_effect=observe):d.build(self.p/'spec.json',self.p/'out')
+  self.assertEqual(len(calls),2)
+ def test_rehashed_manifest_cannot_hide_wrong_content_address(self):
+  d.build(self.p/'spec.json',self.p/'out');root=self.p/'out';blob=root/'blobs'/d.sha(self.p/'source/raw.bin');blob.write_bytes(b'changed')
+  manifest=d.read(root/'files.sha256.json');manifest[str(blob.relative_to(root))]=d.sha(blob);d.write(root/'files.sha256.json',manifest)
+  with self.assertRaisesRegex(ValueError,'blob modified'):d.verify(root)
 if __name__=='__main__':unittest.main()
