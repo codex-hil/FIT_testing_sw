@@ -15,12 +15,22 @@ PY diagnostics/pm12/acceptance/campaign_monitor_adapter.py \
   --source MONITOR_MEASUREMENT/native --root SESSION --batch session --out NEW_MONITORS
 PY diagnostics/pm12/acceptance/campaign_smu_adapter.py \
   --source DAC_MEASUREMENT/native --root SESSION --batch session --out NEW_DACS
+PY diagnostics/pm12/acceptance/campaign_timing_adapter.py tdc \
+  --source TIMING_MEASUREMENT/tdc --root SESSION --batch session --out NEW_TDC
+PY diagnostics/pm12/acceptance/campaign_timing_adapter.py gate-phase \
+  --source TIMING_MEASUREMENT/tdc --root SESSION --batch session --out NEW_PHASE
 ```
 
 `PY` is `/srv/codex-hil-nvme/tool-venvs/fit-measurements/bin/python`. The legacy
 campaign-root interface remains supported; `--batch session` is only a placeholder
 when a guarded session root is supplied. The adapters do not access hardware.
 Factory fixture labels remain null when not independently established.
+For session timing, the registered wrapper must be COMPLETE and its discovered
+physical port map must agree with the native captures. Paired-lane phase scans
+are replayed from every raw gzip through `phase_estimator.estimate`, with the
+hardware phase records checked against raw bits, monotonic capture epochs,
+all101 codes and zero-baseline return. The configured LHC timebase is retained;
+phase discontinuities stay visible and are not a continuous-range certificate.
 
 Normalized data include raw acquisition copies, guarded session-parent records,
 station configuration and portable analysis-source dependencies. ADC numerical
