@@ -13,6 +13,30 @@ Najpierw przeczytaj `PRODUCTION_WORKFLOW.md`, potem ten dokument.
 `REPORTING_HANDOFF.md` opisuje zamknięty pakiet pierwszej płyty, nie konfigurację
 nowego DUT. Stosuj bieżące AGENTS.md i rezerwacje sprzętu.
 
+## Aktualizacja26listopada2026 — wymagany profil LPM
+
+Właściciel potwierdził przyczynę problemu transportu: wymagany jest profil
+**LPM odbiornika GTX PM12**. Uwzględnij to przy przygotowaniu kolejnych płyt
+oraz przywracaniu FPGA po boundary scan. Nie traktuj samego PLL LOCKED,
+częstotliwości odniesienia ani pojedynczej odpowiedzi IPbus jako potwierdzenia
+właściwego profilu odbiornika.
+
+Historyczny obraz ff2f746c / SHA256
+`28fb5747bafe575455bff8bf91484c8ebb5303ea18d3e0a0925fdb0c4283d0b2`
+ma w zachowanym wygenerowanym RTL `RXLPMEN=0`:
+`/srv/codex-hil-nvme/pm12-rx-clock-counter-20261115/source-v2/pm12_ipbus_adc.v`.
+Nie przywracaj go jako zatwierdzonego obrazu LPM. Starsze polecenia i szablony
+wskazujące ten hash opisują historyczne próby, nie nową bazę po poprawce.
+Przed kolejnym zapisem należy otrzymać z wątku rozwiązującego problem konkretny
+artefakt LPM, jego SHA256, wersję źródeł i dowód ustawień RX, następnie utworzyć
+nową konfigurację/sesję. Nie zmieniaj zamkniętych wyników poprzednich prób.
+
+Informacja o usunięciu przyczyny pochodzi od właściciela. W tym wątku26listopada
+nie wykonywano dostępu do sprzętu, zapisu PLL ani przeprogramowania FPGA i nie
+wykonano jeszcze niezależnego testu transportu po poprawce. Programowanie PLL
+pozostaje uzgodnione z poprzednim wątkiem; nie utożsamiaj profilu RX LPM z samą
+zmianą częstotliwości PLL.
+
 ## Aktualizacja20listopada2026 — start od drugiej płyty
 
 ### Konsola20listopada2026,15:31UTC — świeży odczyt

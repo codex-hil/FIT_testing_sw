@@ -21,6 +21,21 @@ console, PGOOD, shared LHC clock and the established Kasli bridge. Setup/program
 is a separate operation; no test silently repairs readiness or changes PLL profiles.
 Heavy compilation stays on Dell; these operations are local hardware access only.
 
+## Required RX profile — owner correction26November2026
+
+Use the **LPM receiver profile on the PM12 GTX** for this setup. Record the
+actual RX settings, image SHA256 and source version as part of preparation;
+clock/reference lock alone does not establish the receiver profile.
+
+The old ff2f746c artifact with SHA256
+`28fb5747bafe575455bff8bf91484c8ebb5303ea18d3e0a0925fdb0c4283d0b2`
+has `RXLPMEN=0` in its retained generated RTL. Commands/templates below that
+refer to this artifact are historical. Do not use that image as the approved
+LPM restoration target. Before further programming, take the corrected artifact
+and its hash/settings evidence from the thread that resolved the problem and
+create a new configuration. Neither this note nor the owner-reported resolution
+is a new independently measured PASS. Keep earlier errors and sealed datasets.
+
 ## Enroll each newly attached board
 
 Use the hardware Python on Optiplex, and an unbound template:
