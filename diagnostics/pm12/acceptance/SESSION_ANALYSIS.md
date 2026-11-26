@@ -66,6 +66,14 @@ hardware phase records checked against raw bits, monotonic capture epochs,
 all101 codes and zero-baseline return. The configured LHC timebase is retained;
 phase discontinuities stay visible and are not a continuous-range certificate.
 
+For a closed ERROR timing parent, explicitly add `--retain-failed-parent` to
+the timing adapter. It requires the hashed registered wrapper, physical cleanup
+identity and retained cleanup. A complete raw TDC stage is replayed and emitted
+as COMPLETE, never PASS from an ERROR parent. A fully captured phase scan whose
+zero-return criterion failed is replayed from all104 raw captures and emitted
+as FAIL; the recorded deltas must agree with the raw samples. Missing scans stay
+NOT_RUN. This option does not relax the live phase-return guard or rerun hardware.
+
 Normalized data include raw acquisition copies, guarded session-parent records,
 station configuration and portable analysis-source dependencies. ADC numerical
 metrics, curves and acceptance decisions come from the shared ADC raw validator,

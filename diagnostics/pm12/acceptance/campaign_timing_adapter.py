@@ -104,26 +104,29 @@ def validate_gate(source,report):
     return dict(raw_valid=True,captures=len(points),sampled_bits=bits,checked_phase_records=records,estimator_errors=errors,all_eight_valid=not errors)
 
 
-def session_context_for(root,source):
+def session_context_for(root,source,retain_failed=False):
     import board_session as b
     directory,state,cfg=b.load_session(root);b.verify(directory)
     source=Path(source).resolve();parent=source.parent
     if not parent.is_relative_to(directory) or str(parent.relative_to(directory)) not in state['measurements']:
         raise ValueError('Timing source not registered in selected session')
     wrapped=b.read(parent/'measurement.json')
-    if wrapped['test'] not in ('timing','phase') or wrapped['status']!='COMPLETE' or wrapped['board_uid']!=state['board_uid']:
+    failed=retain_failed and wrapped['status']=='ERROR' and wrapped.get('finished_utc') and wrapped.get('error') and wrapped.get('cleanup')
+    if wrapped['test'] not in ('timing','phase') or (wrapped['status']!='COMPLETE' and not failed) or wrapped['board_uid']!=state['board_uid']:
         raise ValueError('Incomplete/wrong timing wrapper')
     if set(wrapped['channels'])!=set(cfg['fitted_channels']):raise ValueError('Timing fitting mismatch')
-    if any(wrapped[key]['uid']!=state['board_uid'] for key in ('identity_before','identity_after')):
+    final_identity='identity_after' if 'identity_after' in wrapped else 'identity_cleanup'
+    if any(wrapped[key]['uid']!=state['board_uid'] for key in ('identity_before',final_identity)):
         raise ValueError('Timing physical identity mismatch')
     return directory,state,cfg,wrapped
 
 
-def validate_phase_scan(source,reference_mhz,lanes):
+def validate_phase_scan(source,reference_mhz,lanes,retain_failed=False):
     """Replay paired-lane phase_scan raw captures through its shared estimator."""
     source=Path(source);report=read(source/'report.json');args=report['args']
     grid=scan_codes(100);sample_hz=reference_mhz*24e6;sample_ps=1e12/sample_hz
-    if not report['pass_'] or report.get('error'):raise ValueError('Phase acquisition failed')
+    acquisition_failed=not report['pass_'] or bool(report.get('error'))
+    if acquisition_failed and not retain_failed:raise ValueError('Phase acquisition failed')
     if report['codes']!=grid or args['restore_code']!='0' or not args['initialize_zero']:
         raise ValueError('Incomplete phase grid/zero restoration')
     if args['transport']!='ipbus' or not args['held_slot7'] or args['clock_mhz']!=20:
@@ -160,13 +163,22 @@ def validate_phase_scan(source,reference_mhz,lanes):
             result.update(slot=rows[lane][0]['slot'],channel=rows[lane][0]['channel'],logical=lane)
             if json.loads(json.dumps(result))!=point['estimates'][str(lane)]:raise ValueError('Phase estimate differs from raw samples')
     result=report['result']
-    if not result['restore_command_accepted'] or result['restore_phase_check'] is not True:
+    if not result['restore_command_accepted'] or (result.get('restore_phase_check') is not True and not retain_failed):
         raise ValueError('Phase restoration not verified')
+    restoration_pass=True
     for lane in lanes:
         delta=wrapped_delta(points[-1]['estimates'][str(lane)]['mean_bin'],points[1]['estimates'][str(lane)]['mean_bin'],48)
-        if abs(delta)>1 or abs(delta-result['restore_phase_deltas_bins'][str(lane)])>1e-9:
+        if abs(delta-result['restore_phase_deltas_bins'][str(lane)])>1e-9:
+            raise ValueError('Restoration receipt differs from raw phase')
+        restoration_pass &= abs(delta)<=1
+        if abs(delta)>1 and not retain_failed:
             raise ValueError('Restored phase differs from zero baseline')
-    metrics=[];curves=[];notes=[];passed=True
+    if acquisition_failed and (restoration_pass or not result.get('restore_error') or 'restored phase differs from baseline' not in str(report.get('error'))):
+        raise ValueError('Failed phase is not a complete scan with a retained phase-return failure')
+    metrics=[];curves=[];notes=[];passed=restoration_pass and not acquisition_failed
+    if not restoration_pass:notes.append('DAC zero command accepted but phase-return criterion failed; original acquisition remains ERROR')
+    for bank,lane in zip('AB',lanes):
+        metrics.append(dict(name='restore_phase_delta',bank=bank,value=result['restore_phase_deltas_bins'][str(lane)],unit='sample bin'))
     sweep=[p for p in points if p['stage']=='sweep']
     for bank,lane in zip('AB',lanes):
         values=[p['estimates'][str(lane)] for p in sweep];y=[v['relative_ns'] for v in values]
@@ -178,12 +190,13 @@ def validate_phase_scan(source,reference_mhz,lanes):
     return report,dict(pass_=bool(passed),raw_valid=True,captures=len(points)*args['repeats'],sampled_bits=bits,checked_phase_records=records),metrics,curves,notes
 
 
-def normalize_phase_session(source,output,root):
-    source=Path(source);directory,state,cfg,wrapped=session_context_for(root,source)
+def normalize_phase_session(source,output,root,retain_failed=False):
+    source=Path(source);directory,state,cfg,wrapped=session_context_for(root,source,retain_failed)
     uid=state['board_uid'];output=Path(output);output.mkdir(parents=True,exist_ok=False)
     for port,mapping in wrapped['mapping'].items():
         ch=mapping['physical_channel'];lanes=mapping['phase_lanes'];raw=source.parent/f'phase-ch{ch:02d}'
-        report,validation,metrics,curves,notes=validate_phase_scan(raw,cfg['measurement_configuration']['reference_mhz'],lanes)
+        if retain_failed and wrapped['status']=='ERROR' and not (raw/'report.json').exists():continue
+        report,validation,metrics,curves,notes=validate_phase_scan(raw,cfg['measurement_configuration']['reference_mhz'],lanes,retain_failed)
         if report['args']['afe']!=ch:raise ValueError('Phase physical channel mismatch')
         out=output/f'ch{ch:02d}';out.mkdir();shutil.copytree(raw,out/'acquisition')
         from fixture_batch import archive_session_context
@@ -193,10 +206,10 @@ def normalize_phase_session(source,output,root):
             shutil.copy2(path,tools/path.name);sources.append('analysis-sources/'+path.name)
         validation['physical_channel']=ch;write(out/'validation.json',validation)
         receipt=dict(mode='LIVE',test='gate-phase',board_uid=uid,channel=ch,fixture_id=None,
-            measured_utc=wrapped['started_utc'],status='PASS' if validation['pass_'] else 'FAIL',
+            measured_utc=wrapped['started_utc'],status=('COMPLETE' if wrapped['status']=='ERROR' else 'PASS') if validation['pass_'] else 'FAIL',
             protocol=dict(method='DAC-A-ISERDES-gate-phase-v1',codes=scan_codes(100),
                 sample_hz=cfg['measurement_configuration']['reference_mhz']*24e6,gate_period_bins=48,
-                minimum_functional_excursion_ns=5,settling_s=report['args']['settle'],calibrated=False),
+                minimum_functional_excursion_ns=5,settling_s=report['args']['settle'],calibrated=False,parent_status=wrapped['status']),
             source_files=sources,validation=[dict(file='validation.json',key='pass_',equals=True)],
             channel_checks=[dict(file='validation.json',key='physical_channel')],
             connections=dict(slot=7,rj45_port=int(port),phase_lanes=lanes),metrics=metrics,curves=curves,notes=notes,
@@ -204,9 +217,9 @@ def normalize_phase_session(source,output,root):
         write(out/'campaign-result.json',receipt);print('gate-phase',ch,receipt['status'],flush=True)
 
 
-def normalize(kind,source,output,root,bid):
+def normalize(kind,source,output,root,bid,retain_failed=False):
     if kind=='gate-phase' and (Path(root)/'session.json').is_file():
-        return normalize_phase_session(source,output,root)
+        return normalize_phase_session(source,output,root,retain_failed)
     report=read(source/'status.json')
     clock40=kind=='tdc' and 'expected_build' in report
     if clock40:
@@ -218,7 +231,7 @@ def normalize(kind,source,output,root,bid):
     if not report['pass_'] or not report.get('finished_utc'):raise ValueError('Native acquisition incomplete')
     session_context=None
     if (Path(root)/'session.json').is_file():
-        directory,state,cfg,wrapped=session_context_for(root,source)
+        directory,state,cfg,wrapped=session_context_for(root,source,retain_failed)
         session_context=directory;uid=state['board_uid']
         channels=report['expected_channels']
         assignments={str(ch):None for ch in channels}
@@ -280,11 +293,17 @@ def normalize(kind,source,output,root,bid):
             limits='Occupancy-weighted sampled phase centroid; nominal1.0396ns bins and49.9ns gate period. Nearest-continuation unwrap; discontinuities retained. No calibrated sub-bin precision or independent-edge sqrt(N) uncertainty. DAC A commanded0000 at cleanup, without hardware code readback'
         checks=dict(pass_=bool(passed),physical_channel=ch,raw=validation);write(out/'validation.json',checks)
         receipt=dict(mode='LIVE',test=kind,board_uid=uid,channel=ch,fixture_id=assignments[str(ch)],measured_utc=report['started_utc'],status='PASS' if passed else 'FAIL',protocol=protocol,source_files=sources,validation=[dict(file='validation.json',key='pass_',equals=True)],channel_checks=[dict(file='validation.json',key='physical_channel'),dict(file='acquisition/status.json',key='expected_channels' if kind=='tdc' else 'channels')],connections=dict(slot=7,rj45_port=port,phase_lanes=[8+2*port,9+2*port],stimulus_dio=4*port),metrics=metrics,curves=curves,limits=limits,notes=notes)
+        if session_context is not None and wrapped['status']=='ERROR':
+            receipt['status']='COMPLETE'
+            receipt['protocol']['parent_status']='ERROR'
+            receipt['notes'].append('Complete TDC raw stage revalidated; parent timing batch failed later. No acceptance promotion from an ERROR parent.')
         write(out/'campaign-result.json',receipt);print(kind,ch,receipt['status'],flush=True)
 
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('kind',choices=['tdc','gate-phase'])
     for key in ['source','out','root']:p.add_argument('--'+key,type=Path,required=True)
-    p.add_argument('--batch',required=True);a=p.parse_args();normalize(a.kind,a.source,a.out,a.root,a.batch)
+    p.add_argument('--batch',required=True)
+    p.add_argument('--retain-failed-parent',action='store_true',help='Revalidate complete raw stages from a closed ERROR parent; never promote its cases to PASS')
+    a=p.parse_args();normalize(a.kind,a.source,a.out,a.root,a.batch,a.retain_failed_parent)
 if __name__=='__main__':main()

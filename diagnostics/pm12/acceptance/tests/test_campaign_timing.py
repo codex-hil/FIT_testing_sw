@@ -65,6 +65,12 @@ class Timing(unittest.TestCase):
    _,validation,metrics,curves,_=validate_phase_scan(root,40.0787,[8,9])
    self.assertTrue(validation['pass_']);self.assertEqual(validation['captures'],104)
    self.assertEqual(len(curves),2)
+   failed=copy.deepcopy(report);failed.update(pass_=False,error='restored phase differs from baseline')
+   failed['result']['restore_error']='restored phase differs from baseline'
+   (root/'report.json').write_text(json.dumps(failed))
+   with self.assertRaisesRegex(ValueError,'not a complete scan with a retained'):
+    validate_phase_scan(root,40.0787,[8,9],retain_failed=True)
+   (root/'report.json').write_text(json.dumps(report))
    events[2]['estimates']['8' if '8' in events[2]['estimates'] else 8]['mean_bin']+=1
    (root/'events.jsonl').write_text(''.join(json.dumps(row)+'\n' for row in events))
    with self.assertRaisesRegex(ValueError,'differs from raw'):validate_phase_scan(root,40.0787,[8,9])
