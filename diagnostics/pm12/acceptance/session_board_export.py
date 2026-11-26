@@ -87,8 +87,14 @@ def build(session, measurement, out, related=(), additional=(), boundary_measure
         shutil.copytree(path,dest,ignore=shutil.ignore_patterns('jtag-work','__pycache__'))
         for name in ('boundary.py','station.py','test_board.py'):
             shutil.copy2((b.PM if name=='test_board.py' else b.HERE)/name,tools/name)
+        shutil.copy2(b.PM/'pinmap.json',tools/'pinmap.json')
+        metrics=[]
+        for stage in ('gateware','boundary','controls'):
+            for field,unit in (('matched','connection'),('total','connection'),('vectors','vector'),('repeats','cycle')):
+                value=checked.get('stages',{}).get(stage,{}).get(field)
+                if value is not None:metrics.append(dict(name=stage+'_'+field,value=value,unit=unit))
         boundary_selected=dict(native,measured_utc=native['finished_utc'],
-            offline_validation=checked,curves=[],metrics=[],
+            offline_validation=checked,curves=[],metrics=metrics,
             basis='Explicit same-UID boundary acquisition revalidated offline; native/restoration ERROR remains ERROR',
             original_summary='selected-boundary/result.json',
             source_files=['selected-boundary/'+str(p.relative_to(dest)) for p in dest.rglob('*') if p.is_file()]+['provenance.json'])

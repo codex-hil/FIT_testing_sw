@@ -60,6 +60,13 @@ remain explicit open items, including when a later independent repeat passes.
 The shared dossier exporter produces `measurements.json`, `coverage.csv` and
 `series.csv`. No report-only calculations or converters are needed.
 
+For a consolidated same-board release, add `--boundary CLOSED_BOUNDARY` to
+select its JTAG case explicitly. This replays the shared raw vector/control
+decoder, retains native and restoration errors, and includes counts, raw logs
+and offline tools. An old ERROR is not replaced by NOT_RUN or promoted because
+its individual connectivity stages passed. Use `--related` for the earlier
+same-UID attempts as well; never select a boundary record from another board.
+
 For offline replay, extract a selected case with `dossier.py extract`. Recreate
 the extracted `session/` at `REPLAY/BOARD_UID/ORIGINAL_SESSION_NAME` (the session
 loader checks the UID directory), then run its normalized case's bundled
