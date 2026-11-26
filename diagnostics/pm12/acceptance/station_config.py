@@ -28,6 +28,8 @@ def prepare(args):
             raise ValueError('DAC routes must not overlap')
     cfg.update(fitted_channels=fitted, stimulated_channel=args.usb_channel,
                fitting_note=args.note, shared_monitors_connected=False, smu_sense=None)
+    cfg['kasli_sfp0_lan_connected']=getattr(args,'kasli_sfp0_lan',False)
+    cfg['timing_connections_confirmed']=getattr(args,'timing_connected',False)
     if getattr(args,'shared_monitors_force_local',False):
         if len(fitted)!=4:raise ValueError('Shared monitors require four explicitly fitted CFD channels')
         cfg['smu_host']=args.smu_host or cfg.get('smu_host')
@@ -78,4 +80,6 @@ if __name__ == '__main__':
     p.add_argument('--link-profile', type=Path, help='Reviewed link artifacts; no hardware or clock changes')
     p.add_argument('--shared-monitors-force-local',action='store_true',help='Owner-confirmed common monitor wire to SMU Force HI/LO; local0A voltmeter')
     p.add_argument('--smu-host');p.add_argument('--smu-serial')
+    p.add_argument('--kasli-sfp0-lan',action='store_true',help='Owner confirmed Kasli SFP0 connected to LAN')
+    p.add_argument('--timing-connected',action='store_true',help='Owner confirmed CFD RJ45 slot7 and LVDS-HDMI slot6; actual port map still requires discovery')
     prepare(p.parse_args())

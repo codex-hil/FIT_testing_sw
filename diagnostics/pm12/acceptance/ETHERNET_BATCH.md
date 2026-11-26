@@ -1,5 +1,37 @@
 # Ethernet acquisition after CPLD provisioning
 
+## Ethernet timing fitting
+
+Declare `station_config.py --timing-connected --kasli-sfp0-lan` only after
+the owner confirms RJ45 CFD cables to slot7, LVDS-HDMI to slot6 and SFP0 to
+the LAN. Add `--fixture-kind timing` to the bounded run. Timing data use the
+separate Kasli SFP0/IPbus endpoint192.168.2.241; PM12 readout remains through
+the rate translator at192.168.2.240. UART/JTAG perform setup and identity.
+
+`timing_fixture.py` binds Kasli's network endpoint to its physical UART with
+two random RAW-read-cursor challenges and restoration. It saves slot6/7 DIO
+masks, establishes and retains driven HDMI idle, tests diagnostic signatures,
+then runs12 frozen HDMI/clock-monitor trials before any CFD burst. The actual
+four-port map is discovered by16-event bursts and quiet/crosstalk controls.
+No historical port order is inherited. The shared clock40 runner records
+count controls and25phase positions per port; `phase_scan.py` records101
+DAC-A positions per channel and corroborates return to commanded zero.
+
+The bounded timing clock context retains the already authorized CKIN1 bypass
+while closing FTDI I2C between setup and final rollback, allowing existing DIO
+tools to use that interface exclusively. SFP0 TX enable is included in the
+saved/read-back PCA state. No divider, NVM or PM12 PLL writes occur. HDMI stays
+driven throughout acquisition; external DIO masks are restored only after the
+original Kasli SRAM image has released transmitters. Final exact Si/PCA/mux
+readback and physical DUT identity remain mandatory.
+
+The sampler advertises960MHz in its ABI but this LHC fitting actually assumes
+24×40.0787MHz=961.8888MHz. `phase_scan.py --reference-mhz40.0787` records both
+values and changes only numerical conversion, never clock programming. This
+is a configured timebase, not calibrated delay or jitter. The shared offline
+`campaign_timing_adapter.py` accepts registered session TDC/paired-phase data,
+replays raw samples/phase records and retains discontinuities and failed runs.
+
 Use `ethernet_batch.py` to prepare an immutable UID-bound fixture plan, perform
 read-only preflight, and run the first post-programming transport batch. It
 reuses the existing native IPbus client, session identity/endpoint guards,

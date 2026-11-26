@@ -57,6 +57,9 @@ def prepare(station,profile,root):
     for name in ('qualification','kasli_qualification'):shutil.copy2(p[name],artifacts/(name+'.json'))
     tools=out/'sources';tools.mkdir()
     runtime_sources={}
+    timing_sources=[b.HERE/'timing_fixture.py',b.HERE/'board_check.py',b.PM/'cfd_simulator/phase_scan.py',b.PM/'tdc_live120/clock40/retest.py',b.PM/'system/hold_spi.py']
+    for path in timing_sources:
+        shutil.copy2(path,tools/path.name);runtime_sources[str(path.resolve())]=b.sha(path)
     for path in [b.HERE/'fixture_batch.py',*[b.PM/'cfd_simulator'/name for name in ('smu_monitor_scan.py','smu_dac_sweep.py','smu_finish_state.py','smu_voltage.py')]]:
         shutil.copy2(path,tools/path.name);runtime_sources[str(path.resolve())]=b.sha(path)
     shutil.copy2(b.HERE/'lhc_link_status.py',tools/'lhc_link_status.py')
@@ -112,6 +115,9 @@ def dependencies(cfg):
         def write(self,address,value):
             if address!=0x120 or value not in (0,1):raise ValueError('Only bridge forwarding control permitted')
             super().write(address,value)
+        def identity_cursor(self,value):
+            if type(value) is not int or not 0<=value<4096:raise ValueError('Only finite RAW read cursor is allowed for identity binding')
+            super().write(0x20,value)
     return Bridge
 
 def preflight(planroot,root):
@@ -152,6 +158,8 @@ def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phas
     if fixture_kinds:
         from fixture_batch import validate_config
         for kind in fixture_kinds:validate_config(cfg,kind)
+    timing=any(kind in ('timing','phase') for kind in fixture_kinds)
+    if timing and not cfg.get('kasli_sfp0_lan_connected'):raise ValueError('Confirm SFP0 LAN before Ethernet timing measurements')
     if adc_channel is not None:
         # Validate declared wiring, sample window and voltage-grid size offline.
         b.plan(cfg,'adc',adc_channel,Path('/tmp/validate-only'),adc_window,adc_points,None)
@@ -199,7 +207,9 @@ def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phas
                 try:r['baseline_registers']={hex(a):d.read(a) for a in (0x100,0x120,0x138,0x144,0x180)}
                 finally:d.close()
                 if r['baseline_registers']!=p['baseline_registers']:raise ValueError('Baseline state changed; no automatic takeover')
-                with lhc_bypass(r,enable_sfp2=True):
+                from timing_fixture import retained_lhc
+                clock_context=retained_lhc(r) if timing else lhc_bypass(r,enable_sfp2=True)
+                with clock_context:
                     try:
                         if cancellation['signal'] is not None:raise InterruptedError('Cancelled before fixture load')
                         r['kasli_changed']=True;save();load_kasli('kasli-lpm')
@@ -255,6 +265,12 @@ def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phas
                                 added=set(b.read(session/'session.json')['measurements'])-before_measurements
                                 if len(added)!=1:raise ValueError('Ambiguous transport receipt registration')
                                 r['transport_path']=str(session/added.pop());save()
+                                if timing:
+                                    from timing_fixture import prepare_io
+                                    r['timing_io']={};save();prepare_io(r['timing_io'],save,d)
+                                    from board_check import run as board_checks
+                                    r['board_checks']=board_checks(session,12);r['session_integrity']=b.verify(session);save()
+                                    if r['board_checks']['status']!='PASS':raise ValueError('Held-HDMI/clock checks failed; no timing stimulus')
                                 if adc_channel is not None:
                                     from analyze_transport import compute
                                     check=compute(Path(r['transport_path']),adc_window)
@@ -268,6 +284,7 @@ def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phas
                                 for kind in fixture_kinds:
                                     if cancellation['signal'] is not None:raise InterruptedError('Cancelled before '+kind)
                                     from fixture_batch import run as fixture
+                                    if kind=='timing':r['external_stimulation']=True
                                     r.setdefault('fixture_results',[]).append(dict(kind=kind,status='STARTED'));save()
                                     r['fixture_results'][-1]['result']=fixture(session,kind,100)
                                     r['fixture_results'][-1]['status']=r['fixture_results'][-1]['result']['status']
@@ -283,11 +300,20 @@ def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phas
                                 try:load();r[name+'-verified']=True
                                 except BaseException as error:r[name+'-error']=repr(error)
                                 save()
+                        if r.get('timing_io',{}).get('armed'):
+                            try:
+                                from timing_fixture import restore_io
+                                original=Bridge()
+                                try:r['timing_io_restoration']=restore_io(r['timing_io'],original)
+                                finally:original.close()
+                            except BaseException as error:r['timing_io_restoration_error']=repr(error)
+                            save()
                 r['identity_after']=physical_identity(cfg,out/'identity-after')
                 d=Bridge()
                 try:r['final_registers']={hex(a):d.read(a) for a in (0x100,0x120,0x138,0x144,0x180)}
                 finally:d.close()
                 if r['final_registers']!=p['baseline_registers'] or not all(r.get(n+'-verified') for n in ('pm-restore','kasli-restore')):raise ValueError('Final restore state failed')
+                if r.get('timing_io_restoration_error'):raise ValueError('Timing I/O restoration failed')
                 if r.get('measurement_error'):raise RuntimeError(r['measurement_error'])
                 r['status']='COMPLETE'
             finally:
@@ -310,7 +336,7 @@ if __name__=='__main__':
     parser.add_argument('--adc-phase',type=int,default=0)
     parser.add_argument('--adc-window',choices=['before-str','str-rise'],default='before-str')
     parser.add_argument('--startup-probe',action='store_true',help='On discovery failure, observe native status and preserve10 separate follow-up reads; never reset PHY')
-    parser.add_argument('--fixture-kind',choices=['monitors','dacs'],action='append',default=[])
+    parser.add_argument('--fixture-kind',choices=['monitors','dacs','timing','phase'],action='append',default=[])
     a=parser.parse_args()
     if a.action=='verify':
         if not a.batch:parser.error('--batch required')

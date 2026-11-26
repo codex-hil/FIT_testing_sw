@@ -12,6 +12,7 @@ def validate_config(cfg,kind):
  if kind in ('monitors','dacs'):
   if not cfg.get('shared_monitors_connected') or cfg.get('smu_sense')!='local-force-0A':raise ValueError('Explicit shared-monitor connection and Force0A voltmeter configuration required')
   if not cfg.get('smu_host') or not cfg.get('smu_serial'):raise ValueError('Explicit SMU endpoint/identity required')
+ if kind in ('timing','phase') and not cfg.get('timing_connections_confirmed'):raise ValueError('Explicit timing cable confirmation required')
  return fitted
 
 def offline_context(root,source,kind):
@@ -51,7 +52,9 @@ def run(root,kind,intervals,settle=1.0):
       dest=snapshot/label;dest.mkdir()
       for file in source.glob('*.py'):shutil.copy2(file,dest/file.name)
      b.write(snapshot/'sources.sha256.json',b.files(snapshot))
-     with (out/f'command{len(r["commands"]):02d}.log').open('w') as log:subprocess.run(cmd,stdout=log,stderr=subprocess.STDOUT,pass_fds=fds,check=True)
+     import os
+     env=dict(os.environ,FIT_IPBUS_TRACE_DIR=str(out/'ipbus-traces'/('command'+str(len(r['commands'])))))
+     with (out/f'command{len(r["commands"]):02d}.log').open('w') as log:subprocess.run(cmd,env=env,stdout=log,stderr=subprocess.STDOUT,pass_fds=fds,check=True)
     if kind in ('timing','phase'):
      from station import console
      m=load_timing();mapping={};discovery=out/'discovery';discovery.mkdir()
@@ -79,7 +82,7 @@ def run(root,kind,intervals,settle=1.0):
       finally:d.write(0xe0,0);m.HeldAdapter(d).stop()
      for port,ch in mapping.items():
       lanes=f'{8+2*port},{9+2*port}'
-      command([cfg['python'],str(b.PM/'cfd_simulator/phase_scan.py'),'--afe',str(ch),'--lanes',lanes,'--restore-code','0','--initialize-zero','--held-slot7','--clock-mhz','20','--transport','ipbus','--intervals',str(intervals),'--settle',str(settle),'--board-serial',str(cfg['board_serial']),'--out',str(out/f'phase-ch{ch:02d}')])
+      command([cfg['python'],str(b.PM/'cfd_simulator/phase_scan.py'),'--afe',str(ch),'--lanes',lanes,'--restore-code','0','--initialize-zero','--held-slot7','--clock-mhz','20','--reference-mhz',str(cfg['measurement_configuration']['reference_mhz']),'--transport','ipbus','--intervals',str(intervals),'--settle',str(settle),'--board-serial',str(cfg['board_serial']),'--out',str(out/f'phase-ch{ch:02d}')])
     else:
      script='smu_monitor_scan.py' if kind=='monitors' else 'smu_dac_sweep.py'
      cmd=[cfg['python'],str(b.PM/'cfd_simulator'/script),'--out',str(out/'native'),'--connected',*map(str,fitted),'--board-serial',str(cfg['board_serial']),'--smu-host',cfg['smu_host'],'--smu-serial',cfg['smu_serial']]

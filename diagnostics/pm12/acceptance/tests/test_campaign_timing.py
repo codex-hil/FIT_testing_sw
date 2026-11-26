@@ -1,8 +1,10 @@
 """Synthetic timing fixtures only, never physical hardware evidence."""
-import collections,copy,json,struct,sys,tempfile,unittest
+import collections,copy,json,struct,sys,tempfile,unittest,contextlib,gzip,io
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from campaign_timing_adapter import unwrap,fine_statistics,validate_tdc
+from campaign_timing_adapter import unwrap,fine_statistics,validate_tdc,validate_phase_scan
+from phase_scan import run_scan
+from phase_estimator import scan_codes
 
 class Timing(unittest.TestCase):
  def test_fine_wrap_and_reserved_bits(self):
@@ -31,4 +33,39 @@ class Timing(unittest.TestCase):
     with self.assertRaises(ValueError):validate_tdc(root,bad)
    path=root/'p0-phase24/tdc12.bin';path.write_bytes(struct.pack('<128H',*([8192]*128)))
    with self.assertRaises(ValueError):validate_tdc(root,r)
+
+ def test_phase_replays_raw_and_rejects_forged_success(self):
+  with tempfile.TemporaryDirectory() as directory:
+   root=Path(directory);code=0;start=0;events=[]
+   def set_code(value):
+    nonlocal code
+    code=value
+   def acquire():
+    nonlocal start
+    start+=10000;phase=round(code/65535*10);rows=[]
+    for lane in (8,9):
+     bits=[int((start+i-phase)%48<24) for i in range(768*8)]
+     words=[sum(bits[j+b]<<b for b in range(8)) for j in range(0,len(bits),8)]
+     previous=int((start-1-phase)%48<24);records=[];prev=previous
+     for j in range(0,len(words),3):
+      value=sum(words[j+i]<<(8*i) for i in range(3));mask=value&~((value<<1)|prev)&0xffffff
+      edges=[i for i in range(24) if mask>>i&1]
+      records.append(dict(first_phase_bin=edges[0] if edges else 0,edge_count=len(edges),present=bool(edges),multiple=len(edges)>1));prev=value>>23
+     rows.append(dict(logical=lane,slot=7,channel=lane-7,start_sample=start,previous=previous,words=words,phase_records=records))
+    return dict(sample_ps=1e12/(40.0787e6*24),period_bins=24,channels=rows)
+   def emit(kind,value):
+    if kind=='raw':
+     token='initial' if value['code'] is None else str(value['code'])
+     with gzip.open(root/f"{value['stage']}-{token}-{value['repeat']}.json.gz",'wt') as stream:json.dump(value['capture'],stream)
+    else:events.append(dict(kind=kind,**value))
+   with contextlib.redirect_stdout(io.StringIO()):
+    result=run_scan(set_code,acquire,lambda:None,emit,0,scan_codes(),[8,9],sleep=lambda value:None,initialize_zero=True,clock_mhz=20)
+   report=dict(pass_=True,args=dict(restore_code='0',initialize_zero=True,transport='ipbus',held_slot7=True,clock_mhz=20,lanes='8,9',repeats=1),codes=scan_codes(),clock_conversion=dict(configured_sample_hz=40.0787*24e6),result=result)
+   (root/'report.json').write_text(json.dumps(report));(root/'events.jsonl').write_text(''.join(json.dumps(row)+'\n' for row in events))
+   _,validation,metrics,curves,_=validate_phase_scan(root,40.0787,[8,9])
+   self.assertTrue(validation['pass_']);self.assertEqual(validation['captures'],104)
+   self.assertEqual(len(curves),2)
+   events[2]['estimates']['8' if '8' in events[2]['estimates'] else 8]['mean_bin']+=1
+   (root/'events.jsonl').write_text(''.join(json.dumps(row)+'\n' for row in events))
+   with self.assertRaisesRegex(ValueError,'differs from raw'):validate_phase_scan(root,40.0787,[8,9])
 if __name__=='__main__':unittest.main()

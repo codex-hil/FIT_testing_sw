@@ -10,6 +10,7 @@ import csv
 import fcntl
 import gzip
 import json
+import math
 from pathlib import Path
 import re
 import sys
@@ -157,6 +158,7 @@ def main():
     parser.add_argument('--transport',choices=('uart','ipbus'),default='uart')
     parser.add_argument('--ipbus-host',default='192.168.2.241')
     parser.add_argument('--clock-mhz',type=int,choices=(20,40,80),default=80,help='Measured gate frequency; original CPLD uses20MHz')
+    parser.add_argument('--reference-mhz',type=float,help='Configured LHC reference; sampler24xreference. Conversion only, no clock programming')
     parser.add_argument('--words', type=int, default=4095)
     parser.add_argument('--repeats', type=int, default=1)
     parser.add_argument('--settle', type=float, default=.1)
@@ -175,6 +177,7 @@ def main():
         assert lanes and len(set(lanes)) == len(lanes) and all(0 <= v < 16 for v in lanes)
         assert 150 <= args.words <= 4095 and args.words % 3 == 0
         assert 1 <= args.repeats <= 100 and 0 <= args.settle <= 60
+        assert args.reference_mhz is None or math.isfinite(args.reference_mhz) and 35<=args.reference_mhz<=45
     except (ValueError, AssertionError):
         parser.error('invalid channel, lanes, restore-code, words (multiple3,150..4095), repeats or settling')
     sys.path.insert(0,str(args.kasli_root));sys.path.insert(0,str(args.console_tools))
@@ -205,6 +208,12 @@ def main():
             device=GatePhaseIPbusDevice(args.ipbus_host)
         else:device=GatePhaseDevice()
         stack.callback(device.close)
+        if args.reference_mhz is not None:
+            report['clock_conversion']=dict(gateware_advertised_sample_hz=device.sample_hz,
+                configured_reference_mhz=args.reference_mhz,sample_multiplier=24,
+                configured_sample_hz=args.reference_mhz*24*1e6,calibrated=False)
+            device.sample_hz=report['clock_conversion']['configured_sample_hz'];device.sample_ps=1e12/device.sample_hz
+            save()
         events = stack.enter_context((out/'events.jsonl').open('w'))
         csvfile = stack.enter_context((out/'phase.csv').open('w',newline=''))
         columns = ['stage','code','logical','slot','channel','mean_ns','unwrapped_ns','relative_ns','spread_bins','rising_edges','occupied_span_bins']

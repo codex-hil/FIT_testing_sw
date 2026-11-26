@@ -4,9 +4,14 @@ import argparse,collections,gzip,json,math,shutil,statistics,struct,sys
 from pathlib import Path
 from campaign import Campaign,read,write,digest
 P=Path(__file__).resolve().parents[1]
-sys.path[:0]=[str(P/'cfd_simulator'),'/home/codex-hil/kasli-phase-tester']
-from phase_estimator import estimate,scan_codes
-from host.hdmi_check import check_phase_records
+CFD=P/'cfd_simulator'
+if not CFD.exists():CFD=Path(__file__).resolve().parent
+sys.path[:0]=[str(CFD),'/home/codex-hil/kasli-phase-tester']
+from phase_estimator import estimate,scan_codes,wrapped_delta
+try:
+    from host.hdmi_check import check_phase_records
+except ModuleNotFoundError:
+    from hdmi_check import check_phase_records
 
 
 def unwrap(values,period):
@@ -63,7 +68,9 @@ def validate_tdc(source,report):
     if clock40:
         if final['frontend_ready']!=0xfff or final['kasli_hdmi_enable']!=1 or final['kasli_hdmi_state']&15!=9:raise ValueError('Clock40 frontend/SPI state mismatch')
         import importlib.util
-        spec=importlib.util.spec_from_file_location('tdc_clock40_analysis',P/'tdc_live120/clock40/analyze.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);module.curves(source/'status.json')
+        analysis=P/'tdc_live120/clock40/analyze.py'
+        if not analysis.exists():analysis=Path(__file__).with_name('analyze.py')
+        spec=importlib.util.spec_from_file_location('tdc_clock40_analysis',analysis);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);module.curves(source/'status.json')
     else:
         for row in report['directions_final'].values():
             if row['after']!=[0,0]:raise ValueError('DIO not in input mode')
@@ -93,7 +100,109 @@ def validate_gate(source,report):
     return dict(raw_valid=True,captures=len(points),sampled_bits=bits,checked_phase_records=records,estimator_errors=errors,all_eight_valid=not errors)
 
 
+def session_context_for(root,source):
+    import board_session as b
+    directory,state,cfg=b.load_session(root);b.verify(directory)
+    source=Path(source).resolve();parent=source.parent
+    if not parent.is_relative_to(directory) or str(parent.relative_to(directory)) not in state['measurements']:
+        raise ValueError('Timing source not registered in selected session')
+    wrapped=b.read(parent/'measurement.json')
+    if wrapped['test'] not in ('timing','phase') or wrapped['status']!='COMPLETE' or wrapped['board_uid']!=state['board_uid']:
+        raise ValueError('Incomplete/wrong timing wrapper')
+    if set(wrapped['channels'])!=set(cfg['fitted_channels']):raise ValueError('Timing fitting mismatch')
+    if any(wrapped[key]['uid']!=state['board_uid'] for key in ('identity_before','identity_after')):
+        raise ValueError('Timing physical identity mismatch')
+    return directory,state,cfg,wrapped
+
+
+def validate_phase_scan(source,reference_mhz,lanes):
+    """Replay paired-lane phase_scan raw captures through its shared estimator."""
+    source=Path(source);report=read(source/'report.json');args=report['args']
+    grid=scan_codes(100);sample_hz=reference_mhz*24e6;sample_ps=1e12/sample_hz
+    if not report['pass_'] or report.get('error'):raise ValueError('Phase acquisition failed')
+    if report['codes']!=grid or args['restore_code']!='0' or not args['initialize_zero']:
+        raise ValueError('Incomplete phase grid/zero restoration')
+    if args['transport']!='ipbus' or not args['held_slot7'] or args['clock_mhz']!=20:
+        raise ValueError('Wrong phase transport/held-output protocol')
+    if report['clock_conversion']['configured_sample_hz']!=sample_hz:
+        raise ValueError('Phase sample clock conversion differs from configured LHC')
+    if [int(v) for v in args['lanes'].split(',')]!=lanes:raise ValueError('Phase lane map mismatch')
+    points=[row for row in map(json.loads,(source/'events.jsonl').read_text().splitlines()) if row['kind']=='point']
+    expected=[('as-found',None),('baseline',0)]+[('sweep',code) for code in grid]+[('restored',0)]
+    if [(p['stage'],p['code']) for p in points]!=expected:raise ValueError('Phase stages incomplete/duplicated')
+    previous={};first={};last_start=None;bits=records=0
+    for point in points:
+        rows={lane:[] for lane in lanes}
+        for repeat in range(args['repeats']):
+            code='initial' if point['code'] is None else str(point['code'])
+            with gzip.open(source/f"{point['stage']}-{code}-{repeat}.json.gz",'rt') as stream:raw=json.load(stream)
+            if abs(raw['sample_ps']-sample_ps)>1e-9 or raw['period_bins']!=24:raise ValueError('Raw phase timebase mismatch')
+            starts={row['start_sample'] for row in raw['channels']}
+            if len(starts)!=1 or set(row['logical'] for row in raw['channels'])!=set(lanes):raise ValueError('Raw phase capture map/start mismatch')
+            start=starts.pop()
+            if last_start is not None and start<=last_start:raise ValueError('Reused/restarted phase capture')
+            last_start=start
+            for row in raw['channels']:
+                check_phase_records(row);rows[row['logical']].append(row)
+                bits+=len(row['words'])*8;records+=len(row['phase_records'])
+        for lane in lanes:
+            result=estimate(rows[lane],sample_ps,24,edge_period_bins=48)
+            if point['stage']=='sweep':
+                value=result['mean_bin']
+                if lane in previous:value=previous[lane]+wrapped_delta(value,previous[lane],result['period_bins'])
+                previous[lane]=value;first.setdefault(lane,value)
+                result.update(unwrapped_bin=value,unwrapped_ns=value*sample_ps/1000,
+                              relative_ns=(value-first[lane])*sample_ps/1000)
+            result.update(slot=rows[lane][0]['slot'],channel=rows[lane][0]['channel'],logical=lane)
+            if json.loads(json.dumps(result))!=point['estimates'][str(lane)]:raise ValueError('Phase estimate differs from raw samples')
+    result=report['result']
+    if not result['restore_command_accepted'] or result['restore_phase_check'] is not True:
+        raise ValueError('Phase restoration not verified')
+    for lane in lanes:
+        delta=wrapped_delta(points[-1]['estimates'][str(lane)]['mean_bin'],points[1]['estimates'][str(lane)]['mean_bin'],48)
+        if abs(delta)>1 or abs(delta-result['restore_phase_deltas_bins'][str(lane)])>1e-9:
+            raise ValueError('Restored phase differs from zero baseline')
+    metrics=[];curves=[];notes=[];passed=True
+    sweep=[p for p in points if p['stage']=='sweep']
+    for bank,lane in zip('AB',lanes):
+        values=[p['estimates'][str(lane)] for p in sweep];y=[v['relative_ns'] for v in values]
+        span=max(y)-min(y);step=max(abs(b-a) for a,b in zip(y,y[1:]));passed &=span>=5
+        for name,value,unit in [('valid_points',len(values),'point'),('observed_excursion',span,'ns'),('end_to_end',y[-1],'ns'),('largest_step',step,'ns'),('max_spread',max(v['spread_bins'] for v in values)*sample_ps/1000,'ns')]:
+            metrics.append(dict(name=name,bank=bank,value=value,unit=unit))
+        curves.append(dict(name='gate_phase',bank=bank,x=grid,y=y,x_unit='DAC code',y_unit='ns'))
+        if step>2*sample_ps/1000:notes.append(f'Gate{bank}: adjacent phase step {step:.3f}ns exceeds two sampler bins; excursion is not a certified continuous tuning range')
+    return report,dict(pass_=bool(passed),raw_valid=True,captures=len(points)*args['repeats'],sampled_bits=bits,checked_phase_records=records),metrics,curves,notes
+
+
+def normalize_phase_session(source,output,root):
+    source=Path(source);directory,state,cfg,wrapped=session_context_for(root,source)
+    uid=state['board_uid'];output=Path(output);output.mkdir(parents=True,exist_ok=False)
+    for port,mapping in wrapped['mapping'].items():
+        ch=mapping['physical_channel'];lanes=mapping['phase_lanes'];raw=source.parent/f'phase-ch{ch:02d}'
+        report,validation,metrics,curves,notes=validate_phase_scan(raw,cfg['measurement_configuration']['reference_mhz'],lanes)
+        if report['args']['afe']!=ch:raise ValueError('Phase physical channel mismatch')
+        out=output/f'ch{ch:02d}';out.mkdir();shutil.copytree(raw,out/'acquisition')
+        from fixture_batch import archive_session_context
+        sources=archive_session_context(directory,raw,out)
+        tools=out/'analysis-sources';tools.mkdir()
+        for path in [Path(__file__),CFD/'phase_estimator.py',Path('/home/codex-hil/kasli-phase-tester/host/hdmi_check.py')]+[Path(__file__).with_name(name) for name in ('campaign.py','fixture_batch.py','board_session.py','identity.py','lease.py')]:
+            shutil.copy2(path,tools/path.name);sources.append('analysis-sources/'+path.name)
+        validation['physical_channel']=ch;write(out/'validation.json',validation)
+        receipt=dict(mode='LIVE',test='gate-phase',board_uid=uid,channel=ch,fixture_id=None,
+            measured_utc=wrapped['started_utc'],status='PASS' if validation['pass_'] else 'FAIL',
+            protocol=dict(method='DAC-A-ISERDES-gate-phase-v1',codes=scan_codes(100),
+                sample_hz=cfg['measurement_configuration']['reference_mhz']*24e6,gate_period_bins=48,
+                minimum_functional_excursion_ns=5,settling_s=report['args']['settle'],calibrated=False),
+            source_files=sources,validation=[dict(file='validation.json',key='pass_',equals=True)],
+            channel_checks=[dict(file='validation.json',key='physical_channel')],
+            connections=dict(slot=7,rj45_port=int(port),phase_lanes=lanes),metrics=metrics,curves=curves,notes=notes,
+            limits='Occupancy-weighted sampled centroid; configured LHC timebase, not calibrated delay/jitter. Nearest-continuation unwrap; discontinuities retained. DAC-A zero command corroborated by phase return, no hardware code readback.')
+        write(out/'campaign-result.json',receipt);print('gate-phase',ch,receipt['status'],flush=True)
+
+
 def normalize(kind,source,output,root,bid):
+    if kind=='gate-phase' and (Path(root)/'session.json').is_file():
+        return normalize_phase_session(source,output,root)
     report=read(source/'status.json')
     clock40=kind=='tdc' and 'expected_build' in report
     if clock40:
@@ -103,13 +212,24 @@ def normalize(kind,source,output,root,bid):
         for point in report['statistics']:
             point.update(fine_mean_circular=point['fine']['mean_circular'],fine_std_circular=point['fine']['std_circular'],fine_histogram=point['fine']['histogram'],coarse_histogram=point['coarse']['histogram'])
     if not report['pass_'] or not report.get('finished_utc'):raise ValueError('Native acquisition incomplete')
-    c=Campaign(root)
-    with c.locked():
-        directory,batch=c.batch(bid);c.check_identity(directory,batch);cfg=read(directory/'station.json');uid=c.data['board_uid']
-    channels=report['expected_channels'] if kind=='tdc' else report['channels']
-    if set(channels)!=set(batch['channels']):raise ValueError('Wrong fitting inventory')
-    for port,ch in enumerate(channels):
-        if batch['connections'][str(ch)]['rj45_port']!=port:raise ValueError('Physical channel/port order differs from confirmed fitting')
+    session_context=None
+    if (Path(root)/'session.json').is_file():
+        directory,state,cfg,wrapped=session_context_for(root,source)
+        session_context=directory;uid=state['board_uid']
+        channels=report['expected_channels']
+        assignments={str(ch):None for ch in channels}
+        if set(channels)!=set(wrapped['channels']):raise ValueError('Wrong session fitting inventory')
+        for port,ch in enumerate(channels):
+            if wrapped['mapping'][str(port)]['physical_channel']!=ch:raise ValueError('Discovery/TDC physical map mismatch')
+    else:
+        c=Campaign(root)
+        with c.locked():
+            directory,batch=c.batch(bid);c.check_identity(directory,batch);cfg=read(directory/'station.json');uid=c.data['board_uid']
+        channels=report['expected_channels'] if kind=='tdc' else report['channels']
+        assignments=batch['assignments']
+        if set(channels)!=set(batch['channels']):raise ValueError('Wrong fitting inventory')
+        for port,ch in enumerate(channels):
+            if batch['connections'][str(ch)]['rj45_port']!=port:raise ValueError('Physical channel/port order differs from confirmed fitting')
     validation=validate_tdc(source,report) if kind=='tdc' else validate_gate(source,report)
     for name,expected in report['executed_sources'].items():
         if digest(source/name)!=expected:raise ValueError('Executed source snapshot mismatch')
@@ -119,8 +239,13 @@ def normalize(kind,source,output,root,bid):
         out=output/f'ch{ch:02d}';acq=out/'acquisition';acq.mkdir(parents=True);shutil.copy2(source/'status.json',acq/'native-status.json');write(acq/'status.json',report);shutil.copytree(source/'sources',acq/'sources')
         sources=['acquisition/'+name for name in report['executed_sources']]
         (out/'analysis-sources').mkdir()
-        for name in [Path(__file__),P/'cfd_simulator/phase_estimator.py',Path('/home/codex-hil/kasli-phase-tester/host/hdmi_check.py')]+([P/'tdc_live120/clock40/analyze.py'] if clock40 else []):
+        for name in [Path(__file__),CFD/'phase_estimator.py',Path('/home/codex-hil/kasli-phase-tester/host/hdmi_check.py')]+([P/'tdc_live120/clock40/analyze.py'] if clock40 else []):
             shutil.copy2(name,out/'analysis-sources'/name.name);sources.append('analysis-sources/'+name.name)
+        if session_context is not None:
+            from fixture_batch import archive_session_context
+            sources+=archive_session_context(session_context,source,out)
+            for filename in ('campaign.py','fixture_batch.py','board_session.py','identity.py','lease.py'):
+                shutil.copy2(Path(__file__).with_name(filename),out/'analysis-sources'/filename);sources.append('analysis-sources/'+filename)
         metrics=[];curves=[];notes=[];passed=True
         if kind=='tdc':
             labels=[row['label'] for row in report['captures'] if row['label'].startswith(f'p{port}-')]
@@ -150,7 +275,7 @@ def normalize(kind,source,output,root,bid):
             protocol=dict(method='DAC-A-ISERDES-gate-phase-v1',hardware_configuration=hardware,codes=scan_codes(100),sample_hz=40.0787e6*24,gate_period_bins=48,capture_words=4095,minimum_functional_excursion_ns=5)
             limits='Occupancy-weighted sampled phase centroid; nominal1.0396ns bins and49.9ns gate period. Nearest-continuation unwrap; discontinuities retained. No calibrated sub-bin precision or independent-edge sqrt(N) uncertainty. DAC A commanded0000 at cleanup, without hardware code readback'
         checks=dict(pass_=bool(passed),physical_channel=ch,raw=validation);write(out/'validation.json',checks)
-        receipt=dict(mode='LIVE',test=kind,board_uid=uid,channel=ch,fixture_id=batch['assignments'][str(ch)],measured_utc=report['started_utc'],status='PASS' if passed else 'FAIL',protocol=protocol,source_files=sources,validation=[dict(file='validation.json',key='pass_',equals=True)],channel_checks=[dict(file='validation.json',key='physical_channel'),dict(file='acquisition/status.json',key='expected_channels' if kind=='tdc' else 'channels')],connections=dict(slot=7,rj45_port=port,phase_lanes=[8+2*port,9+2*port],stimulus_dio=4*port),metrics=metrics,curves=curves,limits=limits,notes=notes)
+        receipt=dict(mode='LIVE',test=kind,board_uid=uid,channel=ch,fixture_id=assignments[str(ch)],measured_utc=report['started_utc'],status='PASS' if passed else 'FAIL',protocol=protocol,source_files=sources,validation=[dict(file='validation.json',key='pass_',equals=True)],channel_checks=[dict(file='validation.json',key='physical_channel'),dict(file='acquisition/status.json',key='expected_channels' if kind=='tdc' else 'channels')],connections=dict(slot=7,rj45_port=port,phase_lanes=[8+2*port,9+2*port],stimulus_dio=4*port),metrics=metrics,curves=curves,limits=limits,notes=notes)
         write(out/'campaign-result.json',receipt);print(kind,ch,receipt['status'],flush=True)
 
 
