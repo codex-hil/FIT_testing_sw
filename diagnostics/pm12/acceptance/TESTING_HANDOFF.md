@@ -1,3 +1,23 @@
+## 26 listopada 2026 — timing: błąd narzędzia zachowany, jawna powtórka aktywna
+
+Partia5 ERROR przed pobudzeniem: discovery3/3PASS, ale Vivado cs_server nie
+zainicjował się w endpoint-binding przed JTAG challenge. Raw log w sesji
+`20261126T161311Z-6470bcee/identity/endpoint-binding`; cały stan końcowy przywrócony
+PASS, bez TDC/fazy. Nie interpretuj tego jako defekt DUT lub PASS. Źródło błędu
+odróżnia teraz exited tool od timeoutu; jedyna automatyczna powtórka to rozpoznany
+błąd cs_server przed before.txt, w osobnym attemptXX i świeżym kontenerze.
+Challenge, błędna tożsamość, rzeczywisty timeout i pomiar nigdy nie są ponawiane.
+
+AKTYWNA partia6 — jawna powtórka partii5 z uzasadnieniem i hash poprzedniej:
+`/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T162124Z-ethernet-batch-ffb0f1fe/result.json`.
+Trzyma canonical leases; bez równoległego JTAG/UART/IPbus/resetów. Plan4a55fd0e.
+Nadal LHC40.0787MHz, matched LPM, potwierdzone SFP0 LAN i sloty6/7; bez MCU/CPLD/
+PLLdivider/NVM. Nie edytuj załadowanych źródeł podczas TDC. Indeks podaje wszystkie
+poprzednie próby. Pełne eksporty będą zachowywać ERROR boundary z20listopada
+(oba raw etapy połączeń i controls PASS, ale integrated restoration ERROR),
+a nie oznaczać go NOT_RUN. Dotychczasowa macierz partiiSMU:10PASS+2PASS_FUNCTIONAL+
+1COMPLETE; po włączeniu wcześniejszego boundary:1ERROR+75NOT_RUN.
+
 ## 26 listopada 2026 — SMU zakończone, partia timing aktywna
 
 Partia4 COMPLETE: transport24/24PASS, monitory CFD1–4 PASS, DAC B/C/D CFD1–4

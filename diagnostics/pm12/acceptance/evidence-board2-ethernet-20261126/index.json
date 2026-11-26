@@ -87,7 +87,6 @@
   "fourth_status": "COMPLETE; monitors4/4PASS, DAC B/C/D4/4PASS;3636samples plus12reference checks; exact image/clock restoration and DNA/PGOOD/baseline audit PASS",
   "fourth_session": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/20261126T153037Z-8c3801b4",
   "smu_offline_replay": "All8 normalized monitor/DAC receipt JSON byte-identical from copied raw session and bundled tools",
-  "active_fifth_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T160914Z-ethernet-batch-909a58be",
   "fifth_scope": "Confirmed SFP0 LAN, CFD RJ45 slot7 and HDMI slot6. Physical/network Kasli binding, held HDMI+clock prechecks, discovered TDC port map, count/crosstalk/phase controls, paired receiver101-code phase scans. Configured LHC timebase; exact rollback.",
   "coverage_after_fourth": {
     "required_cases": 89,
@@ -95,5 +94,10 @@
     "PASS_FUNCTIONAL": 2,
     "COMPLETE": 1,
     "NOT_RUN": 76
-  }
+  },
+  "fifth_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T160914Z-ethernet-batch-909a58be",
+  "fifth_status": "ERROR before external stimulus; discovery3/3PASS, Vivado cs_server initialization failed before JTAG challenge; both original images/clock/identity/PGOOD/baseline restored PASS",
+  "fifth_failed_session": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/20261126T161311Z-6470bcee",
+  "active_sixth_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T162124Z-ethernet-batch-ffb0f1fe",
+  "sixth_reason": "Explicit repeat after localized tool startup fix; first attempt retained. Only exact cs_server startup failure may retry once before a physical challenge starts; no PHY resets or identity bypass."
 }
