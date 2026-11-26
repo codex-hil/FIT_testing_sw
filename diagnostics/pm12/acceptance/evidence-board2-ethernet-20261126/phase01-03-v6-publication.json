@@ -1,0 +1,15 @@
+{
+  "board_uid": "PM12-K7-2A17A1B40221242B",
+  "host": "192.168.2.18",
+  "share": "codex-hil",
+  "directory": "ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/lhc-phase01-03-20261126-v6",
+  "archive": "ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/lhc-phase01-03-20261126-v6/PM12-K7-2A17A1B40221242B-lhc-phase01-03-20261126-v6.tar.gz",
+  "sha256": "ec1fbd0cb61d23bacf192376fb780c27556340099235d7bcbccfcb22845fff53",
+  "bytes": 209833321,
+  "readback": "PASS",
+  "existing_archive_verification": {
+    "path": "ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/lhc-consolidated-20261126-v5/PM12-K7-2A17A1B40221242B-lhc-consolidated-20261126-v5.tar.gz",
+    "sha256": "47e8f930d0ec5ea42ff9b4dd9ac47d15e5cecaab091fba8ef34f36015a7b207f",
+    "readback": "PASS"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "script": "source/additional/gate-phase-1/analysis-sources/campaign_timing_adapter.py",
+  "network": "DENIED",
+  "external_project_files": "DENIED",
+  "sha256": "0853f6dead36840c2385ee2e78ddc4aed65640089bfc3609c8b9d978d167f334",
+  "bytes": 58458,
+  "blocked_external_imports": [
+    "host"
+  ]
+}

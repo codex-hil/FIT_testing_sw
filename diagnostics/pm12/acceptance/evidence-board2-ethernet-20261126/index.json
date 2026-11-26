@@ -129,21 +129,21 @@
   "tenth_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T172958Z-ethernet-batch-ad818d90",
   "tenth_status": "ERROR at phase return ch4: both lanes about+6bins, all104raw captures retained. Dense ADC1 DC/linesPASS, board-finalPASS, TDC128captures retained as COMPLETE only. No integrator reached. Exact SRAM/Si/PCA/mux/DIO/DNA/PGOOD/baseline restoredPASS.",
   "eleventh_scope": "Independent integrator1 balance only, not reached in batch10; same current fitting and LHC/matched LPM, fresh identity/MCU/transport/HDMI guards. No phase retry.",
-  "latest_release": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/releases/20261126-lhc-consolidated-v5",
-  "latest_archive": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/releases/PM12-K7-2A17A1B40221242B-lhc-consolidated-20261126-v5.tar.gz",
-  "latest_archive_sha256": "47e8f930d0ec5ea42ff9b4dd9ac47d15e5cecaab091fba8ef34f36015a7b207f",
+  "latest_release": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/releases/20261126-lhc-phase01-03-v6",
+  "latest_archive": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/releases/PM12-K7-2A17A1B40221242B-lhc-phase01-03-20261126-v6.tar.gz",
+  "latest_archive_sha256": "ec1fbd0cb61d23bacf192376fb780c27556340099235d7bcbccfcb22845fff53",
   "latest_publication": {
     "board_uid": "PM12-K7-2A17A1B40221242B",
     "host": "192.168.2.18",
     "share": "codex-hil",
-    "directory": "ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/lhc-consolidated-20261126-v5",
-    "archive": "ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/lhc-consolidated-20261126-v5/PM12-K7-2A17A1B40221242B-lhc-consolidated-20261126-v5.tar.gz",
-    "sha256": "47e8f930d0ec5ea42ff9b4dd9ac47d15e5cecaab091fba8ef34f36015a7b207f",
-    "bytes": 172237628,
+    "directory": "ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/lhc-phase01-03-20261126-v6",
+    "archive": "ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/lhc-phase01-03-20261126-v6/PM12-K7-2A17A1B40221242B-lhc-phase01-03-20261126-v6.tar.gz",
+    "sha256": "ec1fbd0cb61d23bacf192376fb780c27556340099235d7bcbccfcb22845fff53",
+    "bytes": 209833321,
     "readback": "PASS",
     "existing_archive_verification": {
-      "path": "ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/lhc-adc-timing-partial-20261126-v4/PM12-K7-2A17A1B40221242B-lhc-adc-timing-partial-20261126-v4.tar.gz",
-      "sha256": "a92fdfd160806bcce76813ea714168d7682fc6ee4274bb4bd2e7e837ebabba6a",
+      "path": "ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/lhc-consolidated-20261126-v5/PM12-K7-2A17A1B40221242B-lhc-consolidated-20261126-v5.tar.gz",
+      "sha256": "47e8f930d0ec5ea42ff9b4dd9ac47d15e5cecaab091fba8ef34f36015a7b207f",
       "readback": "PASS"
     }
   },
@@ -160,7 +160,7 @@
   "eleventh_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T180529Z-ethernet-batch-6ea54386",
   "eleventh_session": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/20261126T180924Z-f4bee213",
   "eleventh_status": "ERROR before balance search: bankA3valid baseline buffers, bankB3Ambiguous reference integration pair. All6raw buffers replay identically using retained numerical functions and decoder. Native cleanup and exact SRAM/Si/PCA/mux/DIO/DNA/PGOOD/baseline restoration PASS.",
-  "active_hardware_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T213807Z-ethernet-batch-e13267e2",
+  "active_hardware_batch": null,
   "coverage_after_eleventh": {
     "required_cases": 89,
     "PASS": 10,
@@ -173,5 +173,18 @@
   "disposition": "REVIEW",
   "v5_offline_replay": "All16 selected result JSON byte-identical from packaged raw and analyzers; original project files/network/devices denied. Failure statuses retained. Includes all11closed Ethernet batches/plans, allselected/raw related sessions, earlier boundary errors, CPLD inventory and programming verification.",
   "final_hardware_state": "Both original SRAM images and exact Si/PCA/mux/DIO/baseline restored; physical DNA/PGOOD audited. Canonical leases released. Do not infer operational private IPbus from restored original images: next acquisition must explicitly load the selected matched LPM plan.",
-  "twelfth_scope": "Owner requested other physical phase channels1-3. Fresh full identity/transport/HDMI guards;101DACcodes and unchanged1bin return limit. Explicit selection and bounded continuation only after full raw-replayed return failure, accepted DAC0 and checked inhibition. Parent ERROR retained if any fails. No retry ch4."
+  "twelfth_scope": "Owner requested other physical phase channels1-3. Fresh full identity/transport/HDMI guards;101DACcodes and unchanged1bin return limit. Explicit selection and bounded continuation only after full raw-replayed return failure, accepted DAC0 and checked inhibition. Parent ERROR retained if any fails. No retry ch4.",
+  "twelfth_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T213807Z-ethernet-batch-e13267e2",
+  "twelfth_status": "COMPLETE, phase1-3PASS after101settings/104raw each; return bins ch1=0/0,ch2=0.03953148/0,ch3=0/0. Fresh map4,3,2,1. Full restoration and final physical auditPASS. Initial private clockNOT_READY retained; one explicit UARTPHY preparation CTRL100256->0, then coherent clock/PCS PASS. First actual PHY preparation write in these batches; not startup qualification.",
+  "twelfth_session": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/20261126T214206Z-0a0dd150",
+  "coverage_after_twelfth": {
+    "required_cases": 89,
+    "PASS": 13,
+    "PASS_FUNCTIONAL": 3,
+    "COMPLETE": 5,
+    "FAIL": 1,
+    "ERROR": 2,
+    "NOT_RUN": 65
+  },
+  "v6_offline_replay": "All19 selected receipt JSON reproduced byte-identically using only packaged raw and analyzers; original project reads/network/devices denied. Failure statuses retained."
 }

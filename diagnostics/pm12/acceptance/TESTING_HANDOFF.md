@@ -1,3 +1,33 @@
+## 26 listopada 2026 — kanały1–3 faza PASS, partia12 zamknięta, pakietv6
+
+Brak aktywnej akwizycji; canonicalleases zwolnione. Partia12 e13267e2 COMPLETE,
+sesja214206Z-0a0dd150, phase-3de33e81. Fresh physicalDNA2A17A1B40221242B,
+mapaDIO7 port0..3→PM12ch4,3,2,1. Jawnie wybrane1–3, każdy101nastaw i104raw.
+Powrót fazy [bin] ch1=0/0, ch2=+0.0395314788/0, ch3=0/0: wszystkie PASS,
+limit1bin bez zmian. Żaden błąd return nie wystąpił; opcja continuation nie
+została użyta do obejścia wyniku. Ch4 niepowtarzany, jego staryFAIL pozostaje.
+MCU/transport/12HDMI/identity guards PASS. Pełny rollbackSRAM/Si/PCA/mux/DIO/
+DNA/PGOOD/baseline PASS. Pierwszy privateclock NOT_READY zachowany; w tej partii
+FAKTYCZNIE wykonano osobne przygotowaniePHY po fizycznymUSB/JTAG/SHA guard:
+UARTCTRL100256→0, ACK/readback, potem coherent clock/PCS PASS. Bez zmian
+konfiguracjiPLL/dzielników/CPLD/MCU/NVM. Nie jest to unassisted startup PASS.
+
+Nowy pakiet `/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/releases/20261126-lhc-phase01-03-v6`:
+dossier oraz measurements.json/coverage.csv/series.csv. Macierz89:13PASS,
+3PASS_FUNCTIONAL,5COMPLETE,1FAIL,2ERROR,65NOT_RUN; REVIEW. Wszystkie19selected
+receiptJSON byte-identyczne z SAMYCH plików pakietu przy deniednetwork/device/
+externalprojectfiles.154softwaretests PASS. Archiwum209833321B, localreadbackPASS,
+SHA256 `ec1fbd0cb61d23bacf192376fb780c27556340099235d7bcbccfcb22845fff53`.
+SMB192.168.2.18/codex-hil/ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/
+lhc-phase01-03-20261126-v6: remotehash/readback PASS. Poprzednie pakiety bez zmian.
+TDC1–4:128captures raw replay; slopes około−46.18finecode/ns,residual1.23–1.92
+przy limicie10, lecz eksport COMPLETE z ERROR parenta partii10; nie nowePASS.
+DAC B/C/D1–4:101nastaw×3,SMU PASS. DAC-A1–3 phasePASS,4returnFAIL.
+Pozostałeotwarte: integrator1baselineB ERROR,boundaryoverallERROR,ADC2–12,
+integrator2–12 iCFD/TDC/faza5–12. Indeks i publication/offline receipts wrepo.
+Oryginalne SRAM po rollback nie dowodzą gotowego prywatnegoIPbus; następna
+akwizycja wymaga jawnego matchedLPM planu. Nie programuj MCU ponownie.
+
 ## 26 listopada 2026 — aktywne testy powrotu fazy kanałów1–3
 
 Owner requested other channels explicitly. AKTYWNA partia12:
