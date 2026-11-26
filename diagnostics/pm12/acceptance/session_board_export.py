@@ -63,7 +63,7 @@ def build(session, measurement, out, related=(), additional=(), boundary_measure
         related_records.append(dict(path=str(target.relative_to(source)),manifest_sha256=b.sha(path/'files.sha256.json')))
     tools = source / 'offline-tools'
     tools.mkdir()
-    for name in ('board_session.py', 'board_check.py', 'transport_check.py', 'identity.py', 'lease.py', 'dossier.py', 'session_board_export.py'):
+    for name in ('board_session.py', 'board_check.py', 'transport_check.py', 'identity.py', 'lease.py', 'dossier.py', 'session_board_export.py','SESSION_ANALYSIS.md'):
         shutil.copy2(b.HERE / name, tools / name)
     repo = b.HERE.parents[2]
     provenance = {'git_head': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=repo, text=True).strip(),
@@ -71,6 +71,12 @@ def build(session, measurement, out, related=(), additional=(), boundary_measure
                   'station_sha256': state['station_sha256'],
                   'offline_analysis': validation}
     provenance['related_evidence']=related_records
+    import importlib.metadata
+    import sys
+    provenance['analysis_environment']=dict(python=sys.version,packages={})
+    for package in ('numpy','matplotlib'):
+        try:provenance['analysis_environment']['packages'][package]=importlib.metadata.version(package)
+        except importlib.metadata.PackageNotFoundError:pass
     (source / 'git-diff.patch').write_bytes(subprocess.check_output(['git', 'diff', '--binary'], cwd=repo))
     b.write(source / 'provenance.json', provenance)
     required = matrix()
