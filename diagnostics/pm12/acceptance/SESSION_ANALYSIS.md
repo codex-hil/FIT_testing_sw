@@ -1,5 +1,15 @@
 # Session analysis and partial report exports
 
+Selected-channel phase series: use the bounded Ethernet batch runner with
+`--fixture-kind phase --phase-channels 1 2 3`. Default errors still stop the
+series. Explicit `--continue-phase-return-errors` may continue only after a
+complete raw-replayed phase-return failure, accepted DAC-zero command and
+checked per-channel inhibition/PGOOD. Other failures abort immediately. Each
+channel keeps its raw104captures, source snapshots, return deltas and cleanup;
+the parent remains ERROR if any return failed. Fresh four-port discovery and
+physical identities remain mandatory. Normalize with the timing adapter's
+`--retain-failed-parent` when needed; unselected channels are not invented.
+
 Use the existing campaign adapters directly on a guarded board_session. They
 recognize `session.json`, require an explicitly registered native measurement,
 check UID/channel, complete wrapper status, physical identities before/after,

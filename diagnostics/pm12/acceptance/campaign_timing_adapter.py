@@ -195,6 +195,10 @@ def normalize_phase_session(source,output,root,retain_failed=False):
     uid=state['board_uid'];output=Path(output);output.mkdir(parents=True,exist_ok=False)
     for port,mapping in wrapped['mapping'].items():
         ch=mapping['physical_channel'];lanes=mapping['phase_lanes'];raw=source.parent/f'phase-ch{ch:02d}'
+        if 'selected_phase_channels' in wrapped:
+            from fixture_batch import phase_selection
+            phase_selection(cfg,'phase',wrapped['selected_phase_channels'],wrapped.get('continue_phase_return_errors',False))
+            if ch not in wrapped['selected_phase_channels']:continue
         if retain_failed and wrapped['status']=='ERROR' and not (raw/'report.json').exists():continue
         report,validation,metrics,curves,notes=validate_phase_scan(raw,cfg['measurement_configuration']['reference_mhz'],lanes,retain_failed)
         if report['args']['afe']!=ch:raise ValueError('Phase physical channel mismatch')

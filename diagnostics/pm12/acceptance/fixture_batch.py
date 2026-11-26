@@ -40,11 +40,28 @@ def archive_session_context(directory,source,destination):
  shutil.copy2(Path(directory)/'station.json',destination/'station.json')
  return ['station.json']+[str(path.relative_to(destination)) for path in (destination/'session-source').rglob('*') if path.is_file()]
 
-def run(root,kind,intervals,settle=1.0):
+def phase_selection(cfg,kind,channels,continue_returns):
+ if channels is None:
+  if continue_returns:raise ValueError('Explicit phase channels required for bounded continuation')
+  return None
+ if kind!='phase' or not channels or len(set(channels))!=len(channels) or any(type(ch)is not int or ch not in cfg['fitted_channels'] for ch in channels):raise ValueError('Select distinct fitted physical phase channels')
+ return list(channels)
+
+def check_phase_return_failure(path,reference_mhz,lanes):
+ # Only a complete raw-replayed return failure may permit the next channel.
+ from campaign_timing_adapter import validate_phase_scan
+ report,validation,_,_,_=validate_phase_scan(path,reference_mhz,lanes,retain_failed=True)
+ if report['pass_'] or not report.get('error') or validation['pass_'] or not report['result'].get('restore_error'):
+  raise ValueError('Not a complete retained phase-return failure')
+ return dict(error=report['error'],restore_phase_deltas_bins=report['result']['restore_phase_deltas_bins'],raw_validation=validation)
+
+def run(root,kind,intervals,settle=1.0,phase_channels=None,continue_phase_returns=False):
  if not 1<=intervals<=1000:raise ValueError('Phase intervals1..1000')
  if not .01<=settle<=10:raise ValueError('Phase settle outside.01..10s')
- root,s,cfg=b.load_session(root);fitted=validate_config(cfg,kind);out=root/'measurements'/(kind+'-'+uuid.uuid4().hex[:8]);out.mkdir(parents=True);shutil.copy2(Path(__file__),out/'executed-fixture-batch.py')
+ root,s,cfg=b.load_session(root);fitted=validate_config(cfg,kind);selected=phase_selection(cfg,kind,phase_channels,continue_phase_returns)
+ out=root/'measurements'/(kind+'-'+uuid.uuid4().hex[:8]);out.mkdir(parents=True);shutil.copy2(Path(__file__),out/'executed-fixture-batch.py')
  r={'board_uid':s['board_uid'],'test':kind,'channel':None,'channels':fitted,'started_utc':b.now(),'status':'ERROR','commands':[],'note':'Four-CFD fitting, actual TDC port discovery for timing; finite functional tests'}
+ if selected is not None:r.update(selected_phase_channels=selected,continue_phase_return_errors=continue_phase_returns)
  def save():b.write(out/'measurement.json',r)
  try:
   with b.locks(cfg) as fds:
@@ -95,8 +112,16 @@ def run(root,kind,intervals,settle=1.0):
       command([cfg['python'],str(b.HERE/'production_integrator.py'),'--board',s['board_uid'],'--channel',str(ch),
                '--station',str(out/'balance-station.json'),'--out',str(out/'balance')])
      for port,ch in (mapping.items() if kind!='balance' else []):
+      if selected is not None and ch not in selected:continue
       lanes=f'{8+2*port},{9+2*port}'
-      command([cfg['python'],str(b.PM/'cfd_simulator/phase_scan.py'),'--afe',str(ch),'--lanes',lanes,'--restore-code','0','--initialize-zero','--held-slot7','--clock-mhz','20','--reference-mhz',str(cfg['measurement_configuration']['reference_mhz']),'--transport','ipbus','--intervals',str(intervals),'--settle',str(settle),'--board-serial',str(cfg['board_serial']),'--out',str(out/f'phase-ch{ch:02d}')])
+      try:
+       command([cfg['python'],str(b.PM/'cfd_simulator/phase_scan.py'),'--afe',str(ch),'--lanes',lanes,'--restore-code','0','--initialize-zero','--held-slot7','--clock-mhz','20','--reference-mhz',str(cfg['measurement_configuration']['reference_mhz']),'--transport','ipbus','--intervals',str(intervals),'--settle',str(settle),'--board-serial',str(cfg['board_serial']),'--out',str(out/f'phase-ch{ch:02d}')])
+      except subprocess.CalledProcessError:
+       if not continue_phase_returns:raise
+       failure=check_phase_return_failure(out/f'phase-ch{ch:02d}',cfg['measurement_configuration']['reference_mhz'],[8+2*port,9+2*port])
+       failure['physical_channel']=ch
+       failure['cleanup']=b.inhibit(cfg,phase=0,channel=ch)
+       r.setdefault('phase_return_errors',[]).append(failure);save()
     else:
      script='smu_monitor_scan.py' if kind=='monitors' else 'smu_dac_sweep.py'
      cmd=[cfg['python'],str(b.PM/'cfd_simulator'/script),'--out',str(out/'native'),'--connected',*map(str,fitted),'--board-serial',str(cfg['board_serial']),'--smu-host',cfg['smu_host'],'--smu-serial',cfg['smu_serial']]
@@ -106,6 +131,7 @@ def run(root,kind,intervals,settle=1.0):
       command([cfg['python'],str(b.PM/'cfd_simulator/smu_finish_state.py'),'--directory',str(out/'native'),'--connected',*map(str,fitted),
                '--board-serial',str(cfg['board_serial']),'--smu-host',cfg['smu_host'],'--smu-serial',cfg['smu_serial']])
     r['identity_after']=b.identity(cfg,out/'identity-after')['identity'];r['status']='COMPLETE'
+    if r.get('phase_return_errors'):r.update(status='ERROR',error='Phase return criterion failed on '+','.join(str(x['physical_channel']) for x in r['phase_return_errors'])+'; all selected channels attempted under explicit bounded continuation')
    finally:
     if 'identity_after' not in r:r['identity_cleanup']=b.identity(cfg,out/'identity-cleanup')['identity']
     r['cleanup']=b.inhibit(cfg)
@@ -114,4 +140,6 @@ def run(root,kind,intervals,settle=1.0):
   r['finished_utc']=b.now();save();b.write(out/'files.sha256.json',b.files(out));s['measurements'].append(str(out.relative_to(root)));b.write(root/'session.json',s)
  print(json.dumps({'path':str(out),'status':r['status']}));return r
 if __name__=='__main__':
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--session',type=Path,required=True);p.add_argument('--kind',choices=['timing','phase','balance','monitors','dacs'],required=True);p.add_argument('--phase-intervals',type=int,default=100);p.add_argument('--settle',type=float,default=1.0);a=p.parse_args();raise SystemExit(0 if run(a.session,a.kind,a.phase_intervals,a.settle)['status']=='COMPLETE' else 1)
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--session',type=Path,required=True);p.add_argument('--kind',choices=['timing','phase','balance','monitors','dacs'],required=True);p.add_argument('--phase-intervals',type=int,default=100);p.add_argument('--settle',type=float,default=1.0)
+ p.add_argument('--phase-channels',type=int,nargs='+');p.add_argument('--continue-phase-return-errors',action='store_true')
+ a=p.parse_args();raise SystemExit(0 if run(a.session,a.kind,a.phase_intervals,a.settle,a.phase_channels,a.continue_phase_return_errors)['status']=='COMPLETE' else 1)

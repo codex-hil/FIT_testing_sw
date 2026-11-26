@@ -36,13 +36,13 @@ class Timing(unittest.TestCase):
 
  def test_phase_replays_raw_and_rejects_forged_success(self):
   with tempfile.TemporaryDirectory() as directory:
-   root=Path(directory);code=0;start=0;events=[]
+   root=Path(directory);code=0;start=0;events=[];return_shift=0
    def set_code(value):
     nonlocal code
     code=value
    def acquire():
     nonlocal start
-    start+=10000;phase=round(code/65535*10);rows=[]
+    start+=10000;phase=round(code/65535*10)+(return_shift if start>1030000 else 0);rows=[]
     for lane in (8,9):
      bits=[int((start+i-phase)%48<24) for i in range(768*8)]
      words=[sum(bits[j+b]<<b for b in range(8)) for j in range(0,len(bits),8)]
@@ -74,4 +74,22 @@ class Timing(unittest.TestCase):
    events[2]['estimates']['8' if '8' in events[2]['estimates'] else 8]['mean_bin']+=1
    (root/'events.jsonl').write_text(''.join(json.dumps(row)+'\n' for row in events))
    with self.assertRaisesRegex(ValueError,'differs from raw'):validate_phase_scan(root,40.0787,[8,9])
+   events.clear();start=0;return_shift=6
+   with contextlib.redirect_stdout(io.StringIO()),self.assertRaisesRegex(RuntimeError,'restored phase differs'):
+    run_scan(set_code,acquire,lambda:None,emit,0,scan_codes(),[8,9],sleep=lambda value:None,initialize_zero=True,clock_mhz=20)
+   report.update(pass_=False,error='restored phase differs from baseline',result={k:v for k,v in events[-1].items() if k!='kind'})
+   (root/'report.json').write_text(json.dumps(report));(root/'events.jsonl').write_text(''.join(json.dumps(row)+'\n' for row in events))
+   from fixture_batch import check_phase_return_failure
+   retained=check_phase_return_failure(root,40.0787,[8,9])
+   self.assertFalse(retained['raw_validation']['pass_']);self.assertEqual(retained['raw_validation']['captures'],104)
+   self.assertTrue(all(abs(v-6)<1e-9 for v in retained['restore_phase_deltas_bins'].values()))
+   report['result']['restore_command_accepted']=False;(root/'report.json').write_text(json.dumps(report))
+   with self.assertRaisesRegex(ValueError,'restoration not verified'):check_phase_return_failure(root,40.0787,[8,9])
+
+ def test_explicit_phase_selection_rejects_unfitted_duplicates_and_implicit_continuation(self):
+  from fixture_batch import phase_selection
+  cfg={'fitted_channels':[1,2,3,4]}
+  self.assertEqual(phase_selection(cfg,'phase',[1,2,3],True),[1,2,3])
+  for kind,channels,continuation in [('phase',None,True),('phase',[1,1],False),('phase',[5],False),('timing',[1],False)]:
+   with self.assertRaises(ValueError):phase_selection(cfg,kind,channels,continuation)
 if __name__=='__main__':unittest.main()

@@ -167,9 +167,13 @@ def preflight(planroot,root):
         r['finished_utc']=b.now();b.write(out/'result.json',r);b.write(out/'files.sha256.json',b.files(out))
     print(json.dumps(dict(path=str(out),**r),indent=2));return r
 
-def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phase=0,adc_window='before-str',startup_probe=False,fixture_kinds=(),repeat_of=None,repeat_reason=None,load_order='kasli-first',prepare_private_link=False):
+def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phase=0,adc_window='before-str',startup_probe=False,fixture_kinds=(),repeat_of=None,repeat_reason=None,load_order='kasli-first',prepare_private_link=False,phase_channels=None,continue_phase_returns=False):
     if not allow_clock_bypass:raise ValueError('Explicit temporary Kasli clock-bypass authorization required')
     planroot,p,cfg=validate(planroot)
+    if phase_channels is not None or continue_phase_returns:
+        from fixture_batch import phase_selection
+        if tuple(fixture_kinds)!=('phase',):raise ValueError('Selected phase series requires only phase fixture')
+        phase_selection(cfg,'phase',phase_channels,continue_phase_returns)
     if load_order not in ('kasli-first','pm-first'):raise ValueError('Unknown SRAM loading order')
     repeat=None
     if bool(repeat_of)!=bool(repeat_reason):raise ValueError('Repeat requires both original batch and reason')
@@ -335,7 +339,8 @@ def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phas
                                     from fixture_batch import run as fixture
                                     if kind in ('timing','balance'):r['external_stimulation']=True
                                     r.setdefault('fixture_results',[]).append(dict(kind=kind,status='STARTED'));save()
-                                    r['fixture_results'][-1]['result']=fixture(session,kind,100)
+                                    options=dict(phase_channels=phase_channels,continue_phase_returns=continue_phase_returns) if kind=='phase' and phase_channels is not None else {}
+                                    r['fixture_results'][-1]['result']=fixture(session,kind,100,**options)
                                     r['fixture_results'][-1]['status']=r['fixture_results'][-1]['result']['status']
                                     r['session_integrity']=b.verify(session);save()
                                     if r['fixture_results'][-1]['status']!='COMPLETE':raise ValueError('Fixture '+kind+' failed; raw/cleanup records retained')
@@ -386,6 +391,8 @@ if __name__=='__main__':
     parser.add_argument('--adc-window',choices=['before-str','str-rise'],default='before-str')
     parser.add_argument('--startup-probe',action='store_true',help='On discovery failure, observe native status and preserve10 separate follow-up reads; never reset PHY')
     parser.add_argument('--fixture-kind',choices=['monitors','dacs','timing','phase','balance'],action='append',default=[])
+    parser.add_argument('--phase-channels',type=int,nargs='+',help='Explicit fitted physical channels, phase-only batch')
+    parser.add_argument('--continue-phase-return-errors',action='store_true',help='Continue only after complete raw-replayed phase-return failures and checked inhibition; preserve ERROR')
     parser.add_argument('--repeat-of',type=Path);parser.add_argument('--repeat-reason')
     parser.add_argument('--load-order',choices=['kasli-first','pm-first'],default='kasli-first')
     parser.add_argument('--prepare-private-link',action='store_true',help='Explicit separate setup: at most one existing guarded SFP1 PHY restart on failed initial clock/PCS readiness, over physically identified UART; network binding still mandatory before measurements')
@@ -399,5 +406,5 @@ if __name__=='__main__':
         prepare(a.station,a.profile,a.root)
     else:
         if not a.plan or not a.root:parser.error('--plan and --root required')
-        result=preflight(a.plan,a.root) if a.action=='preflight' else run(a.plan,a.root,a.allow_kasli_clock_bypass,a.adc_channel,a.adc_points,a.adc_phase,a.adc_window,a.startup_probe,a.fixture_kind,a.repeat_of,a.repeat_reason,a.load_order,a.prepare_private_link)
+        result=preflight(a.plan,a.root) if a.action=='preflight' else run(a.plan,a.root,a.allow_kasli_clock_bypass,a.adc_channel,a.adc_points,a.adc_phase,a.adc_window,a.startup_probe,a.fixture_kind,a.repeat_of,a.repeat_reason,a.load_order,a.prepare_private_link,a.phase_channels,a.continue_phase_return_errors)
         raise SystemExit(0 if result['status']=='COMPLETE' else 1)
