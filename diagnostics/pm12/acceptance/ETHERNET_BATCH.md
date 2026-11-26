@@ -2,6 +2,21 @@
 
 ## Ethernet timing fitting
 
+`--prepare-private-link` explicitly requests a separate bring-up preparation,
+before any measurement stimulus. After exact SRAM hashes, physical DUT identity
+and two-way SFP0 binding, a failed initial private-clock/PCS observation may use
+the existing `link_recovery.restart` once. Its only two writes are private
+CTRL100=256→0, with strict packet/bridge/profile guards and unchanged SFP0,
+HDMI/DIO and clock-generator configuration. No MCU/CPLD/NVM or divider writes.
+Initial windows remain in `private_clock_check`; the separate preparation receipt
+and post-preparation windows are retained. Only healthy post-setup clocks/PCS
+can admit the normal strict PM12 identity/transport checks. A successful warm
+prepared link never qualifies unassisted startup. Default runs do not reset PHY.
+
+All parent timing/HDMI clients explicitly use the instrumented native IPbus
+client on both192.168.2.240 and192.168.2.241. Child phase/ADC/balance processes
+retain their native per-client traces via FIT_IPBUS_TRACE_DIR.
+
 The controller also checks the existing CLK2 coherent hardware window for
 actual private GTP TXUSRCLK2/RXUSRCLK2, relative to the nominal62.5MHz Ethernet
 half-clock. Expected private word clocks:1.5×40.0787MHz=60.11805MHz.

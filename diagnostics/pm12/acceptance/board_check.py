@@ -35,7 +35,7 @@ def run(root,repeats=12):
   try:
    (out/'mcu').mkdir();r['mcu']=mcu(cfg,out/'mcu');save()
    with contextlib.ExitStack() as st:
-    c=Client();st.callback(c.close);d=GatePhaseIPbusDevice();st.callback(d.close)
+    c=Client();st.callback(c.close);d=GatePhaseIPbusDevice(client=Client('192.168.2.241'));st.callback(d.close)
     r['network']={'status':'PASS','buffers':[],'bytes_compared':0}
     for bank in [0,1]:
      gen,status=c.acquire(bank,False)

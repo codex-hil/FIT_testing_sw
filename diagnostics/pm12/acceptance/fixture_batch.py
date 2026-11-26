@@ -64,8 +64,9 @@ def run(root,kind,intervals,settle=1.0):
     if kind in ('timing','phase','balance'):
      from station import console
      m=load_timing();mapping={};discovery=out/'discovery';discovery.mkdir()
+     import client
      with contextlib.ExitStack() as st:
-      d=m.GatePhaseIPbusDevice();st.callback(d.close);c=m.Client();st.callback(c.close)
+      d=m.GatePhaseIPbusDevice(client=client.Client('192.168.2.241'));st.callback(d.close);c=client.Client();st.callback(c.close)
       if c.read(0x205)!=[0xfff]:raise ValueError('TDC frontends not ready')
       try:
        with m.dio_directions(m.Slot7Inputs(d),0):pass

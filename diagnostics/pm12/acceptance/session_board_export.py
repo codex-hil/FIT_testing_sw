@@ -77,6 +77,10 @@ def build(session, measurement, out, related=(), additional=(), boundary_measure
         item=b.read(descriptor)
         if item.get('status')=='ERROR':related_findings.append('Related batch ERROR: '+path.name+'; '+item.get('error','see raw receipt'))
         if item.get('startup_first_request_passed') is False:related_findings.append('First startup request failed in '+path.name+'; later discovery never qualifies first-startup reliability')
+        if item.get('private_clock_check',{}).get('status') in ('FAIL','NOT_READY'):
+            related_findings.append('Initial private clock readiness '+item['private_clock_check']['status']+' in '+path.name+'; any later prepared warm link never qualifies unassisted startup')
+        if item.get('private_link_preparation',{}).get('status'):
+            related_findings.append('Explicit private-PHY setup preparation '+item['private_link_preparation']['status']+' in '+path.name+'; initial failure retained separately')
         if item.get('buffer_coherency')=='FAIL':
             related_findings.extend('Retained analysis '+path.name+': ADC buffer coherency ch'+str(row['channel'])+' bank'+str(row['bank'])+': '+row['coherency']+'; '+row.get('error','see raw evidence') for row in item['channels'] if row['coherency']!='PASS')
         target=source/'related'/path.name

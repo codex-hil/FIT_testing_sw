@@ -57,7 +57,7 @@ def prepare(station,profile,root):
     for name in ('qualification','kasli_qualification'):shutil.copy2(p[name],artifacts/(name+'.json'))
     tools=out/'sources';tools.mkdir()
     runtime_sources={}
-    timing_sources=[b.HERE/'timing_fixture.py',b.HERE/'board_check.py',b.HERE/'mcu_analysis.py',b.HERE/'endpoint_binding.py',b.HERE/'bind_endpoint.tcl',b.HERE/'production_integrator.py',b.PM/'cfd_simulator/balance20.py',b.PM/'cfd_simulator/plot_balance20.py',b.PM/'cfd_simulator/phase_scan.py',b.PM/'tdc_live120/clock40/retest.py',b.PM/'system/hold_spi.py']
+    timing_sources=[b.HERE/'timing_fixture.py',b.HERE/'link_recovery.py',b.HERE/'board_check.py',b.HERE/'mcu_analysis.py',b.HERE/'endpoint_binding.py',b.HERE/'bind_endpoint.tcl',b.HERE/'production_integrator.py',b.PM/'cfd_simulator/balance20.py',b.PM/'cfd_simulator/plot_balance20.py',b.PM/'cfd_simulator/phase_scan.py',b.PM/'tdc_live120/clock40/retest.py',b.PM/'system/hold_spi.py']
     for path in timing_sources:
         shutil.copy2(path,tools/path.name);runtime_sources[str(path.resolve())]=b.sha(path)
     for path in [b.HERE/'fixture_batch.py',*[b.PM/'cfd_simulator'/name for name in ('smu_monitor_scan.py','smu_dac_sweep.py','smu_finish_state.py','smu_voltage.py')]]:
@@ -97,10 +97,11 @@ def verify(out):
         cfg=b.read(out/'station.json')['measurement_configuration']
         clock=analyze(r['lhc_clock_check']['samples'],cfg['reference_mhz'],cfg['kasli_reference_multiplier'])
         if clock!=r['lhc_clock_check']:raise ValueError('Clock counter reanalysis differs')
-    if r.get('private_clock_check'):
+    for field in ('private_clock_check','private_clock_after_preparation'):
+      if r.get(field):
         from lhc_clock_check import analyze_private
         cfg=b.read(out/'station.json')['measurement_configuration']
-        if analyze_private(r['private_clock_check']['samples'],cfg['reference_mhz'])!=r['private_clock_check']:raise ValueError('Private clock window reanalysis differs')
+        if analyze_private(r[field]['samples'],cfg['reference_mhz'])!=r[field]:raise ValueError('Private clock window reanalysis differs')
     for key in ('pm_after_failed_discovery','pm_after_followup'):
         if key in r:
             from lhc_link_status import decode_pm
@@ -156,7 +157,7 @@ def preflight(planroot,root):
         r['finished_utc']=b.now();b.write(out/'result.json',r);b.write(out/'files.sha256.json',b.files(out))
     print(json.dumps(dict(path=str(out),**r),indent=2));return r
 
-def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phase=0,adc_window='before-str',startup_probe=False,fixture_kinds=(),repeat_of=None,repeat_reason=None,load_order='kasli-first'):
+def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phase=0,adc_window='before-str',startup_probe=False,fixture_kinds=(),repeat_of=None,repeat_reason=None,load_order='kasli-first',prepare_private_link=False):
     if not allow_clock_bypass:raise ValueError('Explicit temporary Kasli clock-bypass authorization required')
     planroot,p,cfg=validate(planroot)
     if load_order not in ('kasli-first','pm-first'):raise ValueError('Unknown SRAM loading order')
@@ -170,6 +171,7 @@ def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phas
         from fixture_batch import validate_config
         for kind in fixture_kinds:validate_config(cfg,kind)
     timing=any(kind in ('timing','phase','balance') for kind in fixture_kinds)
+    if prepare_private_link and not timing:raise ValueError('Explicit private-link preparation requires physically bound SFP0 timing fixture')
     if timing and not cfg.get('kasli_sfp0_lan_connected'):raise ValueError('Confirm SFP0 LAN before Ethernet timing measurements')
     if adc_channel is not None:
         # Validate declared wiring, sample window and voltage-grid size offline.
@@ -181,6 +183,7 @@ def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phas
     out=directory(root,b.uid(cfg),'ethernet-batch');b.write(out/'station.json',cfg)
     r=dict(board_uid=b.uid(cfg),status='RUNNING',started_utc=b.now(),load_order=load_order,plan=str(planroot),plan_manifest_sha256=b.sha(planroot/'files.sha256.json'),
            temporary_clock_bypass_authorized=True,external_stimulation=False,adc_requested_channel=adc_channel,pm_changed=False,kasli_changed=False)
+    r['private_link_preparation_requested']=prepare_private_link
     if repeat:r['repeat_of']=repeat
     def save():b.write(out/'result.json',r)
     save();Bridge=dependencies(cfg)
@@ -238,7 +241,6 @@ def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phas
                         finally:d.close()
                         save()
                         if r['lhc_clock_check']['status']!='PASS':raise ValueError('Kasli clock does not match configured LHC ratio')
-                        if r['private_clock_check']['status']!='PASS':raise ValueError('Private GTP clocks do not match configured LHC ratio')
                         with record(out/'ipbus-udp.jsonl'):
                             import client
                             d=Bridge()
@@ -247,6 +249,20 @@ def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phas
                                     from timing_fixture import check_endpoint
                                     r['kasli_endpoint']={};save();check_endpoint(r['kasli_endpoint'],save,d)
                                 d.write(0x120,1)
+                                initial=r['private_clock_check']
+                                healthy=initial['status']=='PASS' and initial.get('pcs_window')=='PASS'
+                                if prepare_private_link and not healthy:
+                                    from link_recovery import restart
+                                    setup=out/'private-link-preparation';setup.mkdir()
+                                    r['private_link_preparation']=dict(status='STARTED',path=str(setup),before=bridge_snapshot(d),
+                                        scope='One existing guarded private-PHY preparation before measurements; no PLL/divider/mode/NVM/DIO/MCU writes; initial failure retained');save()
+                                    r['private_link_preparation']['result']=restart(cfg,setup)
+                                    r['private_link_preparation']['after']=bridge_snapshot(d)
+                                    r['private_link_preparation']['status']='COMPLETE'
+                                    r['private_clock_after_preparation']=measure_private(d,cfg['measurement_configuration']['reference_mhz']);save()
+                                    selected=r['private_clock_after_preparation']
+                                    healthy=selected['status']=='PASS' and selected.get('pcs_window')=='PASS'
+                                if not healthy:raise ValueError('Private GTP clock/PCS readiness failed; no measurement stimulus')
                                 r['bridge_before_discovery']=bridge_snapshot(d);save()
                                 c=client.Client();c.s.settimeout(.25)
                                 try:
@@ -362,6 +378,7 @@ if __name__=='__main__':
     parser.add_argument('--fixture-kind',choices=['monitors','dacs','timing','phase','balance'],action='append',default=[])
     parser.add_argument('--repeat-of',type=Path);parser.add_argument('--repeat-reason')
     parser.add_argument('--load-order',choices=['kasli-first','pm-first'],default='kasli-first')
+    parser.add_argument('--prepare-private-link',action='store_true',help='Explicit separate setup: at most one existing guarded SFP1 PHY restart on failed initial clock/PCS readiness, after SFP0 physical binding; never during measurements')
     a=parser.parse_args()
     if a.action=='verify':
         if not a.batch:parser.error('--batch required')
@@ -372,5 +389,5 @@ if __name__=='__main__':
         prepare(a.station,a.profile,a.root)
     else:
         if not a.plan or not a.root:parser.error('--plan and --root required')
-        result=preflight(a.plan,a.root) if a.action=='preflight' else run(a.plan,a.root,a.allow_kasli_clock_bypass,a.adc_channel,a.adc_points,a.adc_phase,a.adc_window,a.startup_probe,a.fixture_kind,a.repeat_of,a.repeat_reason,a.load_order)
+        result=preflight(a.plan,a.root) if a.action=='preflight' else run(a.plan,a.root,a.allow_kasli_clock_bypass,a.adc_channel,a.adc_points,a.adc_phase,a.adc_window,a.startup_probe,a.fixture_kind,a.repeat_of,a.repeat_reason,a.load_order,a.prepare_private_link)
         raise SystemExit(0 if result['status']=='COMPLETE' else 1)
