@@ -1,3 +1,25 @@
+## 26 listopada 2026 — partia7 ERROR na odczycie MCU; jawna partia8 aktywna
+
+Partia7: prywatne TX/RX60.118MHz i0invalid w3coherent windows, SFP0 dwukierunkowy
+challengePASS, PM12DNA/JTAG/IPbusPASS, transport24/24PASS, HDMI sygnatury3/3PASS.
+Pierwsze3discoverytimeouty i10późniejszychPASS zachowane. Full board precheck
+zatrzymany przed pobudzeniem i12clocktrials przez @POWER:3×ERR I2C BUSY.
+MCU parser offline poprawnie odtwarza transportPASS i tenMCUERROR. Cały stan
+końcowy: SRAM/Si/PCA/mux/DIO/DNA/PGOOD/CSR przywrócone PASS. Nie programuj MCU.
+Sesja7: `20261126T164043Z-479cb999`; transportfc3de2c5 i board-final60bca5a6.
+
+AKTYWNA partia8: `/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T165720Z-ethernet-batch-83528b26/result.json`.
+Planccd666a4; te sameSRAM/LHC/PM-first, jawny repeat-of7 zpowodem. Zmiana tylko
+we wspólnym odczycie: @INA4/5/6 i@POWER mogą wykonać maksymalnie3próby wyłącznie
+po całym BUSY; rawkażdej i@I2Cowner są zapisywane; backoff250/500ms. Innebłędy,
+timeouty, zapisy i scratch NIE są ponawiane. Same replychecks są wspólne live/
+offline, bez MCUfirmware/PLL/CPLD/NVM. Po wszystkichguards planowaneADC1dense257,
+TDC/fazaCFD1–4 i integrator1normal20. Nie ruszaj sprzętu/źródeł: canonicalleases.
+147acceptancetestsPASS+5MCUtargetPASS. PakietSMUv3 uzupełnia pełną sesjęADC3 i
+błędy5/6, replay ADC+8SMU byte-identyczny z zablokowaną siecią i oryginalnymi
+plikami projektu. PakietSMUv2 już ma kopięSMBreadbackPASS; v3 nie obejmuje
+aktualnej partii8. Najnowszy indeks: evidence-board2-ethernet-20261126/index.json.
+
 ## 26 listopada 2026 — partia6 ERROR, jawny eksperyment kolejności SRAM aktywny
 
 Partia6 zatrzymała się przed pobudzeniem:13/13timeoutów discovery, wzrost błędnych

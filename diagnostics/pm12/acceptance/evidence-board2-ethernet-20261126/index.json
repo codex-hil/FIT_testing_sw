@@ -95,7 +95,7 @@
     "old_endpoint_writes": false
   },
   "clock_authorization": "Owner explicitly approved temporary Kasli CKIN1 bypass/SFP enable and matched SRAM images; reiterated LHC reference and Kasli rate translation. Dividers/PM12 PLL/MCU/CPLD/NVM unchanged.",
-  "software_validation": "136 acceptance tests PASS,14phase-flow tests previouslyPASS; current private-clock test3PASS and production integrator plan-only checked, no hardware during software tests.",
+  "software_validation": "147 acceptance tests PASS after shared MCU live/offline parser;5targeted MCU parser tests PASS including captured transcript and wrong-chip rejection. Earlier14phase-flow tests PASS.",
   "fourth_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T152642Z-ethernet-batch-dc39c24b",
   "fourth_status": "COMPLETE; monitors4/4PASS, DAC B/C/D4/4PASS;3636samples plus12reference checks; exact image/clock restoration and DNA/PGOOD/baseline audit PASS",
   "fourth_session": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/20261126T153037Z-8c3801b4",
@@ -114,6 +114,10 @@
   "sixth_reason": "Explicit repeat after localized tool startup fix; first attempt retained. Only exact cs_server startup failure may retry once before a physical challenge starts; no PHY resets or identity bypass.",
   "sixth_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T162124Z-ethernet-batch-ffb0f1fe",
   "sixth_status": "ERROR before stimulus; all13discovery requests timed out. Private invalid-symbol counter increased, PM RX-error observations retained. Original images/clock/DNA/PGOOD/baseline restored PASS.",
-  "active_seventh_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T163517Z-ethernet-batch-63610a0c",
-  "seventh_scope": "Explicit pm-first SRAM initialization-order experiment; coherent private GTP TX/RX frequencies and independent SFP0 binding before PM12 admission. If all guards pass: ADC1dense257, four-CFD TDC/phase, integrator1normal20 characterization. No CPLD/MCU/PLLdivider/NVM writes or PHY/mode reset commands."
+  "seventh_scope": "Explicit pm-first SRAM initialization-order experiment; coherent private GTP TX/RX frequencies and independent SFP0 binding before PM12 admission. If all guards pass: ADC1dense257, four-CFD TDC/phase, integrator1normal20 characterization. No CPLD/MCU/PLLdivider/NVM writes or PHY/mode reset commands.",
+  "seventh_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T163517Z-ethernet-batch-63610a0c",
+  "seventh_session": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/20261126T164043Z-479cb999",
+  "seventh_status": "ERROR before stimulus: private TX/RX60.118MHz, zero invalid symbols in3coherent windows; SFP0 and PM12 physical binding PASS; transport24/24PASS; HDMI signatures3/3PASS. Full precheck failed on MCU POWER=3xERR I2C BUSY before12clock trials. Both images/clock/DIO/baseline/DNA/PGOOD restored PASS.",
+  "active_eighth_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T165720Z-ethernet-batch-83528b26",
+  "eighth_reason": "Explicit repeat with bounded read-only sensor BUSY handling; all earlier replies/errors retained. Same PM-first SRAM order, configured LHC, no write/scratch/timeout retries, no firmware/divider/PHY reset changes."
 }
