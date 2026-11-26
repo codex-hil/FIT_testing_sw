@@ -95,7 +95,7 @@
     "old_endpoint_writes": false
   },
   "clock_authorization": "Owner explicitly approved temporary Kasli CKIN1 bypass/SFP enable and matched SRAM images; reiterated LHC reference and Kasli rate translation. Dividers/PM12 PLL/MCU/CPLD/NVM unchanged.",
-  "software_validation": "130 acceptance tests PASS,14 phase-flow tests PASS, standalone native-client tests previously PASS; existing scientific environment, no installations.",
+  "software_validation": "136 acceptance tests PASS,14phase-flow tests previouslyPASS; current private-clock test3PASS and production integrator plan-only checked, no hardware during software tests.",
   "fourth_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T152642Z-ethernet-batch-dc39c24b",
   "fourth_status": "COMPLETE; monitors4/4PASS, DAC B/C/D4/4PASS;3636samples plus12reference checks; exact image/clock restoration and DNA/PGOOD/baseline audit PASS",
   "fourth_session": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/20261126T153037Z-8c3801b4",
@@ -111,6 +111,9 @@
   "fifth_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T160914Z-ethernet-batch-909a58be",
   "fifth_status": "ERROR before external stimulus; discovery3/3PASS, Vivado cs_server initialization failed before JTAG challenge; both original images/clock/identity/PGOOD/baseline restored PASS",
   "fifth_failed_session": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/20261126T161311Z-6470bcee",
-  "active_sixth_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T162124Z-ethernet-batch-ffb0f1fe",
-  "sixth_reason": "Explicit repeat after localized tool startup fix; first attempt retained. Only exact cs_server startup failure may retry once before a physical challenge starts; no PHY resets or identity bypass."
+  "sixth_reason": "Explicit repeat after localized tool startup fix; first attempt retained. Only exact cs_server startup failure may retry once before a physical challenge starts; no PHY resets or identity bypass.",
+  "sixth_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T162124Z-ethernet-batch-ffb0f1fe",
+  "sixth_status": "ERROR before stimulus; all13discovery requests timed out. Private invalid-symbol counter increased, PM RX-error observations retained. Original images/clock/DNA/PGOOD/baseline restored PASS.",
+  "active_seventh_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T163517Z-ethernet-batch-63610a0c",
+  "seventh_scope": "Explicit pm-first SRAM initialization-order experiment; coherent private GTP TX/RX frequencies and independent SFP0 binding before PM12 admission. If all guards pass: ADC1dense257, four-CFD TDC/phase, integrator1normal20 characterization. No CPLD/MCU/PLLdivider/NVM writes or PHY/mode reset commands."
 }

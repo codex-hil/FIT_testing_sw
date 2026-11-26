@@ -1,3 +1,23 @@
+## 26 listopada 2026 — partia6 ERROR, jawny eksperyment kolejności SRAM aktywny
+
+Partia6 zatrzymała się przed pobudzeniem:13/13timeoutów discovery, wzrost błędnych
+symboli Kasli prywatnego RX; raw PM/JTAG/UDP/host zapisane. ClockSYS/LHC w tolerancji
+nie rozstrzyga zegarów GTP TX/RX. Oryginalne obrazy, Si/PCA/mux i DNA/PGOOD/CSR
+przywrócone PASS. TDC/faza/integrator nadal NOT_RUN; wyniki SMU są niezależne.
+
+AKTYWNA partia7: `/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261126T163517Z-ethernet-batch-63610a0c/result.json`.
+Nie uruchamiaj równolegle sprzętu ani nie edytuj ładowanych źródeł. Planb303763c.
+Jawny --repeat-of partia6 + powód; --load-order pm-first to test hipotezy init,
+nie automatyczny PHYreset: te same zatwierdzone SRAM, PM przed Kasli, dzielniki
+bez zmian. Nowe pasywne CLK2 coherent windows pokazują rzeczywiste prywatne
+TXUSRCLK2/RXUSRCLK2 względem Ethernet62.5MHz; oczekiwane60.11805MHz.
+Osobny SFP0 UART/IPbus challenge przed PM12discovery. Dopiero po poprawnych
+clock/identity/transport/HDMI guards: ADC1dense257, TDC i fazaCFD1–4 oraz
+normal20 integrator1 przez wspólne production_integrator/balance20.
+Integratorowy COMPLETE oznacza charakterystykę, nie tolerancje produkcyjne PASS.
+Nadal LHC40.0787MHz, bez nowych CPLD/MCU/NVM/PLLdivider lub komend PHYreset.
+136testów acceptancePASS; źródła i wszystkie wcześniejsze błędy zachowane.
+
 ## 26 listopada 2026 — pakiet SMU i wcześniejszy boundary zweryfikowane offline
 
 Częściowy pakiet po CFD1–4/SMU: `/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/releases/20261126-lhc-cfd01-04-smu-v2`.
