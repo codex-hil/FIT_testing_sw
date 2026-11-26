@@ -1,3 +1,19 @@
+## 26 listopada 2026 — pakiet SMU i wcześniejszy boundary zweryfikowane offline
+
+Częściowy pakiet po CFD1–4/SMU: `/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/releases/20261126-lhc-cfd01-04-smu-v2`.
+Dossier oraz report-inputs/measurements.json,coverage.csv,series.csv:89pól,
+10PASS+2PASS_FUNCTIONAL+1COMPLETE+1ERROR(boundary20listopada)+75NOT_RUN.
+ADC1 nadal17punktów/faza0/before-str; monitory32wejścia×3 i DAC3636próbek.
+Wszystkie8 monitor/DAC JSON odtworzone identycznie offline; osobny bundled
+boundary.py poprawnie odtwarza wcześniejsze raw etapy, zachowując integratedERROR.
+Archiwum 64247314B, SHA256 `af9b644062b28008bb727053dccc175639e4c149009d04a1001d83953dc9070c`, readbackPASS lokalnie iSMB.
+Kopia: \192.168.2.18\codex-hil\ALICE\PM12-test-reports\PM12-K7-2A17A1B40221242B\lhc-cfd01-04-smu-20261126-v2.
+Dostęp do serwera potwierdzono najpierw odczytem trusted poprzedniego archiwum.
+V1 pakietu zachowane; V2 jawnie dołącza wcześniejszy same-UID boundaryERROR.
+
+Partia6 timing pozostaje AKTYWNA według następnego wpisu/indeksu. Nie traktuj
+częściowego pakietu SMU jako końcowego raportu tej partii ani całej płyty.
+
 ## 26 listopada 2026 — timing: błąd narzędzia zachowany, jawna powtórka aktywna
 
 Partia5 ERROR przed pobudzeniem: discovery3/3PASS, ale Vivado cs_server nie

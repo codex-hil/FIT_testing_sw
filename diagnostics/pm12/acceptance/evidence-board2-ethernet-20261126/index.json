@@ -50,25 +50,38 @@
     "analysis/20261126-adc01-preliminary-lines-v2/campaign-result.json"
   ],
   "adc_reproduction": "PASS: complete normalized DC/line JSON byte-identical when replayed from copied raw session and bundled analysis tools, no original checkout/hardware required. v2 adds explicit phase/window metadata; prior versions retained.",
-  "current_partial_release": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/releases/20261126-lhc-adc01-preliminary-v1",
+  "current_partial_release": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/releases/20261126-lhc-cfd01-04-smu-v2",
   "current_archive": {
-    "sha256": "c06b53aa94d3eba0c3d8734dce4aab334c866d44eaea200f9b3d3e9ca1c1ee81",
-    "bytes": 16008498,
-    "readback": "PASS"
+    "archive": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/releases/PM12-K7-2A17A1B40221242B-lhc-cfd01-04-smu-20261126-v2.tar.gz",
+    "sha256": "af9b644062b28008bb727053dccc175639e4c149009d04a1001d83953dc9070c",
+    "bytes": 64247314,
+    "archive_readback": "PASS"
   },
   "current_coverage": {
     "required_cases": 89,
-    "PASS": 2,
-    "PASS_FUNCTIONAL": 2,
-    "COMPLETE": 1,
-    "NOT_RUN": 84
+    "included_cases": 89,
+    "statuses": {
+      "COMPLETE": 1,
+      "ERROR": 1,
+      "NOT_RUN": 75,
+      "PASS": 10,
+      "PASS_FUNCTIONAL": 2
+    }
   },
   "current_smb": {
+    "board_uid": "PM12-K7-2A17A1B40221242B",
     "host": "192.168.2.18",
     "share": "codex-hil",
-    "directory": "ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/lhc-adc01-preliminary-20261126-v1",
+    "directory": "ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/lhc-cfd01-04-smu-20261126-v2",
+    "archive": "ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/lhc-cfd01-04-smu-20261126-v2/PM12-K7-2A17A1B40221242B-lhc-cfd01-04-smu-20261126-v2.tar.gz",
+    "sha256": "af9b644062b28008bb727053dccc175639e4c149009d04a1001d83953dc9070c",
+    "bytes": 64247314,
     "readback": "PASS",
-    "server_identity_evidence": "Current neighbor MACd0:37:45:44:7a:dc plus byte-exact trusted previous boundary archive SHA31836438635ef1e61bd41a4088de49001ef76925475a4fcf6725f2231ef82a76 before upload. Private credential file unchanged; explicit endpoint override."
+    "existing_archive_verification": {
+      "path": "ALICE/PM12-test-reports/PM12-K7-2A17A1B40221242B/lhc-adc01-preliminary-20261126-v1/PM12-K7-2A17A1B40221242B-lhc-adc01-preliminary-20261126-v1.tar.gz",
+      "sha256": "c06b53aa94d3eba0c3d8734dce4aab334c866d44eaea200f9b3d3e9ca1c1ee81",
+      "readback": "PASS"
+    }
   },
   "repeat_coherency": "PASS24/24 in analysis/20261126T150532Z-coherency-before-str; earlier ch11bank0 failure stays retained",
   "fourth_scope": "Owner-confirmed CFD1-4 common monitor ForceHI/LO, local sense. Monitors eight inputs x3 each; DAC B/C/D101codes x3 per channel. SMU source0A, OFF/HIZ and mux-off cleanup; no DAC-A/MCU/CPLD/PM12PLL/divider changes.",
