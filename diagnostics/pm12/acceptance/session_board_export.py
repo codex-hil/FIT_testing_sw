@@ -23,7 +23,7 @@ def matrix():
         (f'{test}:{ch}', test, ch) for test in CHANNEL for ch in range(1, 13)]
 
 
-def build(session, measurement, out, related=(), additional=(), boundary_measurement=None, failed_sessions=()):
+def build(session, measurement, out, related=(), additional=(), boundary_measurement=None, failed_sessions=(), related_sessions=()):
     session, state, cfg = b.load_session(session)
     b.verify(session)
     measurement = Path(measurement).resolve()
@@ -47,7 +47,16 @@ def build(session, measurement, out, related=(), additional=(), boundary_measure
     out.mkdir(parents=True, exist_ok=False)
     source = out / 'source'
     shutil.copytree(session, source / 'session', ignore=shutil.ignore_patterns('jtag-work', '__pycache__'))
-    related_records=[];related_findings=[]
+    related_records=[];related_findings=[];session_records=[]
+    for other in map(lambda p:Path(p).resolve(),related_sessions):
+        directory,other_state,_=b.load_session(other);b.verify(directory)
+        if other_state['board_uid']!=state['board_uid'] or other_state['status']!='READY':raise ValueError('Expected guarded same-UID related session')
+        if out.is_relative_to(directory):raise ValueError('Output must be outside related session')
+        registered=set(other_state['measurements'])
+        if any(str(path.relative_to(directory)) not in registered for path in (directory/'measurements').iterdir() if path.is_dir()):raise ValueError('Related session contains unregistered acquisition')
+        dest=source/'related-sessions'/state['board_uid']/directory.name
+        shutil.copytree(directory,dest,ignore=shutil.ignore_patterns('jtag-work','__pycache__'))
+        session_records.append(dict(original=str(directory),copied=str(dest.relative_to(source)),station_sha256=other_state['station_sha256']))
     for failed in map(lambda p:Path(p).resolve(),failed_sessions):
         directory,failed_state,_=b.load_session(failed);b.verify(directory)
         if failed_state['board_uid']!=state['board_uid'] or failed_state['status']!='ERROR':
@@ -83,6 +92,8 @@ def build(session, measurement, out, related=(), additional=(), boundary_measure
                   'station_sha256': state['station_sha256'],
                   'offline_analysis': validation}
     provenance['related_evidence']=related_records
+    provenance['primary_session_name']=session.name
+    provenance['related_sessions']=session_records
     import importlib.metadata
     import sys
     provenance['analysis_environment']=dict(python=sys.version,packages={})
@@ -192,5 +203,6 @@ if __name__ == '__main__':
     p.add_argument('--case-receipt',action='append',default=[],help='Explicit case=normalized-receipt.json; no newest-file selection')
     p.add_argument('--boundary',type=Path,help='Explicit closed same-UID JTAG acquisition, including failed restoration')
     p.add_argument('--failed-session',type=Path,action='append',default=[],help='Explicit failed same-UID session, including raw identity/tool logs')
+    p.add_argument('--related-session',type=Path,action='append',default=[],help='Complete guarded same-UID session needed to replay selected cases from another session')
     a = p.parse_args()
-    print(json.dumps(build(a.session, a.measurement, a.out,a.related,a.case_receipt,a.boundary,a.failed_session), indent=2))
+    print(json.dumps(build(a.session, a.measurement, a.out,a.related,a.case_receipt,a.boundary,a.failed_session,a.related_session), indent=2))

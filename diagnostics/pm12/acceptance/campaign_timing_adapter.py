@@ -12,6 +12,11 @@ try:
     from host.hdmi_check import check_phase_records
 except ModuleNotFoundError:
     from hdmi_check import check_phase_records
+HDMI_CHECK=Path(sys.modules[check_phase_records.__module__].__file__)
+
+def clock40_analysis_source():
+    source=P/'tdc_live120/clock40/analyze.py'
+    return source if source.exists() else Path(__file__).with_name('analyze.py')
 
 
 def unwrap(values,period):
@@ -68,8 +73,7 @@ def validate_tdc(source,report):
     if clock40:
         if final['frontend_ready']!=0xfff or final['kasli_hdmi_enable']!=1 or final['kasli_hdmi_state']&15!=9:raise ValueError('Clock40 frontend/SPI state mismatch')
         import importlib.util
-        analysis=P/'tdc_live120/clock40/analyze.py'
-        if not analysis.exists():analysis=Path(__file__).with_name('analyze.py')
+        analysis=clock40_analysis_source()
         spec=importlib.util.spec_from_file_location('tdc_clock40_analysis',analysis);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);module.curves(source/'status.json')
     else:
         for row in report['directions_final'].values():
@@ -185,7 +189,7 @@ def normalize_phase_session(source,output,root):
         from fixture_batch import archive_session_context
         sources=archive_session_context(directory,raw,out)
         tools=out/'analysis-sources';tools.mkdir()
-        for path in [Path(__file__),CFD/'phase_estimator.py',Path('/home/codex-hil/kasli-phase-tester/host/hdmi_check.py')]+[Path(__file__).with_name(name) for name in ('campaign.py','fixture_batch.py','board_session.py','identity.py','lease.py')]:
+        for path in [Path(__file__),CFD/'phase_estimator.py',HDMI_CHECK]+[Path(__file__).with_name(name) for name in ('campaign.py','fixture_batch.py','board_session.py','identity.py','lease.py')]:
             shutil.copy2(path,tools/path.name);sources.append('analysis-sources/'+path.name)
         validation['physical_channel']=ch;write(out/'validation.json',validation)
         receipt=dict(mode='LIVE',test='gate-phase',board_uid=uid,channel=ch,fixture_id=None,
@@ -239,7 +243,7 @@ def normalize(kind,source,output,root,bid):
         out=output/f'ch{ch:02d}';acq=out/'acquisition';acq.mkdir(parents=True);shutil.copy2(source/'status.json',acq/'native-status.json');write(acq/'status.json',report);shutil.copytree(source/'sources',acq/'sources')
         sources=['acquisition/'+name for name in report['executed_sources']]
         (out/'analysis-sources').mkdir()
-        for name in [Path(__file__),CFD/'phase_estimator.py',Path('/home/codex-hil/kasli-phase-tester/host/hdmi_check.py')]+([P/'tdc_live120/clock40/analyze.py'] if clock40 else []):
+        for name in [Path(__file__),CFD/'phase_estimator.py',HDMI_CHECK]+([clock40_analysis_source()] if clock40 else []):
             shutil.copy2(name,out/'analysis-sources'/name.name);sources.append('analysis-sources/'+name.name)
         if session_context is not None:
             from fixture_batch import archive_session_context

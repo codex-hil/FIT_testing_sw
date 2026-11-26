@@ -64,7 +64,7 @@ def normalize(source,output,root):
     with (output/'recomputed-analysis/measurements.csv').open() as stream:rows=list(csv.DictReader(stream))
     for bank,label in enumerate('AB'):
         for name,value in calculated['fits'][label].items():
-            metrics.append(dict(name=name,bank=label,value=value,unit='V' if name.endswith('_V') else 'code/V' if 'slope' in name else 'code'))
+            metrics.append(dict(name=name,bank=label,value=value,unit='code/V' if 'slope' in name else 'V' if name.endswith('_V') else 'code'))
         metrics.append(dict(name='common_translation_gain',bank=label,
             value=calculated['common_fits'][label]['slope_code_per_common_V'],unit='code/V'))
         for stage,xkey,curve in [('fine','delta_V','ramp_response'),('common','common_translation_V','common_translation')]:
