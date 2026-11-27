@@ -55,13 +55,15 @@ def check_phase_return_failure(path,reference_mhz,lanes):
   raise ValueError('Not a complete retained phase-return failure')
  return dict(error=report['error'],restore_phase_deltas_bins=report['result']['restore_phase_deltas_bins'],raw_validation=validation)
 
-def run(root,kind,intervals,settle=1.0,phase_channels=None,continue_phase_returns=False):
+def run(root,kind,intervals,settle=1.0,phase_channels=None,continue_phase_returns=False,phase_bidirectional=False):
  if not 1<=intervals<=1000:raise ValueError('Phase intervals1..1000')
  if not .01<=settle<=10:raise ValueError('Phase settle outside.01..10s')
  root,s,cfg=b.load_session(root);fitted=validate_config(cfg,kind);selected=phase_selection(cfg,kind,phase_channels,continue_phase_returns)
+ if phase_bidirectional and kind!='phase':raise ValueError('Bidirectional sweep is a phase-only characterization')
  out=root/'measurements'/(kind+'-'+uuid.uuid4().hex[:8]);out.mkdir(parents=True);shutil.copy2(Path(__file__),out/'executed-fixture-batch.py')
  r={'board_uid':s['board_uid'],'test':kind,'channel':None,'channels':fitted,'started_utc':b.now(),'status':'ERROR','commands':[],'note':'Four-CFD fitting, actual TDC port discovery for timing; finite functional tests'}
  if selected is not None:r.update(selected_phase_channels=selected,continue_phase_return_errors=continue_phase_returns)
+ if phase_bidirectional:r['phase_bidirectional']=True
  def save():b.write(out/'measurement.json',r)
  try:
   with b.locks(cfg) as fds:
@@ -115,7 +117,7 @@ def run(root,kind,intervals,settle=1.0,phase_channels=None,continue_phase_return
       if selected is not None and ch not in selected:continue
       lanes=f'{8+2*port},{9+2*port}'
       try:
-       command([cfg['python'],str(b.PM/'cfd_simulator/phase_scan.py'),'--afe',str(ch),'--lanes',lanes,'--restore-code','0','--initialize-zero','--held-slot7','--clock-mhz','20','--reference-mhz',str(cfg['measurement_configuration']['reference_mhz']),'--transport','ipbus','--intervals',str(intervals),'--settle',str(settle),'--board-serial',str(cfg['board_serial']),'--out',str(out/f'phase-ch{ch:02d}')])
+       command([cfg['python'],str(b.PM/'cfd_simulator/phase_scan.py'),'--afe',str(ch),'--lanes',lanes,'--restore-code','0','--initialize-zero','--held-slot7','--clock-mhz','20','--reference-mhz',str(cfg['measurement_configuration']['reference_mhz']),'--transport','ipbus','--intervals',str(intervals),'--settle',str(settle),'--board-serial',str(cfg['board_serial']),'--out',str(out/f'phase-ch{ch:02d}')]+(['--bidirectional'] if phase_bidirectional else []))
       except subprocess.CalledProcessError:
        if not continue_phase_returns:raise
        failure=check_phase_return_failure(out/f'phase-ch{ch:02d}',cfg['measurement_configuration']['reference_mhz'],[8+2*port,9+2*port])
@@ -142,4 +144,5 @@ def run(root,kind,intervals,settle=1.0,phase_channels=None,continue_phase_return
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--session',type=Path,required=True);p.add_argument('--kind',choices=['timing','phase','balance','monitors','dacs'],required=True);p.add_argument('--phase-intervals',type=int,default=100);p.add_argument('--settle',type=float,default=1.0)
  p.add_argument('--phase-channels',type=int,nargs='+');p.add_argument('--continue-phase-return-errors',action='store_true')
- a=p.parse_args();raise SystemExit(0 if run(a.session,a.kind,a.phase_intervals,a.settle,a.phase_channels,a.continue_phase_return_errors)['status']=='COMPLETE' else 1)
+ p.add_argument('--phase-bidirectional',action='store_true')
+ a=p.parse_args();raise SystemExit(0 if run(a.session,a.kind,a.phase_intervals,a.settle,a.phase_channels,a.continue_phase_return_errors,a.phase_bidirectional)['status']=='COMPLETE' else 1)

@@ -1,0 +1,10 @@
+{
+  "source": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/20261126T173353Z-722c4922/measurements/timing-de56dfca/phase-ch04",
+  "direction": "upward sweep followed by a single direct return; no downward sweep measured",
+  "snapshot": "plot-inputs",
+  "sha256": {
+    "report.json": "4f4c5072acc52a782d4582849d917a1c27e1c8c4965eefec2aa6fc333ba699e6",
+    "phase.csv": "1915814a7e0a0ea6bf970e6346119ba85b1e5866f08c1c417f617b87aaf8e8d9"
+  },
+  "scope": "Reproducible rendering inputs; original raw captures and hardware identity remain in the sealed acquisition"
+}

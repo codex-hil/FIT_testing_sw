@@ -1,3 +1,28 @@
+## 27 listopada 2026 — charakterystyka ch4 pokazana; pełna histereza czeka na tester
+
+No active hardware job. Owner asked to show DAC up/down versus phase on failed
+physical ch4. Existing closed measurement has ONLY101upward points plus one
+final direct return to zero, NOT a downward sweep. Plot shows early6ns jump,
+then stepped response and finalzero about+6.24ns. Do not invent a down branch
+or conclude a hysteresis loop from that single return point.
+Portable plot artifact: analysis/20261127-channel04-upward-characteristic-v2
+under UID2A17A1B40221242B; original r1 plot kept. Native source session173353Z-
+722c4922/measurements/timing-de56dfca/phase-ch04 unchanged. Plot numeric analysis
+replayed byte-identically with original project/network/devices denied. Repo
+figure/SVG/analysis/proof in evidence-board2-phase-hysteresis-20261127.
+
+ASYNC question pending: move same tester fromch8 back toch4 retaining RJ45 and
+Kasliport0. No confirmation received. Last confirmed fitting remains5–8;
+DO NOT declare new4/5/6/7 fit or begin dependent hardware work until confirmed.
+New shared --phase-bidirectional mode prepared in Ethernet/fixture/phase runner:
+101up +101down, distinct sweep/sweep-down raw files, as-found/baseline/restored
+=205captures, same initial upwardzero reference for both branches. Full raw
+normalizer replay and plot support, no independent down re-zeroing and no
+invented hysteresis acceptance limit. Existing1bin phase-return guard retained.
+158acceptance +16phaseflow tests PASS (synthetic205raw replay and down-failure
+restore included). No new physical hysteresis result. Fresh enrollment/map and
+new session/config required once fixture move is confirmed. Closed v7 unchanged.
+
 ## 27 listopada 2026 — testery1–4→5–8: faza PASS, błąd nie odtworzony, pakietv7
 
 Fresh DUT DNA2A17A1B40221242B, enrollment39154bae. Owner explicitly confirmed

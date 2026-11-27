@@ -85,6 +85,20 @@ class Timing(unittest.TestCase):
    self.assertTrue(all(abs(v-6)<1e-9 for v in retained['restore_phase_deltas_bins'].values()))
    report['result']['restore_command_accepted']=False;(root/'report.json').write_text(json.dumps(report))
    with self.assertRaisesRegex(ValueError,'restoration not verified'):check_phase_return_failure(root,40.0787,[8,9])
+   events.clear();start=0;return_shift=0
+   with contextlib.redirect_stdout(io.StringIO()):
+    result=run_scan(set_code,acquire,lambda:None,emit,0,scan_codes(),[8,9],sleep=lambda value:None,initialize_zero=True,clock_mhz=20,bidirectional=True)
+   report.update(pass_=True,error=None,result=result);report['args']['bidirectional']=True
+   (root/'report.json').write_text(json.dumps(report));(root/'events.jsonl').write_text(''.join(json.dumps(row)+'\n' for row in events))
+   _,validation,metrics,curves,_=validate_phase_scan(root,40.0787,[8,9])
+   self.assertEqual(validation['captures'],205);self.assertTrue(validation['pass_'])
+   self.assertEqual(len(list(root.glob('*.json.gz'))),205)
+   differences=[row for row in metrics if row['name']=='max_abs_up_down_difference']
+   self.assertEqual([row['value'] for row in differences],[0,0])
+   down=next(row for row in events if row.get('stage')=='sweep-down')
+   down['estimates'][8]['mean_bin']+=1
+   (root/'events.jsonl').write_text(''.join(json.dumps(row)+'\n' for row in events))
+   with self.assertRaisesRegex(ValueError,'differs from raw'):validate_phase_scan(root,40.0787,[8,9])
 
  def test_explicit_phase_selection_rejects_unfitted_duplicates_and_implicit_continuation(self):
   from fixture_batch import phase_selection

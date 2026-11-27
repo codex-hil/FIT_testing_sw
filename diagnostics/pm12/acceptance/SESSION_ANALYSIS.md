@@ -1,5 +1,18 @@
 # Session analysis and partial report exports
 
+For a true phase hysteresis characterization, use the bounded Ethernet runner
+with `--fixture-kind phase --phase-channels CHANNEL --phase-bidirectional`.
+After zero initialization it acquires101 upward and101 downward DAC settings,
+plus as-found/baseline/restored captures (205 total for one repeat). Downward
+raw files use the distinct `sweep-down` stage. Both branches share the first
+upward zero phase; never re-zero the downward branch. The normalizer replays
+all205 captures and retains branch differences without inventing a hysteresis
+acceptance limit. The existing zero-return guard is unchanged.
+Render retained data with `cfd_simulator/plot_phase_scan.py SOURCE --plot
+--out NEW_DIRECTORY`; it preserves the source and snapshots CSV/report/render
+sources. An old upward-only scan is explicitly labelled as lacking a downward
+branch; its final zero-return point must not be drawn as a measured down sweep.
+
 To track a phase fault after moving unchanged testers/cables between DUT
 channels, use `compare_phase_fittings.py --before FOUR_RECEIPTS --after
 FOUR_RECEIPTS --same-fixture-paths --out NEW_DIRECTORY`. The explicit continuity

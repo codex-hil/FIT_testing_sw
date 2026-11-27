@@ -57,7 +57,7 @@ def prepare(station,profile,root):
     for name in ('qualification','kasli_qualification'):shutil.copy2(p[name],artifacts/(name+'.json'))
     tools=out/'sources';tools.mkdir()
     runtime_sources={}
-    timing_sources=[b.HERE/'timing_fixture.py',b.HERE/'link_recovery.py',b.HERE/'uart_trace.py',b.HERE/'board_check.py',b.HERE/'mcu_analysis.py',b.HERE/'endpoint_binding.py',b.HERE/'bind_endpoint.tcl',b.HERE/'production_integrator.py',b.PM/'cfd_simulator/balance20.py',b.PM/'cfd_simulator/plot_balance20.py',b.PM/'cfd_simulator/phase_scan.py',b.PM/'tdc_live120/clock40/retest.py',b.PM/'system/hold_spi.py']
+    timing_sources=[b.HERE/'timing_fixture.py',b.HERE/'link_recovery.py',b.HERE/'uart_trace.py',b.HERE/'board_check.py',b.HERE/'mcu_analysis.py',b.HERE/'endpoint_binding.py',b.HERE/'bind_endpoint.tcl',b.HERE/'production_integrator.py',b.PM/'cfd_simulator/balance20.py',b.PM/'cfd_simulator/plot_balance20.py',b.PM/'cfd_simulator/phase_scan.py',b.PM/'cfd_simulator/phase_estimator.py',b.PM/'tdc_live120/clock40/retest.py',b.PM/'system/hold_spi.py']
     for path in timing_sources:
         shutil.copy2(path,tools/path.name);runtime_sources[str(path.resolve())]=b.sha(path)
     for path in [b.HERE/'fixture_batch.py',*[b.PM/'cfd_simulator'/name for name in ('smu_monitor_scan.py','smu_dac_sweep.py','smu_finish_state.py','smu_voltage.py')]]:
@@ -167,9 +167,10 @@ def preflight(planroot,root):
         r['finished_utc']=b.now();b.write(out/'result.json',r);b.write(out/'files.sha256.json',b.files(out))
     print(json.dumps(dict(path=str(out),**r),indent=2));return r
 
-def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phase=0,adc_window='before-str',startup_probe=False,fixture_kinds=(),repeat_of=None,repeat_reason=None,load_order='kasli-first',prepare_private_link=False,phase_channels=None,continue_phase_returns=False,hdmi_only=False):
+def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phase=0,adc_window='before-str',startup_probe=False,fixture_kinds=(),repeat_of=None,repeat_reason=None,load_order='kasli-first',prepare_private_link=False,phase_channels=None,continue_phase_returns=False,hdmi_only=False,phase_bidirectional=False):
     if not allow_clock_bypass:raise ValueError('Explicit temporary Kasli clock-bypass authorization required')
     planroot,p,cfg=validate(planroot)
+    if phase_bidirectional and tuple(fixture_kinds)!=('phase',):raise ValueError('Bidirectional scan requires only a phase fixture')
     if hdmi_only and (fixture_kinds or adc_channel is not None or cfg.get('fitted_channels') or cfg.get('stimulated_channel') is not None or not cfg.get('hdmi_connection_confirmed')):
         raise ValueError('HDMI-only requires explicit HDMI connection, empty fitting and no ADC/fixture stimulus')
     if phase_channels is not None or continue_phase_returns:
@@ -344,7 +345,7 @@ def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phas
                                     from fixture_batch import run as fixture
                                     if kind in ('timing','balance'):r['external_stimulation']=True
                                     r.setdefault('fixture_results',[]).append(dict(kind=kind,status='STARTED'));save()
-                                    options=dict(phase_channels=phase_channels,continue_phase_returns=continue_phase_returns) if kind=='phase' and phase_channels is not None else {}
+                                    options=dict(phase_channels=phase_channels,continue_phase_returns=continue_phase_returns,phase_bidirectional=phase_bidirectional) if kind=='phase' else {}
                                     r['fixture_results'][-1]['result']=fixture(session,kind,100,**options)
                                     r['fixture_results'][-1]['status']=r['fixture_results'][-1]['result']['status']
                                     r['session_integrity']=b.verify(session);save()
@@ -399,6 +400,7 @@ if __name__=='__main__':
     parser.add_argument('--phase-channels',type=int,nargs='+',help='Explicit fitted physical channels, phase-only batch')
     parser.add_argument('--continue-phase-return-errors',action='store_true',help='Continue only after complete raw-replayed phase-return failures and checked inhibition; preserve ERROR')
     parser.add_argument('--hdmi-only',action='store_true',help='Only HDMI SPI/clock monitor; no CFD, DAC, ADC or full MCU acceptance sequence')
+    parser.add_argument('--phase-bidirectional',action='store_true',help='Full up/down phase sweep on one shared reference, with distinct raw capture names')
     parser.add_argument('--repeat-of',type=Path);parser.add_argument('--repeat-reason')
     parser.add_argument('--load-order',choices=['kasli-first','pm-first'],default='kasli-first')
     parser.add_argument('--prepare-private-link',action='store_true',help='Explicit separate setup: at most one existing guarded SFP1 PHY restart on failed initial clock/PCS readiness, over physically identified UART; network binding still mandatory before measurements')
@@ -412,5 +414,5 @@ if __name__=='__main__':
         prepare(a.station,a.profile,a.root)
     else:
         if not a.plan or not a.root:parser.error('--plan and --root required')
-        result=preflight(a.plan,a.root) if a.action=='preflight' else run(a.plan,a.root,a.allow_kasli_clock_bypass,a.adc_channel,a.adc_points,a.adc_phase,a.adc_window,a.startup_probe,a.fixture_kind,a.repeat_of,a.repeat_reason,a.load_order,a.prepare_private_link,a.phase_channels,a.continue_phase_return_errors,a.hdmi_only)
+        result=preflight(a.plan,a.root) if a.action=='preflight' else run(a.plan,a.root,a.allow_kasli_clock_bypass,a.adc_channel,a.adc_points,a.adc_phase,a.adc_window,a.startup_probe,a.fixture_kind,a.repeat_of,a.repeat_reason,a.load_order,a.prepare_private_link,a.phase_channels,a.continue_phase_return_errors,a.hdmi_only,a.phase_bidirectional)
         raise SystemExit(0 if result['status']=='COMPLETE' else 1)

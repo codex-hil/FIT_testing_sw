@@ -1,0 +1,27 @@
+{
+  "board_uid": "PM12-K7-2A17A1B40221242B",
+  "physical_channel": 4,
+  "hardware_acquisition": "NOT_RUN this turn; awaiting physical tester8->4 move confirmation",
+  "last_confirmed_fitting": [
+    5,
+    6,
+    7,
+    8
+  ],
+  "pending_physical_action": "Move same tester from PM12channel8 back to4, retaining RJ45 cable and Kasliport0; not yet confirmed complete",
+  "plot": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/analysis/20261127-channel04-upward-characteristic-v2",
+  "source_session": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/20261126T173353Z-722c4922",
+  "source_measurement": "measurements/timing-de56dfca/phase-ch04",
+  "source_acceptance": "Original phase-return FAIL retained; all104raw captures already revalidated in normalized case/v7 dossier",
+  "directions_measured": [
+    "upward"
+  ],
+  "direct_return_to_zero_measured": true,
+  "full_hysteresis_loop_measured": false,
+  "plot_interpretation": "101 upward DAC settings; final direct-to-zero point about+6.24ns. No measured downward branch and no hysteresis conclusion from the existing data alone.",
+  "software": "158 acceptance tests and16phase-flow tests PASS; full205capture up/down raw replay tested synthetically, common phase reference preserved, downward-failure restoration tested.",
+  "new_acquisition_entry": "ethernet_batch.py run --fixture-kind phase --phase-channels4 --phase-bidirectional, after fresh identity/map/config for actual connection",
+  "plot_sha256": "c51233fd82442fda140a7016593e4976344eac70e57b64e2692383352f644373",
+  "offline_plot_replay": "Byte-identical numerical analysis from copied CSV/report and bundled render sources with original project/network/devices denied.",
+  "active_hardware_job": null
+}

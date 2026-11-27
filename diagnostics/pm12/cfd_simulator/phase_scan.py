@@ -23,7 +23,7 @@ from lease import acquire as acquire_lease
 
 
 def run_scan(set_code, acquire, check_power, emit, restore_code, codes,
-             lanes, settle_s=.1, repeats=1, sleep=time.sleep, initialize_zero=False, clock_mhz=80):
+             lanes, settle_s=.1, repeats=1, sleep=time.sleep, initialize_zero=False, clock_mhz=80,bidirectional=False):
     """Hardware-independent scan flow; restore after any possibly executed write."""
     changed = False
     previous_mean = {}
@@ -58,7 +58,7 @@ def run_scan(set_code, acquire, check_power, emit, restore_code, codes,
             rows = [next(row for row in cap['channels'] if row['logical'] == lane) for cap in captures]
             edge_bins=round(1e6/profile[0]/clock_mhz)
             result = estimate(rows, profile[0], profile[1], edge_period_bins=edge_bins)
-            if stage == 'sweep':
+            if stage in ('sweep','sweep-down'):
                 unwrapped = result['mean_bin']
                 if lane in previous_mean:
                     unwrapped = previous_mean[lane] + wrapped_delta(unwrapped, previous_mean[lane], result['period_bins'])
@@ -73,6 +73,7 @@ def run_scan(set_code, acquire, check_power, emit, restore_code, codes,
         return estimates
 
     check_power()
+    if bidirectional and (not initialize_zero or restore_code!=0):raise ValueError('Bidirectional scan requires explicit zero baseline and restore0')
     if initialize_zero and restore_code != 0:
         raise ValueError('zero initialization requires restore_code0')
     baseline = None
@@ -87,13 +88,15 @@ def run_scan(set_code, acquire, check_power, emit, restore_code, codes,
             sleep(settle_s)
         baseline = measure('baseline', 0 if initialize_zero else None)
         result['baseline'] = baseline
-        for index, code in enumerate(codes):
-            check_power()
-            changed = True  # A failed reply does not prove that the DAC was untouched.
-            set_code(code)
-            sleep(settle_s)
-            measure('sweep', code)
-            print(f'{index+1}/{len(codes)} DAC A={code:05d} (0x{code:04X})', flush=True)
+        branches=[('sweep',codes)]+([('sweep-down',list(reversed(codes)))] if bidirectional else [])
+        for stage,grid in branches:
+            for index, code in enumerate(grid):
+                check_power()
+                changed = True  # A failed reply does not prove that the DAC was untouched.
+                set_code(code)
+                sleep(settle_s)
+                measure(stage, code)
+                print(f'{stage} {index+1}/{len(grid)} DAC A={code:05d} (0x{code:04X})', flush=True)
     except BaseException as error:
         scan_error = error
         raise
@@ -166,6 +169,7 @@ def main():
     parser.add_argument('--console-tools', type=Path, default=Path('/home/codex-hil/FIT_PM_FW_uPC/tools/hardware'))
     parser.add_argument('--board-serial', default='1803')
     parser.add_argument('--held-slot7',action='store_true',help='Use only slot7 receivers; retain driven HDMI/SPI outputs')
+    parser.add_argument('--bidirectional',action='store_true',help='Acquire full up/down DAC grids on one common phase reference; retain separate raw files')
     args = parser.parse_args()
     if not args.held_slot7 or args.transport!='ipbus':parser.error('Legacy output-release mode retired; use --held-slot7 --transport ipbus through fixture_batch.py')
     try:
@@ -261,7 +265,7 @@ def main():
                 return data
             dac = ConsoleDAC(uart,args.afe,capture,lambda row:emit('console',row))
             run_scan(dac.set_code,acquire,lambda:require_power_good(uart,capture),emit,
-                     restore,codes,lanes,args.settle,args.repeats,initialize_zero=args.initialize_zero,clock_mhz=args.clock_mhz)
+                     restore,codes,lanes,args.settle,args.repeats,initialize_zero=args.initialize_zero,clock_mhz=args.clock_mhz,bidirectional=args.bidirectional)
             report['pass_']=True
         except BaseException as error:
             report['error']=repr(error)
@@ -272,6 +276,6 @@ def main():
                 else:device.stop()
                 report['final_status']=device.status()
             finally:save()
-    print(f'Saved {len(codes)} points to {out}/phase.csv')
+    print(f'Saved {len(codes)*(2 if args.bidirectional else 1)} sweep points to {out}/phase.csv')
 
 if __name__=='__main__':main()

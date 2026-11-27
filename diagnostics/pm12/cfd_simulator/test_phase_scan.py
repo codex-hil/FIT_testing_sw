@@ -4,7 +4,7 @@ import io
 import json
 from pathlib import Path
 import unittest
-from phase_estimator import histogram_centroid, estimate, scan_codes, wrapped_delta
+from phase_estimator import histogram_centroid, estimate, scan_codes, wrapped_delta,hysteresis
 from phase_scan import run_scan, ConsoleDAC
 
 
@@ -18,6 +18,10 @@ def capture_at(start, phase=0, words=192):
 
 
 class EstimatorTests(unittest.TestCase):
+    def test_hysteresis_preserves_common_offset_and_requires_reversed_grid(self):
+        result=hysteresis([0,10,20],[0,1,2],[20,10,0],[5,4,3])
+        self.assertEqual(result['down_minus_up_ns'],[3,3,3]);self.assertEqual(result['max_abs_difference_ns'],3)
+        with self.assertRaises(ValueError):hysteresis([0,10,20],[0,1,2],[0,10,20],[3,4,5])
     def test_codes_exact_endpoints_101_points(self):
         codes=scan_codes()
         self.assertEqual((len(codes),codes[0],codes[-1]),(101,0,65535))
@@ -67,6 +71,17 @@ class EstimatorTests(unittest.TestCase):
 
 
 class FlowTests(unittest.TestCase):
+    def test_downward_capture_failure_still_restores_zero(self):
+        writes=[];counter=0
+        def acquire():
+            nonlocal counter
+            if len(writes)==4:raise TimeoutError('downward acquisition failed')
+            counter+=10000
+            return capture_at(counter)
+        with contextlib.redirect_stdout(io.StringIO()),self.assertRaisesRegex(TimeoutError,'downward'):
+            run_scan(writes.append,acquire,lambda:None,lambda *args:None,0,[0,65535],[8],sleep=lambda value:None,initialize_zero=True,bidirectional=True)
+        self.assertEqual(writes,[0,0,65535,65535,0])
+
     def run_flow(self, failure=None):
         writes=[];events=[];start=0
         def set_code(code):

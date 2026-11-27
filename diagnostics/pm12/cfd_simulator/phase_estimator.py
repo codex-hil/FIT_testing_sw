@@ -17,6 +17,18 @@ def wrapped_delta(value, reference, period):
     return (value - reference + period / 2) % period - period / 2
 
 
+def hysteresis(up_codes,up_values,down_codes,down_values):
+    """Paired branches on one common reference; never zero each branch alone."""
+    if len(up_codes)<2 or up_codes!=sorted(set(up_codes)) or down_codes!=up_codes[::-1]:
+        raise ValueError('Hysteresis requires identical strictly reversed DAC grids')
+    if len(up_values)!=len(up_codes) or len(down_values)!=len(down_codes):
+        raise ValueError('Incomplete hysteresis branch')
+    if any(not math.isfinite(v) for v in list(up_values)+list(down_values)):
+        raise ValueError('Nonfinite hysteresis values')
+    delta=[down-up for up,down in zip(up_values,reversed(down_values))]
+    return dict(codes=list(up_codes),down_minus_up_ns=delta,max_abs_difference_ns=max(map(abs,delta)))
+
+
 def histogram_centroid(histogram, period):
     if not histogram:
         raise ValueError('no rising edges')

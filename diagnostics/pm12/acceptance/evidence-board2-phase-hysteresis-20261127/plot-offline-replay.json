@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "script": "executed-plot_phase_scan.py",
+  "network": "DENIED",
+  "external_project_files": "DENIED",
+  "sha256": "f8970e0cdc308a03772780835ae4bd3ea60f460cff471cc8464c9aec7cc82134",
+  "bytes": 9708,
+  "blocked_external_imports": []
+}

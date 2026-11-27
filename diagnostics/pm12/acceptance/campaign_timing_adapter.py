@@ -7,7 +7,7 @@ P=Path(__file__).resolve().parents[1]
 CFD=P/'cfd_simulator'
 if not CFD.exists():CFD=Path(__file__).resolve().parent
 sys.path[:0]=[str(CFD),'/home/codex-hil/kasli-phase-tester']
-from phase_estimator import estimate,scan_codes,wrapped_delta
+from phase_estimator import estimate,scan_codes,wrapped_delta,hysteresis
 try:
     from host.hdmi_check import check_phase_records
 except ModuleNotFoundError:
@@ -135,7 +135,9 @@ def validate_phase_scan(source,reference_mhz,lanes,retain_failed=False):
         raise ValueError('Phase sample clock conversion differs from configured LHC')
     if [int(v) for v in args['lanes'].split(',')]!=lanes:raise ValueError('Phase lane map mismatch')
     points=[row for row in map(json.loads,(source/'events.jsonl').read_text().splitlines()) if row['kind']=='point']
-    expected=[('as-found',None),('baseline',0)]+[('sweep',code) for code in grid]+[('restored',0)]
+    expected=[('as-found',None),('baseline',0)]+[('sweep',code) for code in grid]
+    if args.get('bidirectional',False):expected += [('sweep-down',code) for code in reversed(grid)]
+    expected += [('restored',0)]
     if [(p['stage'],p['code']) for p in points]!=expected:raise ValueError('Phase stages incomplete/duplicated')
     previous={};first={};last_start=None;bits=records=0
     for point in points:
@@ -154,7 +156,7 @@ def validate_phase_scan(source,reference_mhz,lanes,retain_failed=False):
                 bits+=len(row['words'])*8;records+=len(row['phase_records'])
         for lane in lanes:
             result=estimate(rows[lane],sample_ps,24,edge_period_bins=48)
-            if point['stage']=='sweep':
+            if point['stage'] in ('sweep','sweep-down'):
                 value=result['mean_bin']
                 if lane in previous:value=previous[lane]+wrapped_delta(value,previous[lane],result['period_bins'])
                 previous[lane]=value;first.setdefault(lane,value)
@@ -186,6 +188,13 @@ def validate_phase_scan(source,reference_mhz,lanes,retain_failed=False):
         for name,value,unit in [('valid_points',len(values),'point'),('observed_excursion',span,'ns'),('end_to_end',y[-1],'ns'),('largest_step',step,'ns'),('max_spread',max(v['spread_bins'] for v in values)*sample_ps/1000,'ns')]:
             metrics.append(dict(name=name,bank=bank,value=value,unit=unit))
         curves.append(dict(name='gate_phase',bank=bank,x=grid,y=y,x_unit='DAC code',y_unit='ns'))
+        if args.get('bidirectional',False):
+            down=[p['estimates'][str(lane)]['relative_ns'] for p in points if p['stage']=='sweep-down']
+            loop=hysteresis(grid,y,grid[::-1],down)
+            curves.append(dict(name='gate_phase_down',bank=bank,x=grid[::-1],y=down,x_unit='DAC code',y_unit='ns'))
+            curves.append(dict(name='hysteresis_down_minus_up',bank=bank,x=grid,y=loop['down_minus_up_ns'],x_unit='DAC code',y_unit='ns'))
+            metrics.append(dict(name='max_abs_up_down_difference',bank=bank,value=loop['max_abs_difference_ns'],unit='ns'))
+            notes.append(f'Gate{bank}: up/down difference is characterized on one shared phase reference; no hysteresis acceptance limit is specified')
         if step>2*sample_ps/1000:notes.append(f'Gate{bank}: adjacent phase step {step:.3f}ns exceeds two sampler bins; excursion is not a certified continuous tuning range')
     return report,dict(pass_=bool(passed),raw_valid=True,captures=len(points)*args['repeats'],sampled_bits=bits,checked_phase_records=records),metrics,curves,notes
 
@@ -218,6 +227,7 @@ def normalize_phase_session(source,output,root,retain_failed=False):
             channel_checks=[dict(file='validation.json',key='physical_channel')],
             connections=dict(slot=7,rj45_port=int(port),phase_lanes=lanes),metrics=metrics,curves=curves,notes=notes,
             limits='Occupancy-weighted sampled centroid; configured LHC timebase, not calibrated delay/jitter. Nearest-continuation unwrap; discontinuities retained. DAC-A zero command corroborated by phase return, no hardware code readback.')
+        if report['args'].get('bidirectional',False):receipt['protocol']['bidirectional']=True
         write(out/'campaign-result.json',receipt);print('gate-phase',ch,receipt['status'],flush=True)
 
 
