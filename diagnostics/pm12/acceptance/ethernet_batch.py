@@ -167,9 +167,11 @@ def preflight(planroot,root):
         r['finished_utc']=b.now();b.write(out/'result.json',r);b.write(out/'files.sha256.json',b.files(out))
     print(json.dumps(dict(path=str(out),**r),indent=2));return r
 
-def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phase=0,adc_window='before-str',startup_probe=False,fixture_kinds=(),repeat_of=None,repeat_reason=None,load_order='kasli-first',prepare_private_link=False,phase_channels=None,continue_phase_returns=False):
+def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phase=0,adc_window='before-str',startup_probe=False,fixture_kinds=(),repeat_of=None,repeat_reason=None,load_order='kasli-first',prepare_private_link=False,phase_channels=None,continue_phase_returns=False,hdmi_only=False):
     if not allow_clock_bypass:raise ValueError('Explicit temporary Kasli clock-bypass authorization required')
     planroot,p,cfg=validate(planroot)
+    if hdmi_only and (fixture_kinds or adc_channel is not None or cfg.get('fitted_channels') or cfg.get('stimulated_channel') is not None or not cfg.get('hdmi_connection_confirmed')):
+        raise ValueError('HDMI-only requires explicit HDMI connection, empty fitting and no ADC/fixture stimulus')
     if phase_channels is not None or continue_phase_returns:
         from fixture_batch import phase_selection
         if tuple(fixture_kinds)!=('phase',):raise ValueError('Selected phase series requires only phase fixture')
@@ -184,7 +186,7 @@ def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phas
     if fixture_kinds:
         from fixture_batch import validate_config
         for kind in fixture_kinds:validate_config(cfg,kind)
-    timing=any(kind in ('timing','phase','balance') for kind in fixture_kinds)
+    timing=hdmi_only or any(kind in ('timing','phase','balance') for kind in fixture_kinds)
     if prepare_private_link and not timing:raise ValueError('Explicit private-link preparation requires physically bound SFP0 timing fixture')
     if timing and not cfg.get('kasli_sfp0_lan_connected'):raise ValueError('Confirm SFP0 LAN before Ethernet timing measurements')
     if adc_channel is not None:
@@ -198,6 +200,7 @@ def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phas
     r=dict(board_uid=b.uid(cfg),status='RUNNING',started_utc=b.now(),load_order=load_order,plan=str(planroot),plan_manifest_sha256=b.sha(planroot/'files.sha256.json'),
            temporary_clock_bypass_authorized=True,external_stimulation=False,adc_requested_channel=adc_channel,pm_changed=False,kasli_changed=False)
     r['private_link_preparation_requested']=prepare_private_link
+    r['hdmi_only']=hdmi_only
     if repeat:r['repeat_of']=repeat
     def save():b.write(out/'result.json',r)
     save();Bridge=dependencies(dict(cfg,kasli_uart_trace_dir=str(out/'kasli-uart-traces')))
@@ -312,17 +315,19 @@ def run(planroot,root,allow_clock_bypass,adc_channel=None,adc_points=17,adc_phas
                                     if getattr(error,'session_path',None):r['failed_session']=error.session_path;save()
                                     raise
                                 r['session']=str(session);save()
-                                before_measurements=set(b.read(session/'session.json')['measurements'])
-                                r['transport']=transport(session);r['session_integrity']=b.verify(session);save()
-                                if r['transport']['status']!='PASS':raise ValueError('Transport acquisition failed; rejected raw buffers retained')
-                                added=set(b.read(session/'session.json')['measurements'])-before_measurements
-                                if len(added)!=1:raise ValueError('Ambiguous transport receipt registration')
-                                r['transport_path']=str(session/added.pop());save()
+                                if not hdmi_only:
+                                    before_measurements=set(b.read(session/'session.json')['measurements'])
+                                    r['transport']=transport(session);r['session_integrity']=b.verify(session);save()
+                                    if r['transport']['status']!='PASS':raise ValueError('Transport acquisition failed; rejected raw buffers retained')
+                                    added=set(b.read(session/'session.json')['measurements'])-before_measurements
+                                    if len(added)!=1:raise ValueError('Ambiguous transport receipt registration')
+                                    r['transport_path']=str(session/added.pop());save()
                                 if timing:
                                     from timing_fixture import prepare_io
                                     r['timing_io']={};save();prepare_io(r['timing_io'],save,d)
                                     from board_check import run as board_checks
-                                    r['board_checks']=board_checks(session,12);r['session_integrity']=b.verify(session);save()
+                                    r['board_checks']=board_checks(session,12,hdmi_only=True) if hdmi_only else board_checks(session,12)
+                                    r['session_integrity']=b.verify(session);save()
                                     if r['board_checks']['status']!='PASS':raise ValueError('Held-HDMI/clock checks failed; no timing stimulus')
                                 if adc_channel is not None:
                                     from analyze_transport import compute
@@ -393,6 +398,7 @@ if __name__=='__main__':
     parser.add_argument('--fixture-kind',choices=['monitors','dacs','timing','phase','balance'],action='append',default=[])
     parser.add_argument('--phase-channels',type=int,nargs='+',help='Explicit fitted physical channels, phase-only batch')
     parser.add_argument('--continue-phase-return-errors',action='store_true',help='Continue only after complete raw-replayed phase-return failures and checked inhibition; preserve ERROR')
+    parser.add_argument('--hdmi-only',action='store_true',help='Only HDMI SPI/clock monitor; no CFD, DAC, ADC or full MCU acceptance sequence')
     parser.add_argument('--repeat-of',type=Path);parser.add_argument('--repeat-reason')
     parser.add_argument('--load-order',choices=['kasli-first','pm-first'],default='kasli-first')
     parser.add_argument('--prepare-private-link',action='store_true',help='Explicit separate setup: at most one existing guarded SFP1 PHY restart on failed initial clock/PCS readiness, over physically identified UART; network binding still mandatory before measurements')
@@ -406,5 +412,5 @@ if __name__=='__main__':
         prepare(a.station,a.profile,a.root)
     else:
         if not a.plan or not a.root:parser.error('--plan and --root required')
-        result=preflight(a.plan,a.root) if a.action=='preflight' else run(a.plan,a.root,a.allow_kasli_clock_bypass,a.adc_channel,a.adc_points,a.adc_phase,a.adc_window,a.startup_probe,a.fixture_kind,a.repeat_of,a.repeat_reason,a.load_order,a.prepare_private_link,a.phase_channels,a.continue_phase_return_errors)
+        result=preflight(a.plan,a.root) if a.action=='preflight' else run(a.plan,a.root,a.allow_kasli_clock_bypass,a.adc_channel,a.adc_points,a.adc_phase,a.adc_window,a.startup_probe,a.fixture_kind,a.repeat_of,a.repeat_reason,a.load_order,a.prepare_private_link,a.phase_channels,a.continue_phase_return_errors,a.hdmi_only)
         raise SystemExit(0 if result['status']=='COMPLETE' else 1)

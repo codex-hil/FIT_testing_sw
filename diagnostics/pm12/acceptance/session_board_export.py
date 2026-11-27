@@ -30,7 +30,7 @@ def build(session, measurement, out, related=(), additional=(), boundary_measure
     if not measurement.is_relative_to(session) or str(measurement.relative_to(session)) not in state['measurements']:
         raise ValueError('Select an explicit registered measurement from this session')
     record = b.read(measurement / 'measurement.json')
-    if record['test'] not in ('board-final','transport') or record['board_uid'] != state['board_uid']:
+    if record['test'] not in ('board-final','transport','hdmi-connector') or record['board_uid'] != state['board_uid']:
         raise ValueError('Expected board-final/transport receipt for this UID')
     if not record.get('finished_utc'):
         raise ValueError('Acquisition still open')
@@ -38,6 +38,7 @@ def build(session, measurement, out, related=(), additional=(), boundary_measure
     # inherits a PASS from some successful intermediate field.
     validation=None
     transport_only=record['test']=='transport'
+    hdmi_only=record['test']=='hdmi-connector'
     if record['status']=='PASS':
         if transport_only:
             transport_check.validate_transport(record,measurement)
@@ -147,7 +148,7 @@ def build(session, measurement, out, related=(), additional=(), boundary_measure
         basis = ('No stimulated channel measurement selected in this batch' if channel else
                  'Boundary scan not executed; DNA identification does not substitute for boundary scan')
         metrics = []
-        if test in (('mcu','i2c','ethernet') if transport_only else ('mcu', 'i2c', 'hdmi', 'ethernet')):
+        if test in (('hdmi',) if hdmi_only else ('mcu','i2c','ethernet') if transport_only else ('mcu', 'i2c', 'hdmi', 'ethernet')):
             status = 'PASS_FUNCTIONAL' if validation else record['status']
             basis = ('Shared transport_check.validate_transport; finite frozen-buffer functional scope only'
                      if transport_only else 'Shared board_check.validate; finite functional scope only')

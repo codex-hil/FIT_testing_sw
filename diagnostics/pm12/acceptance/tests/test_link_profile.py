@@ -27,6 +27,14 @@ class LinkProfile(unittest.TestCase):
             self.assertEqual(cfg, original)
             self.assertEqual(result['measurement_configuration']['rx_equalization_mode'], 'lpm')
             self.assertEqual(result['boundary']['restore_bit'], str(bit))
+            from unittest.mock import patch
+            enrolled=dict(cfg,board_uid='PM12-K7-3A17A1B402212223',channels={})
+            station=root/'station.json';station.write_text(json.dumps(enrolled));source=root/'profile.json';source.write_text(json.dumps(p))
+            argv=['link_profile','--station',str(station),'--profile',str(source),'--out',str(root/'bound.json'),'--board-only','--bind-artifacts-to-board','--profile-out',str(root/'bound-profile.json')]
+            with patch('sys.argv',argv):profile.main()
+            bound=json.loads((root/'bound.json').read_text());self.assertEqual(bound['link_profile']['board_uid'],enrolled['board_uid'])
+            self.assertEqual(bound['link_profile']['artifact_qualification_board_uid'],'242B');self.assertEqual(bound['fitted_channels'],[])
+            with patch('sys.argv',argv),self.assertRaises(FileExistsError):profile.main()
             for key, value in [('board_uid','wrong'), ('reference_mhz',125), ('rx_equalization_mode','dfe')]:
                 with self.subTest(key=key), self.assertRaises(ValueError):
                     profile.apply(cfg, dict(p, **{key:value}))

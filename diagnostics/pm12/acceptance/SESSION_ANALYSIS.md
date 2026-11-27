@@ -1,5 +1,17 @@
 # Session analysis and partial report exports
 
+HDMI connector retest after a wiring/TVS change: enroll the actual board again,
+then explicitly bind the reviewed artifacts with `link_profile.py --board-only
+--bind-artifacts-to-board --profile-out NEW_PROFILE` when changing DUT UID. This
+retains the historical artifact-qualification UID; it is not physical acceptance
+of the newly selected board. Declare `station_config.py --fitted
+--hdmi-connected --kasli-sfp0-lan` without CFD/analog fitting, then use the bounded
+Ethernet runner's `--hdmi-only`. It retains physical identity, endpoint, LHC,
+held-HDMI and restoration guards, reads diagnostic SPI addresses0/1/2 twelve
+times and freezes raw clock-monitor records. It skips the full MCU/sensor,
+ADC transport, DAC and CFD tests. The shared board validator and exporter accept
+`hdmi-connector` receipts; only the HDMI case is selected in the89-case matrix.
+
 Selected-channel phase series: use the bounded Ethernet batch runner with
 `--fixture-kind phase --phase-channels 1 2 3`. Default errors still stop the
 series. Explicit `--continue-phase-return-errors` may continue only after a

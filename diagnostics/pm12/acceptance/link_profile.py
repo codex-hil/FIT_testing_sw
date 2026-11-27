@@ -43,8 +43,19 @@ def main():
     p.add_argument('--profile', type=Path, required=True)
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--board-only', action='store_true', help='Clear unverified stimulation declarations')
+    p.add_argument('--bind-artifacts-to-board',action='store_true',help='Explicitly bind reviewed artifacts to this enrolled UID; historical qualification is not new-board acceptance')
+    p.add_argument('--profile-out',type=Path)
     a = p.parse_args()
-    cfg = apply(json.loads(a.station.read_text()), json.loads(a.profile.read_text()))
+    if a.out.exists() or (a.profile_out and a.profile_out.exists()):raise FileExistsError('New station/profile output required')
+    enrolled=json.loads(a.station.read_text());profile=json.loads(a.profile.read_text())
+    if a.bind_artifacts_to_board:
+        import re
+        if not a.board_only or not a.profile_out or not re.fullmatch(r'PM12-K7-[0-9A-F]{16}',enrolled.get('board_uid','')):
+            raise ValueError('Explicit artifact binding requires enrolled UID, board-only and new profile output')
+        profile=dict(profile,artifact_qualification_board_uid=profile['board_uid'],board_uid=enrolled['board_uid'],
+                     binding_scope='Reviewed artifact identity only; acceptance of this physical board requires fresh measurements')
+    elif a.profile_out:raise ValueError('Profile output requires explicit artifact binding')
+    cfg = apply(enrolled,profile)
     if a.board_only:
         cfg.update(fitted_channels=[], stimulated_channel=None,
                    shared_monitors_connected=False, smu_sense=None)
@@ -57,6 +68,8 @@ def main():
     with a.out.open('x') as f:
         json.dump(cfg, f, indent=2)
         f.write('\n')
+    if a.profile_out:
+        with a.profile_out.open('x') as f:json.dump(profile,f,indent=2);f.write('\n')
 
 
 if __name__ == '__main__':

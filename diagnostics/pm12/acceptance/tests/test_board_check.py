@@ -14,6 +14,15 @@ class ClockAndTransport(unittest.TestCase):
   self.save()
  def save(self):(self.p/'measurement.json').write_text(json.dumps(self.r))
  def test_valid_capture(self):self.assertEqual(validate(self.p,1)['status'],'PASS')
+ def test_hdmi_only_replays_three_spi_signatures_without_analog_or_full_mcu(self):
+  self.r.update(test='hdmi-connector');self.r.pop('mcu');self.r.pop('network')
+  self.r['trials']=[dict(self.r['trials'][0],index=i,address=i%3,signature=[0x4844,0x4d49,1][i%3],expected=[0x4844,0x4d49,1][i%3]) for i in range(12)]
+  self.save();result=validate(self.p)
+  self.assertEqual(result['hdmi_trials'],12);self.assertEqual(result['transport_bytes_compared'],0)
+  self.r['trials'][2]['signature']=0xffff;self.save()
+  with self.assertRaisesRegex(ValueError,'signature/clock loss'):validate(self.p)
+  self.r['trials'][2]['expected']=0xffff;self.save()
+  with self.assertRaisesRegex(ValueError,'address/signature'):validate(self.p)
  def test_reported_success_does_not_hide_bad_clock_counts(self):
   words=list(struct.unpack('<8192I',(self.p/'clock.bin').read_bytes()));words[1]=(640<<16)|259;(self.p/'clock.bin').write_bytes(struct.pack('<8192I',*words))
   with self.assertRaisesRegex(ValueError,'edge-count'):validate(self.p,1)

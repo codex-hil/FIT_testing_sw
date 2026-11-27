@@ -30,6 +30,8 @@ def prepare(args):
                fitting_note=args.note, shared_monitors_connected=False, smu_sense=None)
     cfg['kasli_sfp0_lan_connected']=getattr(args,'kasli_sfp0_lan',False)
     cfg['timing_connections_confirmed']=getattr(args,'timing_connected',False)
+    cfg['hdmi_connection_confirmed']=getattr(args,'hdmi_connected',False)
+    if cfg['hdmi_connection_confirmed'] and not fitted:cfg['run_leases']=list(cfg['identity_leases'])
     if getattr(args,'shared_monitors_force_local',False):
         if len(fitted)!=4:raise ValueError('Shared monitors require four explicitly fitted CFD channels')
         cfg['smu_host']=args.smu_host or cfg.get('smu_host')
@@ -69,7 +71,7 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--enrolled', type=Path, required=True)
     p.add_argument('--out', type=Path, required=True)
-    p.add_argument('--fitted', type=int, choices=range(1, 13), nargs='+', required=True)
+    p.add_argument('--fitted', type=int, choices=range(1, 13), nargs='*', required=True)
     p.add_argument('--usb-channel', type=int, choices=range(1, 13))
     p.add_argument('--adc-dac', type=int, choices=range(8), nargs=2)
     p.add_argument('--integrator-dac', type=int, choices=range(8), nargs=2)
@@ -82,4 +84,5 @@ if __name__ == '__main__':
     p.add_argument('--smu-host');p.add_argument('--smu-serial')
     p.add_argument('--kasli-sfp0-lan',action='store_true',help='Owner confirmed Kasli SFP0 connected to LAN')
     p.add_argument('--timing-connected',action='store_true',help='Owner confirmed CFD RJ45 slot7 and LVDS-HDMI slot6; actual port map still requires discovery')
+    p.add_argument('--hdmi-connected',action='store_true',help='HDMI-only connection, without claiming CFD or analog fitting')
     prepare(p.parse_args())
