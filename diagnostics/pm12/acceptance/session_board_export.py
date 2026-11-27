@@ -23,7 +23,7 @@ def matrix():
         (f'{test}:{ch}', test, ch) for test in CHANNEL for ch in range(1, 13)]
 
 
-def build(session, measurement, out, related=(), additional=(), boundary_measurement=None, failed_sessions=(), related_sessions=()):
+def build(session, measurement, out, related=(), additional=(), boundary_measurement=None, failed_sessions=(), related_sessions=(), unbound_enrollments=()):
     session, state, cfg = b.load_session(session)
     b.verify(session)
     measurement = Path(measurement).resolve()
@@ -49,6 +49,16 @@ def build(session, measurement, out, related=(), additional=(), boundary_measure
     source = out / 'source'
     shutil.copytree(session, source / 'session', ignore=shutil.ignore_patterns('jtag-work', '__pycache__'))
     related_records=[];related_findings=[];session_records=[]
+    for path in map(lambda p:Path(p).resolve(),unbound_enrollments):
+        item=b.read(path/'enrollment.json')
+        if item.get('board_uid') is not None or item.get('status')!='ERROR' or not item.get('finished_utc'):
+            raise ValueError('Expected a closed unbound enrollment error, not a DUT measurement')
+        if b.read(path/'files.sha256.json')!=b.files(path):raise ValueError('Unbound enrollment evidence changed')
+        if out.is_relative_to(path):raise ValueError('Output inside enrollment evidence')
+        target=source/'unbound-enrollments'/path.name
+        shutil.copytree(path,target,ignore=shutil.ignore_patterns('jtag-work','__pycache__'))
+        related_records.append(dict(path=str(target.relative_to(source)),manifest_sha256=b.sha(path/'files.sha256.json'),scope='Unbound admission error; no measured DUT UID and no acceptance inferred'))
+        related_findings.append('Unbound admission '+path.name+': '+item.get('error','see raw log')+'; not assigned as a DUT measurement')
     for other in map(lambda p:Path(p).resolve(),related_sessions):
         directory,other_state,_=b.load_session(other);b.verify(directory)
         if other_state['board_uid']!=state['board_uid'] or other_state['status']!='READY':raise ValueError('Expected guarded same-UID related session')
@@ -73,7 +83,7 @@ def build(session, measurement, out, related=(), additional=(), boundary_measure
     for path in map(lambda p:Path(p).resolve(),related):
         if out.is_relative_to(path):raise ValueError('Output must be outside related evidence')
         if b.read(path/'files.sha256.json')!=b.files(path):raise ValueError('Related evidence modified')
-        descriptor=next((path/name for name in ('result.json','plan.json','coherency.json') if (path/name).is_file()),None)
+        descriptor=next((path/name for name in ('result.json','plan.json','coherency.json','enrollment.json') if (path/name).is_file()),None)
         if descriptor is None or b.read(descriptor)['board_uid']!=state['board_uid']:raise ValueError('Related evidence UID missing/different')
         item=b.read(descriptor)
         if item.get('status')=='ERROR':related_findings.append('Related batch ERROR: '+path.name+'; '+item.get('error','see raw receipt'))
@@ -107,6 +117,7 @@ def build(session, measurement, out, related=(), additional=(), boundary_measure
         except importlib.metadata.PackageNotFoundError:pass
     (source / 'git-diff.patch').write_bytes(subprocess.check_output(['git', 'diff', '--binary'], cwd=repo))
     b.write(source / 'provenance.json', provenance)
+    if validation is not None:b.write(source/'board-validation.json',validation)
     required = matrix()
     extra={}
     boundary_selected=None
@@ -209,5 +220,6 @@ if __name__ == '__main__':
     p.add_argument('--boundary',type=Path,help='Explicit closed same-UID JTAG acquisition, including failed restoration')
     p.add_argument('--failed-session',type=Path,action='append',default=[],help='Explicit failed same-UID session, including raw identity/tool logs')
     p.add_argument('--related-session',type=Path,action='append',default=[],help='Complete guarded same-UID session needed to replay selected cases from another session')
+    p.add_argument('--unbound-enrollment',type=Path,action='append',default=[],help='Closed admission error with no DUT UID; preserve as explicitly unbound context')
     a = p.parse_args()
-    print(json.dumps(build(a.session, a.measurement, a.out,a.related,a.case_receipt,a.boundary,a.failed_session,a.related_session), indent=2))
+    print(json.dumps(build(a.session, a.measurement, a.out,a.related,a.case_receipt,a.boundary,a.failed_session,a.related_session,a.unbound_enrollment), indent=2))

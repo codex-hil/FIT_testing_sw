@@ -114,4 +114,12 @@ def validate(directory,min_trials=12):
 
 if __name__=='__main__':
  import argparse
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--session',type=Path,required=True);p.add_argument('--repeats',type=int,default=12);a=p.parse_args();raise SystemExit(0 if run(a.session,a.repeats)['status']=='PASS' else 1)
+ p=argparse.ArgumentParser(description=__doc__);mode=p.add_mutually_exclusive_group(required=True);mode.add_argument('--session',type=Path);mode.add_argument('--verify',type=Path)
+ p.add_argument('--repeats',type=int,default=12);p.add_argument('--out',type=Path);p.add_argument('--hdmi-only',action='store_true');a=p.parse_args()
+ if a.verify:
+  result=validate(a.verify,min_trials=a.repeats)
+  if result!=session.read(a.verify/'measurement.json')['validation']:raise ValueError('Stored offline validation differs from raw replay')
+  if a.out:
+   with a.out.open('x') as stream:json.dump(result,stream,indent=2);stream.write('\n')
+  print(json.dumps(result,indent=2))
+ else:raise SystemExit(0 if run(a.session,a.repeats,a.hdmi_only)['status']=='PASS' else 1)

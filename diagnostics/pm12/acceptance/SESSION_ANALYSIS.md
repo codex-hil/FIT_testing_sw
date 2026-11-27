@@ -11,6 +11,12 @@ held-HDMI and restoration guards, reads diagnostic SPI addresses0/1/2 twelve
 times and freezes raw clock-monitor records. It skips the full MCU/sensor,
 ADC transport, DAC and CFD tests. The shared board validator and exporter accept
 `hdmi-connector` receipts; only the HDMI case is selected in the89-case matrix.
+Use `board_check.py --verify MEASUREMENT --out NEW_JSON` to replay frozen HDMI
+clock records and compare the native validation, without any hardware access.
+Its result is also retained as `source/board-validation.json` in new exports.
+`--related` accepts a sealed same-UID successful enrollment. A failed admission
+without DNA can be included explicitly as `--unbound-enrollment PATH`; its UID
+must remain null and its context never becomes a DUT acceptance measurement.
 
 Selected-channel phase series: use the bounded Ethernet batch runner with
 `--fixture-kind phase --phase-channels 1 2 3`. Default errors still stop the
