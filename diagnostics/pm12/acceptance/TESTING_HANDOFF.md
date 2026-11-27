@@ -1,3 +1,38 @@
+## 27 listopada 2026 — testery1–4→5–8: faza PASS, błąd nie odtworzony, pakietv7
+
+Fresh DUT DNA2A17A1B40221242B, enrollment39154bae. Owner explicitly confirmed
+unchanged tester↔RJ45cable↔Kasliport paths after moving CFD1–4 toPM12ch5–8.
+Fresh discovered slot7map port0→ch8,1→7,2→6,3→5. Partia8ef0f3c9 COMPLETE,
+sesja20261127T120955Z-82ba48b3, phase-8c141068. Each101DACsettings/104raw.
+Phase-return [bins]: ch5=0/0,ch6=0/0,ch7=−1/0,ch8=0/0; allPASS, same±1binlimit.
+Port0path previously onch4 returned+5.997/+6.0binsFAIL; now onch8 returned0/0.
+Failure NOT REPRODUCED with same fixture path. Do not conclude isolated CFD
+fault or damagedch4: one trial does not isolate tester/cable/Kasli/PMchannel or
+intermittency. Other3paths passed both fittings. OldFAILch4 stays retained.
+Shared compare_phase_fittings.py binds UID/map/artifacts, verifies native hashes,
+replays104raw/case with same phase validator, produces comparisonCSV/JSON and
+portable verification. Selectedcomparison analysis/20261127-phase-fixture-comparison-v2;
+v1 kept; v2 only adds verifier JSON output, no numerical change.
+
+MCU/transport/12HDMI/identity/LHC/privateclock guards PASS. No privatePHYreset
+needed, no analogUSB/SMU route declared. NoMCU/CPLD/NVM/PLLdivider changes.
+All original SRAM/Si/PCA/mux/DIO/baseline restored, final DNA/PGOOD PASS.
+Canonicalleases RELEASED, no active hardware acquisition. Reidentify next DUT.
+
+Verified release `/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/releases/20261127-phase-fixture-move-v7`.
+Dossier+measurements.json/coverage.csv/series.csv; cumulative89:17PASS,
+3PASS_FUNCTIONAL,5COMPLETE,1FAIL,2ERROR,61NOT_RUN; REVIEW. All23selected caseJSON,
+current board validation and fixture comparison reproduced byte-identically
+using ONLY packaged inputs/tools with originalproject/network/devices denied.
+157softwaretests PASS. Archive274793079B, localreadbackPASS, SHA256
+`8074f3e6dbd32f51c8bcaa189a3795e1c65b1b01356bd48974b4f05bce789bff`.
+Publication PENDING: NAS192.168.2.18 has no fresh resolved neighbor identity and
+one read-only probe no reply; no credentials/network/router/power changes.
+Verified local archive available. Repo evidence-board2-phase-fixtures-20261127
+contains comparisonCSV/JSON, release receipt and offline replay proofs.
+Closed earlier first/second-board data unchanged. Original restored SRAM does
+not establish operational privateIPbus; next test requires explicit matchedLPM.
+
 ## 27 listopada 2026 — druga PM12, testery przełożone1–4→5–8, faza aktywna
 
 Fresh enrollment39154bae potwierdza DNA2A17A1B40221242B. Owner confirmed SAME

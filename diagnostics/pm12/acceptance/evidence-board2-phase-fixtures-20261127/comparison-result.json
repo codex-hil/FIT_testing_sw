@@ -1,0 +1,92 @@
+{
+  "board_uid": "PM12-K7-2A17A1B40221242B",
+  "status": "COMPLETE",
+  "operator_declared_same_fixture_paths": true,
+  "rows": [
+    {
+      "slot": 7,
+      "rj45_port": 0,
+      "phase_lanes": [
+        8,
+        9
+      ],
+      "before_channel": 4,
+      "after_channel": 8,
+      "before_status": "FAIL",
+      "after_status": "PASS",
+      "before_return_deltas_bins": [
+        5.997071742313324,
+        6.0
+      ],
+      "after_return_deltas_bins": [
+        0.0,
+        0.0
+      ],
+      "classification": "not_reproduced_with_same_fixture_path"
+    },
+    {
+      "slot": 7,
+      "rj45_port": 1,
+      "phase_lanes": [
+        10,
+        11
+      ],
+      "before_channel": 3,
+      "after_channel": 7,
+      "before_status": "PASS",
+      "after_status": "PASS",
+      "before_return_deltas_bins": [
+        0.0,
+        0.0
+      ],
+      "after_return_deltas_bins": [
+        -1.0,
+        0.0
+      ],
+      "classification": "return_passed_in_both_fittings"
+    },
+    {
+      "slot": 7,
+      "rj45_port": 2,
+      "phase_lanes": [
+        12,
+        13
+      ],
+      "before_channel": 2,
+      "after_channel": 6,
+      "before_status": "PASS",
+      "after_status": "PASS",
+      "before_return_deltas_bins": [
+        0.03953147877013308,
+        0.0
+      ],
+      "after_return_deltas_bins": [
+        0.0,
+        0.0
+      ],
+      "classification": "return_passed_in_both_fittings"
+    },
+    {
+      "slot": 7,
+      "rj45_port": 3,
+      "phase_lanes": [
+        14,
+        15
+      ],
+      "before_channel": 1,
+      "after_channel": 5,
+      "before_status": "PASS",
+      "after_status": "PASS",
+      "before_return_deltas_bins": [
+        0.0,
+        0.0
+      ],
+      "after_return_deltas_bins": [
+        0.0,
+        0.0
+      ],
+      "classification": "return_passed_in_both_fittings"
+    }
+  ],
+  "limits": "Association with the whole tester/cable/Kasli-port path only; no isolation of an individual component. One before/after trial does not establish intermittent-fault probability. Configured LHC timebase, no calibrated delay claim."
+}

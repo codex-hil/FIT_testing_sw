@@ -1,6 +1,5 @@
 {
   "board_uid": "PM12-K7-2A17A1B40221242B",
-  "active_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261127T120602Z-ethernet-batch-8ef0f3c9",
   "plan": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261127T120546Z-ethernet-plan-246593c2",
   "enrollment": "/srv/codex-hil-nvme/pm12-board-sessions/enrollments/39154bae40f343299c75339db99a7543",
   "scope": "Same four CFD testers moved from PM12channels1-4 to5-8; phase-return scans only, no analog USB/SMU route declared. Operator explicitly confirms every tester retained its RJ45 cable and Kasli port. Fresh physical map and raw101code scans required.",
@@ -26,5 +25,64 @@
     }
   },
   "continuity_declaration": "Owner: Tak, testery zachowa\u0142y przewody i porty Kasli",
-  "interpretation_limit": "Association with tester+cable+Kasli-port path only; no isolated component or fault probability inferred."
+  "interpretation_limit": "Association with tester+cable+Kasli-port path only; no isolated component or fault probability inferred.",
+  "batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261127T120602Z-ethernet-batch-8ef0f3c9",
+  "active_batch": null,
+  "status": "COMPLETE",
+  "session": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/20261127T120955Z-82ba48b3",
+  "phase_measurement": "measurements/phase-8c141068",
+  "after": {
+    "slot": 7,
+    "port_to_physical_channel": {
+      "0": 8,
+      "1": 7,
+      "2": 6,
+      "3": 5
+    },
+    "return_deltas_bins": {
+      "5": [
+        0,
+        0
+      ],
+      "6": [
+        0,
+        0
+      ],
+      "7": [
+        -1,
+        0
+      ],
+      "8": [
+        0,
+        0
+      ]
+    },
+    "phase_status": {
+      "5": "PASS",
+      "6": "PASS",
+      "7": "PASS",
+      "8": "PASS"
+    },
+    "raw_captures_per_channel": 104,
+    "dac_settings_per_channel": 101,
+    "return_limit_bins": 1
+  },
+  "conclusion": "Prior6bin phase-return error at port0/channel4 was not reproduced after moving that same fixture+cable+port path to channel8: measured0/0bins. Other paths passed. A single before/after trial does not isolate channel4 damage, intermittency, the tester, cable or Kasli port.",
+  "restoration": "PASS: both approved original SRAM, exact Si/PCA/mux/DIO/baseline, final physical DNA/PGOOD. Canonicalleases released. No active hardware job. No privatePHYreset needed in this batch.",
+  "release": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/releases/20261127-phase-fixture-move-v7",
+  "archive": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/releases/PM12-K7-2A17A1B40221242B-phase-fixture-move-20261127-v7.tar.gz",
+  "archive_sha256": "8074f3e6dbd32f51c8bcaa189a3795e1c65b1b01356bd48974b4f05bce789bff",
+  "archive_readback": "PASS",
+  "coverage": {
+    "required_cases": 89,
+    "PASS": 17,
+    "PASS_FUNCTIONAL": 3,
+    "COMPLETE": 5,
+    "FAIL": 1,
+    "ERROR": 2,
+    "NOT_RUN": 61
+  },
+  "offline_replay": "All23selected channel receipt JSON plus current board validation and fixture comparison byte-identical using only packaged inputs/tools; original project file access/network/devices denied.",
+  "software_validation": "157 acceptance tests PASS including fixed-path comparison, continuity declaration, mixed UID, duplicate path and artifact-mismatch rejection; original before cases independently replayed from raw.",
+  "publication": "PENDING; known NAS192.168.2.18 did not answer one read-only probe and had no resolved neighbor MAC. No credentials sent to an unidentified endpoint, no network/router/power change. Verified local package available."
 }

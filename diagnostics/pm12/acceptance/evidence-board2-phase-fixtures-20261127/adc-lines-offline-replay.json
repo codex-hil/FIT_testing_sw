@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "script": "source/additional/adc-lines-1/analysis-sources/campaign_adapters.py",
+  "network": "DENIED",
+  "external_project_files": "DENIED",
+  "sha256": "07c65a80249eb8968ec5f7ac186d2d95e09bf9eb05f835b8eba82f86e3d9ab87",
+  "bytes": 35659,
+  "blocked_external_imports": []
+}

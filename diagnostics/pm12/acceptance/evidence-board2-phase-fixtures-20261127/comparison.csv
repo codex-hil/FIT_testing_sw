@@ -1,0 +1,5 @@
+slot,rj45_port,phase_lanes,before_channel,after_channel,before_status,after_status,before_return_deltas_bins,after_return_deltas_bins,classification
+7,0,"[8, 9]",4,8,FAIL,PASS,"[5.997071742313324, 6.0]","[0.0, 0.0]",not_reproduced_with_same_fixture_path
+7,1,"[10, 11]",3,7,PASS,PASS,"[0.0, 0.0]","[-1.0, 0.0]",return_passed_in_both_fittings
+7,2,"[12, 13]",2,6,PASS,PASS,"[0.03953147877013308, 0.0]","[0.0, 0.0]",return_passed_in_both_fittings
+7,3,"[14, 15]",1,5,PASS,PASS,"[0.0, 0.0]","[0.0, 0.0]",return_passed_in_both_fittings

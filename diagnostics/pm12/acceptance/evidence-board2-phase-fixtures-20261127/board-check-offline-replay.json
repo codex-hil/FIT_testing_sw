@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "script": "source/offline-tools/board_check.py",
+  "network": "DENIED",
+  "external_project_files": "DENIED",
+  "sha256": "d8125b1b536a29771ae03b647affadd64de90efc93a9c6f3d00edc7d1d2d9340",
+  "bytes": 3414,
+  "blocked_external_imports": []
+}

@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "script": "source/related/20261127-phase-fixture-comparison-v2/offline-tools/compare_phase_fittings.py",
+  "network": "DENIED",
+  "external_project_files": "DENIED",
+  "sha256": "dbf61cbe92abaf38573bd5ebfcf37914ec9b68bd92f8c7a2b25ff49031d9bc8a",
+  "bytes": 2090,
+  "blocked_external_imports": [
+    "host"
+  ]
+}

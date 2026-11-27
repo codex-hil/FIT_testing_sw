@@ -1,0 +1,25 @@
+{
+  "board_uid": "PM12-K7-2A17A1B40221242B",
+  "archive": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/releases/PM12-K7-2A17A1B40221242B-phase-fixture-move-20261127-v7.tar.gz",
+  "sha256": "8074f3e6dbd32f51c8bcaa189a3795e1c65b1b01356bd48974b4f05bce789bff",
+  "bytes": 274793079,
+  "archive_readback": "PASS",
+  "full_manifest": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/releases/PM12-K7-2A17A1B40221242B-phase-fixture-move-20261127-v7.tar.gz.manifest.json",
+  "dossier": {
+    "board_uid": "PM12-K7-2A17A1B40221242B",
+    "integrity": "PASS",
+    "coverage": {
+      "required_cases": 89,
+      "included_cases": 89,
+      "statuses": {
+        "COMPLETE": 5,
+        "ERROR": 2,
+        "FAIL": 1,
+        "NOT_RUN": 61,
+        "PASS": 17,
+        "PASS_FUNCTIONAL": 3
+      }
+    },
+    "disposition": "REVIEW"
+  }
+}

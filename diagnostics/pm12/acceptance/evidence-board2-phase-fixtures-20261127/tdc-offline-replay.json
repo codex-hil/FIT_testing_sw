@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "script": "source/additional/tdc-1/analysis-sources/campaign_timing_adapter.py",
+  "network": "DENIED",
+  "external_project_files": "DENIED",
+  "sha256": "0e092d6c613093ec7c9e2f3323f3966b758813d4ba0d1aa699a1fb1c5cc8aecb",
+  "bytes": 109523,
+  "blocked_external_imports": [
+    "host"
+  ]
+}
