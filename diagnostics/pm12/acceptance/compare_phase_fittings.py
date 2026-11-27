@@ -104,6 +104,9 @@ def main():
         before=[load_case(p) for p in sorted((root/'before').glob('*/campaign-result.json'))]
         after=[load_case(p) for p in sorted((root/'after').glob('*/campaign-result.json'))]
         if compare(before,after,result['operator_declared_same_fixture_paths'])!=result:raise ValueError('Comparison raw replay differs')
+        if args.out:
+            if args.out.resolve().is_relative_to(root.resolve()):raise ValueError('Replay output must be outside closed comparison')
+            with args.out.open('x') as stream:json.dump(result,stream,indent=2);stream.write('\n')
         print(json.dumps(dict(board_uid=result['board_uid'],integrity='PASS',rows=result['rows']),indent=2));return
     if not args.before or not args.after or not args.out:parser.error('before/after/out required')
     before=[load_case(p) for p in args.before];after=[load_case(p) for p in args.after]
