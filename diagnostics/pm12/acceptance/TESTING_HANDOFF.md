@@ -1,3 +1,35 @@
+## 27 listopada 2026 — pierwsza PM12: HDMI po TVS PASS, sprzęt zwolniony
+
+Owner temporarily connected first board after soldering TVS at HDMI. Fresh DNA
+3A17A1B402212223. Enrollmentefd1d3c2 PASS after JTAG ribbon connected; prior
+9f5812ea no-devices error stays explicitly UNBOUND, not a DUT measurement.
+Partiad0787edc COMPLETE, sesja20261127T110022Z-cc05cfef, measurement
+board-final-ba24b5a6 with test=hdmi-connector PASS. HDMI SPI addresses0/1/2:
+0x4844/0x4d49/0x0001, four repetitions each,12/12PASS. HDMI enable1/state9/
+divider600 same before/after.12frozen clock-monitor buffers replayPASS; valid
+full windows MCLK256,GTREF640,SYS256, no system-clock-loss trigger. LHC40.0787MHz,
+Ethernet data via Kasli. No privatePHYreset needed. Initial discovery timeout
+and threeSFP0 probe timeouts retained; do not claim startup/loss qualification.
+No analog/CFD/TDC/DAC/fullMCU/sensor tests, no MCU/CPLD/NVM/PLLdivider writes.
+Both approved original SRAM images and exact Si/PCA/mux/DIO/baseline restored;
+final DNA/PGOOD PASS, canonicalleases RELEASED, no active hardware job. Board
+was declared ready to unplug. Always reidentify the next attached DUT.
+
+Verified local package:
+`/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-3A17A1B402212223/releases/20261127-hdmi-after-tvs-v1`.
+Dossier+measurements.json/coverage.csv/series.csv. This HDMI-only retest matrix:
+1PASS_FUNCTIONAL,88NOT_RUN; no overwrite/merge of closed historical results.
+Raw clock/SPI/identity/config/source/preparation/error records included. Shared
+board_check.py --verify replay byte-identical from package with network/devices/
+external project files denied.155softwaretestsPASS. Archive8150159B,
+SHA256 `079165ef6fbdd1bc2320d90d690734d87a6a1cfb7b40c3c72a7ad40bbf39fb16`,
+archive readbackPASS. SMBpublication PENDING:192.168.2.18 Errno113 No route;
+mDNS Greg-CTI unresolved, canonical read-only inventory refresh found no current
+NAS MACd0:37:45:44:7a:dc observation. Preserve publication-error receipt; no
+router/credentials/power changes. Local verified package is available.
+Repo evidence-board1-hdmi-tvs-20261127 contains index/manifest/replay/error.
+No ESD/transient or calibrated analog SI qualification inferred from this test.
+
 ## 27 listopada 2026 — pierwsza PM12 po dolutowaniu TVS HDMI, test aktywny
 
 Owner temporarily swapped DUT to first board and added TVS to HDMI. Fresh

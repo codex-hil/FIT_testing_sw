@@ -1,0 +1,9 @@
+{
+  "status": "ERROR",
+  "board_uid": "PM12-K7-3A17A1B402212223",
+  "host": "192.168.2.18",
+  "share": "codex-hil",
+  "directory": "ALICE/PM12-test-reports/PM12-K7-3A17A1B402212223/hdmi-after-tvs-20261127-v1",
+  "error": "OSError(113, 'No route to host')",
+  "remote_copy_verified": false
+}
