@@ -1,3 +1,19 @@
+## 27 listopada 2026 — pierwsza PM12 po dolutowaniu TVS HDMI, test aktywny
+
+Owner temporarily swapped DUT to first board and added TVS to HDMI. Fresh
+identity confirms DNA3A17A1B402212223, NOT second-board242B. Enrollmentefd1d3c2.
+Before owner connected JTAG, unbound enrollment9f5812ea failed no devices;
+raw/error preserved outside DUT UID. MCU/power responds. Closed old data unchanged.
+AKTYWNA partia `/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-3A17A1B402212223/setup/20261127T105624Z-ethernet-batch-d0787edc/result.json`.
+Plan5234dda4, hdmi-only, no fitted CFD/analogUSB declared. No concurrent hardware
+or producer-source edits. Matched LPM artifacts explicitly rebound to fresh UID;
+historical artifact qualification on242B does not qualify this modified board.
+Only SPI diagnostic addresses0/1/2 (12trials) plus raw frozen clock monitor;
+identity/endpoint/LHC/heldHDMI/PGOOD/rollback guards remain. No fullMCU/sensor,
+ADC transport, DAC, CFD scans. No CPLD/MCU/NVM/PLLdivider programming.
+Canonicalleases held by bounded parent, exact final SRAM/Si/PCA/mux/DIO restore.
+155softwaretests PASS. Repo evidence-board1-hdmi-tvs-20261127/index.json.
+
 ## 26 listopada 2026 — kanały1–3 faza PASS, partia12 zamknięta, pakietv6
 
 Brak aktywnej akwizycji; canonicalleases zwolnione. Partia12 e13267e2 COMPLETE,

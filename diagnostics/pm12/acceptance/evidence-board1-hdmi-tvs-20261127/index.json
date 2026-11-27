@@ -1,0 +1,10 @@
+{
+  "board_uid": "PM12-K7-3A17A1B402212223",
+  "scope": "Owner reports first PM12, HDMI TVS newly soldered; HDMI/SPI connector functional retest only. No analog/CFD/MCU/CPLD programming. Fresh enrollment required; closed historical data unchanged.",
+  "active_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-3A17A1B402212223/setup/20261127T105624Z-ethernet-batch-d0787edc",
+  "plan": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-3A17A1B402212223/setup/20261127T105612Z-ethernet-plan-5234dda4",
+  "enrollment": "/srv/codex-hil-nvme/pm12-board-sessions/enrollments/efd1d3c2e2484959a5ef1a104ef49a25",
+  "prior_unbound_admission_error": "/srv/codex-hil-nvme/pm12-board-sessions/enrollments/9f5812ea4ecd4f02a94f10d96190af43",
+  "prior_error_scope": "JTAG no devices before owner connected ribbon; no DNA obtained, not assigned as a DUT measurement",
+  "software_validation": "155 acceptance tests PASS"
+}
