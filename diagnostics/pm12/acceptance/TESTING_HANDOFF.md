@@ -1,3 +1,21 @@
+## 27 listopada 2026 — druga PM12, testery przełożone1–4→5–8, faza aktywna
+
+Fresh enrollment39154bae potwierdza DNA2A17A1B40221242B. Owner confirmed SAME
+four testers, each retains SAME RJ45 cable and SAME Kasli port after moving
+physical PM12channels1–4→5–8. No analogUSB/SMU fitting declared. Previous map
+slot7port0→ch4 failed phase return+5.997/+6bins,ports1/2/3→ch3/2/1 passed.
+Current map must be freshly discovered; do not assume order5–8. Association is
+with entire tester+cable+Kasli-port path, not isolated CFD fault proof.
+AKTYWNA `/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261127T120602Z-ethernet-batch-8ef0f3c9/result.json`.
+Plan246593c2, selected5–8,101DACcodes,1ssettle,same1binreturncriterion. Explicit
+bounded continuation only after complete raw-replayed return failure and checked
+inhibition. Fresh UID/endpoint/clock/MCU/transport/HDMI guards; full rollback.
+Canonicalleases held; no concurrent hardware or loaded-source changes.
+New offline compare_phase_fittings.py reuses raw validator/native manifests,
+snapshots portable comparison inputs and refuses mixed UID/changed fixtures.
+Repo evidence-board2-phase-fixtures-20261127/index.json. First-board TVS retest
+is closed; its local package verified, SMB publication still pending offlineNAS.
+
 ## 27 listopada 2026 — pierwsza PM12: HDMI po TVS PASS, sprzęt zwolniony
 
 Owner temporarily connected first board after soldering TVS at HDMI. Fresh DNA

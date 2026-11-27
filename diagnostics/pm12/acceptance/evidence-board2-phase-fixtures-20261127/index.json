@@ -1,0 +1,30 @@
+{
+  "board_uid": "PM12-K7-2A17A1B40221242B",
+  "active_batch": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261127T120602Z-ethernet-batch-8ef0f3c9",
+  "plan": "/srv/codex-hil-nvme/pm12-board-sessions/PM12-K7-2A17A1B40221242B/setup/20261127T120546Z-ethernet-plan-246593c2",
+  "enrollment": "/srv/codex-hil-nvme/pm12-board-sessions/enrollments/39154bae40f343299c75339db99a7543",
+  "scope": "Same four CFD testers moved from PM12channels1-4 to5-8; phase-return scans only, no analog USB/SMU route declared. Operator explicitly confirms every tester retained its RJ45 cable and Kasli port. Fresh physical map and raw101code scans required.",
+  "before": {
+    "slot": 7,
+    "port_to_physical_channel": {
+      "0": 4,
+      "1": 3,
+      "2": 2,
+      "3": 1
+    },
+    "failed_return_path": {
+      "port": 0,
+      "physical_channel": 4,
+      "lanes": [
+        8,
+        9
+      ],
+      "deltas_bins": [
+        5.997071742313324,
+        6.0
+      ]
+    }
+  },
+  "continuity_declaration": "Owner: Tak, testery zachowa\u0142y przewody i porty Kasli",
+  "interpretation_limit": "Association with tester+cable+Kasli-port path only; no isolated component or fault probability inferred."
+}

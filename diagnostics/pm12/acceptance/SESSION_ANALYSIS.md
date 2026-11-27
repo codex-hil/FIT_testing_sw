@@ -1,5 +1,15 @@
 # Session analysis and partial report exports
 
+To track a phase fault after moving unchanged testers/cables between DUT
+channels, use `compare_phase_fittings.py --before FOUR_RECEIPTS --after
+FOUR_RECEIPTS --same-fixture-paths --out NEW_DIRECTORY`. The explicit continuity
+flag records the operator's confirmation. It binds cases to physical UID and
+discovered slot/port/lane map, checks native parent/capture hashes, and reuses
+the shared phase raw validator. It snapshots the needed raw data and tools;
+`--verify DIRECTORY` replays the comparison offline. Results associate a failure
+with the entire tester/cable/Kasli-port path, without isolating one component or
+inferring a failure probability from one before/after trial.
+
 HDMI connector retest after a wiring/TVS change: enroll the actual board again,
 then explicitly bind the reviewed artifacts with `link_profile.py --board-only
 --bind-artifacts-to-board --profile-out NEW_PROFILE` when changing DUT UID. This
