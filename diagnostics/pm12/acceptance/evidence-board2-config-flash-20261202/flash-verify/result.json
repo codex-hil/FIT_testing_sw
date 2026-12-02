@@ -1,0 +1,177 @@
+{
+  "status": "ERROR",
+  "utc": "2026-12-02T12:04:56.805981+00:00",
+  "scope": "Read-only config flash backup using SRAM SPI helper. No flash erase/program commands.",
+  "pgood": [
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=1EFC6FBF9EFC STATE 2157..2162=8900000100000088034E0103 GPIOR0=02 A_OUT=1A TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2119
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=1EFC6FBF9EFC STATE 2157..2162=89000001000000BD014E0103 GPIOR0=02 A_OUT=1A TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2124
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=1EFC6FBF9EFC STATE 2157..2162=89000001000000DA034E0103 GPIOR0=02 A_OUT=1A TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2111
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=1EFC6FBF9EFC STATE 2157..2162=8900000100000010024E0103 GPIOR0=02 A_OUT=1A TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2116
+    }
+  ],
+  "bus_release": {
+    "command": "@CFG BOOT",
+    "reply": "CFG BOOT REQUESTED CHECK INIT DONE\r\n",
+    "duration_s": 0.2117
+  },
+  "readback_pass": true,
+  "bytes": 8388608,
+  "sha256": "43657e027ba6572f97f2c39d50e78728ac4f38df7b1343975fd8db7475612d9a",
+  "image_bytes": 6692572,
+  "unchanged_tail_bytes": 1696036,
+  "preboot_pgood": [
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=1EFC4FFF5FFC STATE 2157..2162=891F000100000023034F0103 GPIOR0=02 A_OUT=1A TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2115
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=1EFC4FFF5FFC STATE 2157..2162=891F000100000058014F0103 GPIOR0=02 A_OUT=1A TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2107
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=1EFC4FFF5FFC STATE 2157..2162=891F000100000077034F0103 GPIOR0=02 A_OUT=1A TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2114
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=1EFC4FFF5FFC STATE 2157..2162=891F0001000000AC014F0103 GPIOR0=02 A_OUT=1A TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2117
+    }
+  ],
+  "hold": {
+    "command": "@CFG HOLD",
+    "reply": "CFG HELD FPGA SRAM LOST\r\n",
+    "duration_s": 0.2127
+  },
+  "held": {
+    "command": "@CFG",
+    "reply": "CFG PORTD IN=F1 05\r\n",
+    "duration_s": 0.2126
+  },
+  "boot_request": {
+    "command": "@CFG BOOT",
+    "reply": "CFG BOOT REQUESTED CHECK INIT DONE\r\n",
+    "duration_s": 0.2116
+  },
+  "boot_polls": [
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2127
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2114
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2114
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2121
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2115
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2119
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2123
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2124
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2124
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2117
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2116
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2115
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2118
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2122
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.212
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2117
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2123
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2117
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2126
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2116
+    }
+  ],
+  "error": "RuntimeError('No DONE/INIT/PROGRAM after flash boot')"
+}

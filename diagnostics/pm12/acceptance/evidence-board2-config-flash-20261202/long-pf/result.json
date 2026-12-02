@@ -1,0 +1,71 @@
+{
+  "status": "PASS_PF_CRC_AND_SECTOR_RESTORE",
+  "utc": "2026-12-02T11:49:54.066904+00:00",
+  "target": "blank final64KiB sector, full65536byte transfer then restore erased state",
+  "writes": [
+    {
+      "start": 8323072,
+      "bytes": 65536,
+      "sha256": "7daca2095d0438260fa849183dfc67faa459fdf4936e1bc91eec6b281b27e4c2",
+      "jedec_reply": "00176001",
+      "expected_crc": "7A984772",
+      "chunks": 256,
+      "started_monotonic": 94164.40197979,
+      "reported_crc": "7A984772",
+      "elapsed_s": 6.748413413006347,
+      "crc_match": true
+    },
+    {
+      "start": 8323072,
+      "bytes": 256,
+      "sha256": "3d6876a0146de8576eb2395a858de1213d1b92c65b779df3a331cfd5a4584546",
+      "jedec_reply": "00176001",
+      "expected_crc": "7BEAEA80",
+      "chunks": 1,
+      "started_monotonic": 94171.59309925,
+      "reported_crc": "7BEAEA80",
+      "elapsed_s": 0.39499175899254624,
+      "crc_match": true
+    }
+  ],
+  "dna": "2A17A1B40221242B",
+  "pgood": [
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=5E7C5FF7FFFC STATE 2157..2162=090004FA000000AB00450103 GPIOR0=02 A_OUT=5A TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2122
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=5E7C5FF77FFC STATE 2157..2162=090004FA000000C702450103 GPIOR0=02 A_OUT=5A TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2127
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=5E7C5FF77FFC STATE 2157..2162=090004FA000000FC00450103 GPIOR0=02 A_OUT=5A TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.212
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=5E7C5FF7FFFC STATE 2157..2162=090004FA0000001903450103 GPIOR0=02 A_OUT=5A TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2119
+    }
+  ],
+  "before": {
+    "command": "RS",
+    "reply": "Board S/N: 1803 Flash Timestamp: 852AD92B\r\nExternal power source: OK\r\nTemperature    32.5 NORMAL\r\nBoard power ON, OK\r\nClock source PRIMARY, PLL LOCKED\r\nFPGA not ready\r\n",
+    "duration_s": 0.2117
+  },
+  "after_test": [
+    {
+      "command": "@CFG",
+      "reply": "OK\r\nCFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2123
+    },
+    {
+      "command": "RS",
+      "reply": "Board S/N: 1803 Flash Timestamp: 852AD92B\r\nExternal power source: OK\r\nTemperature    32.6 NORMAL\r\nBoard power ON, OK\r\nClock source PRIMARY, PLL LOCKED\r\nFPGA not ready\r\n",
+      "duration_s": 0.2122
+    }
+  ]
+}

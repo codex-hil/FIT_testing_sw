@@ -1,0 +1,66 @@
+{
+  "status": "PASS_NATIVE_PF_FULL_IMAGE_CRC",
+  "utc": "2026-12-02T11:52:19.758760+00:00",
+  "target": "Approved LPM image at flash address zero through native ATxmega PF",
+  "writes": [
+    {
+      "start": 0,
+      "bytes": 6692572,
+      "sha256": "3969f64661a19b0f81755bc9b945fcd84daf2d8561be3ba580fee5d904aac8f8",
+      "jedec_reply": "00176001",
+      "expected_crc": "4D763066",
+      "chunks": 26143,
+      "started_monotonic": 94310.920143427,
+      "reported_crc": "4D763066",
+      "elapsed_s": 692.2934211259999,
+      "crc_match": true
+    }
+  ],
+  "dna": "2A17A1B40221242B",
+  "pgood": [
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=5E7C5FF7FFFC STATE 2157..2162=090004FA0000004903450103 GPIOR0=02 A_OUT=5A TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2116
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=5E7C5FF77FFC STATE 2157..2162=090004FA0000007F01450103 GPIOR0=02 A_OUT=5A TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2122
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=5E7C5FF7FFFC STATE 2157..2162=090004FA0000009B03450103 GPIOR0=02 A_OUT=5A TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2122
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=5E7C5FF7FFFC STATE 2157..2162=090004FA000000D001450103 GPIOR0=02 A_OUT=5A TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2119
+    }
+  ],
+  "before": {
+    "command": "RS",
+    "reply": "Board S/N: 1803 Flash Timestamp: 852AD92B\r\nExternal power source: OK\r\nTemperature    32.5 NORMAL\r\nBoard power ON, OK\r\nClock source PRIMARY, PLL LOCKED\r\nFPGA not ready\r\n",
+    "duration_s": 0.2118
+  },
+  "image_sha256": "3969f64661a19b0f81755bc9b945fcd84daf2d8561be3ba580fee5d904aac8f8",
+  "image_bytes": 6692572,
+  "after_program": [
+    {
+      "command": "@CFG",
+      "reply": "OK\r\nCFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2115
+    },
+    {
+      "command": "RS",
+      "reply": "Board S/N: 1803 Flash Timestamp: 852AD92B\r\nExternal power source: OK\r\nTemperature    33.3 NORMAL\r\nBoard power ON, OK\r\nClock source PRIMARY, PLL LOCKED\r\nFPGA not ready\r\n",
+      "duration_s": 0.2121
+    },
+    {
+      "command": "@FPGATEST",
+      "reply": "ERR POWER\r\n",
+      "duration_s": 0.2112
+    }
+  ]
+}

@@ -1,0 +1,388 @@
+{
+  "status": "PASS_MCU_UPDATE_FULL_READBACK_AND_FLASH_BOOT",
+  "utc": "2026-12-02T12:08:00.011111+00:00",
+  "scope": "Read-only config flash backup using SRAM SPI helper. No flash erase/program commands.",
+  "readback_pass": true,
+  "bytes": 8388608,
+  "sha256": "43657e027ba6572f97f2c39d50e78728ac4f38df7b1343975fd8db7475612d9a",
+  "image_bytes": 6692572,
+  "unchanged_tail_bytes": 1696036,
+  "preboot_pgood": [
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=1EFC6FBF9EFC STATE 2157..2162=891F000100000069004F0103 GPIOR0=02 A_OUT=1A TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2114
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=1EFC6FBF9EFC STATE 2157..2162=891F000100000086024F0103 GPIOR0=02 A_OUT=1A TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2115
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=1EFC6FBF9EFC STATE 2157..2162=891F0001000000BB004F0103 GPIOR0=02 A_OUT=1A TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2114
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=1EFC6FBF9EFC STATE 2157..2162=891F0001000000D9024F0103 GPIOR0=02 A_OUT=1A TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2117
+    }
+  ],
+  "hold": {
+    "command": "@CFG HOLD",
+    "reply": "CFG HELD FPGA SRAM LOST\r\n",
+    "duration_s": 0.2116
+  },
+  "held": {
+    "command": "@CFG",
+    "reply": "CFG PORTD IN=F1 05\r\n",
+    "duration_s": 0.2119
+  },
+  "boot_request": {
+    "command": "@CFG BOOT",
+    "reply": "CFG BOOT REQUESTED CHECK INIT DONE\r\n",
+    "duration_s": 0.2121
+  },
+  "boot_start_monotonic": 95210.14521695,
+  "boot_polls": [
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2123
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2122
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.212
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.212
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2126
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2121
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2122
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2118
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2128
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2124
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2126
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2126
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2108
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.212
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.212
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2118
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2113
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2114
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2123
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2117
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2118
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2127
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2117
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2117
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2119
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2123
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2116
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2117
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2122
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.212
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2114
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2115
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2121
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2115
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.212
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2112
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2123
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F7 07\r\n",
+      "duration_s": 0.2116
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=BF 07\r\n",
+      "duration_s": 0.2117
+    }
+  ],
+  "boot_done_elapsed_s": 17.7862456139992,
+  "after_boot": [
+    {
+      "command": "RS",
+      "reply": "Board S/N: 1803 Flash Timestamp: 852AD92B\r\nExternal power source: OK\r\nTemperature    33.6 NORMAL\r\nBoard power ON, OK\r\nClock source PRIMARY, PLL LOCKED\r\nFPGA not ready\r\n",
+      "duration_s": 0.2119
+    },
+    {
+      "command": "@FPGA",
+      "reply": "FPGA REG=40 0000\r\nFPGA REG=41 504D\r\nFPGA REG=42 5350\r\nFPGA REG=43 0001\r\nFPGA REG=44 0000\r\n",
+      "duration_s": 0.2114
+    },
+    {
+      "command": "@FPGATEST",
+      "reply": "FPGA TEST PASS 32 RESTORED\r\n",
+      "duration_s": 0.2118
+    }
+  ],
+  "mcu_spi_pass": true,
+  "postboot_jtag": {
+    "host_timed_rates": {
+      "elapsed_host_s": 1.004,
+      "sys_hz": 40091733.067729086,
+      "net_hz": 120275199.20318726,
+      "scope": "Uncalibrated host/JTAG-timed observation; no jitter/clock acceptance"
+    },
+    "bypass_rows": [
+      {
+        "tdi": "0000000000000000",
+        "tdo": "0000000000000000",
+        "compatible_delays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48
+        ]
+      },
+      {
+        "tdi": "ffffffffffffffff",
+        "tdo": "ffffffffffffe000",
+        "compatible_delays": [
+          13
+        ]
+      },
+      {
+        "tdi": "0123456789abcdef",
+        "tdo": "68acf13579bde000",
+        "compatible_delays": [
+          13
+        ]
+      },
+      {
+        "tdi": "fedcba9876543210",
+        "tdo": "97530eca86420000",
+        "compatible_delays": [
+          13
+        ]
+      },
+      {
+        "tdi": "a5a55a5af00f0ff0",
+        "tdo": "ab4b5e01e1fe0000",
+        "compatible_delays": [
+          13
+        ]
+      }
+    ],
+    "measured_delay_candidates": [
+      13
+    ],
+    "expected_delay": 13,
+    "bypass_pass": true,
+    "integrated_states": {
+      "BEFORE": {
+        "supported_integrated_report": true,
+        "flags": 1007,
+        "rx_frames": 0,
+        "tx_frames": 0,
+        "rx_bytes": 0,
+        "tx_bytes": 0,
+        "rx_errors": 0,
+        "ipbus_strobes": 0,
+        "net_tick": 603894475,
+        "command": 0
+      },
+      "AFTER": {
+        "supported_integrated_report": true,
+        "flags": 1007,
+        "rx_frames": 0,
+        "tx_frames": 0,
+        "rx_bytes": 0,
+        "tx_bytes": 0,
+        "rx_errors": 0,
+        "ipbus_strobes": 0,
+        "net_tick": 724650775,
+        "command": 0
+      }
+    }
+  },
+  "cold_power_cycle": "NOT_RUN; PROGRAM_B reconfiguration and native USER1 functional signature verified"
+}

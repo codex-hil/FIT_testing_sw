@@ -1,0 +1,18 @@
+{
+  "/srv/codex-hil-nvme/pm12-config-flash-20261201/flash-backup03/flash-backup1.bin": {
+    "bytes": 8388608,
+    "sha256": "9f9b02f5ee6cbef5e018c1ee424095fc21a842ea6968c0d36114b5930dab2ba1"
+  },
+  "/srv/codex-hil-nvme/pm12-config-flash-20261201/flash-backup03/flash-backup2.bin": {
+    "bytes": 8388608,
+    "sha256": "9f9b02f5ee6cbef5e018c1ee424095fc21a842ea6968c0d36114b5930dab2ba1"
+  },
+  "/srv/codex-hil-nvme/pm12-config-flash-20261201/flash-backup03/boot-image.bin": {
+    "bytes": 6692572,
+    "sha256": "3969f64661a19b0f81755bc9b945fcd84daf2d8561be3ba580fee5d904aac8f8"
+  },
+  "/srv/codex-hil-nvme/pm12-config-flash-20261201/flash-verify/flash-backup1.bin": {
+    "bytes": 8388608,
+    "sha256": "43657e027ba6572f97f2c39d50e78728ac4f38df7b1343975fd8db7475612d9a"
+  }
+}

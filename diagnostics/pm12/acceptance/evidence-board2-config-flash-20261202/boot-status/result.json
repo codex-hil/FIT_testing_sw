@@ -1,0 +1,32 @@
+{
+  "status": "COMPLETE_READ_ONLY_CONFIG_STATUS",
+  "utc": "2026-12-02T12:06:43.104343+00:00",
+  "scope": "Read-only config flash backup using SRAM SPI helper. No flash erase/program commands.",
+  "pgood": [
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=1EFC6FBF9EFC STATE 2157..2162=891F0001000000C0014F0103 GPIOR0=02 A_OUT=1A TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2116
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=1EFC6FBF9EFC STATE 2157..2162=891F0001000000DC034F0103 GPIOR0=02 A_OUT=1A TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2123
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=1EFC6FBF9EFC STATE 2157..2162=891F000100000011024F0103 GPIOR0=02 A_OUT=1A TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2113
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=1EFC6FBF9EFC STATE 2157..2162=891F000100000047004F0103 GPIOR0=02 A_OUT=1A TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2122
+    }
+  ],
+  "bus_release": {
+    "command": "@CFG BOOT",
+    "reply": "CFG BOOT REQUESTED CHECK INIT DONE\r\n",
+    "duration_s": 0.2123
+  }
+}

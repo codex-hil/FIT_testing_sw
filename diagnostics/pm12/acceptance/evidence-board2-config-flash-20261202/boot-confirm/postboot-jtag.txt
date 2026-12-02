@@ -1,0 +1,39 @@
+
+****** Vivado v2025.2 (64-bit)
+  **** SW Build 6299465 on Fri Nov 14 12:34:56 MST 2025
+  **** IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025
+  **** SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025
+  **** Start of session at: Wed Dec  2 12:08:23 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source /home/codex-hil/fit-testing-publish/diagnostics/pm12/acceptance/probe_bypass.tcl -notrace
+INFO: [Labtools 27-2285] Connecting to hw_server url TCP:localhost:3121
+INFO: [Labtools 27-3415] Connecting to cs_server url TCP:localhost:0
+INFO: [Labtools 27-3417] Launching cs_server...
+INFO: [Labtools 27-2221] Launch Output:
+
+
+******** Xilinx cs_server v2025.2.0
+  ****** Build date   : Nov 13 2025-23:16:52
+    **** Build number : 2025.2.1763075812
+      ** Copyright 2017-2022 Xilinx, Inc. All Rights Reserved.
+      ** Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+
+
+
+connect_hw_server: Time (s): cpu = 00:00:08 ; elapsed = 00:00:33 . Memory (MB): peak = 1638.629 ; gain = 0.000 ; free physical = 435 ; free virtual = 15787
+INFO: [Labtoolstcl 44-466] Opening hw_target localhost:3121/xilinx_tcf/Digilent/210249A73E43
+INFO: [Labtoolstcl 44-467] Setting hw_target localhost:3121/xilinx_tcf/Digilent/210249A73E43 into jtag_mode
+IDS 16d8a09316d8a09316d8a09316d8a09316d8a09316d8a09316d8a09316d8a09316d8a09316d8a09316d8a09316d8a0930364c093
+BYPASS 0000000000000000 0000000000000000
+BYPASS ffffffffffffffff ffffffffffffe000
+BYPASS 0123456789abcdef 68acf13579bde000
+BYPASS fedcba9876543210 97530eca86420000
+BYPASS a5a55a5af00f0ff0 ab4b5e01e1fe0000
+REPORT_BEFORE 0000000023feb2cb000000000000000000000000000000000000000000000000000003ef504d4442000000000000000000000000000000000007617372a1504d5a04
+REPORT_TIME_BEFORE 1796213340599
+REPORT_AFTER 000000002b314b17000000000000000000000000000000000000000000000000000003ef504d444200000000000000000000000000000000000763d9a565504d5a04
+REPORT_TIME_AFTER 1796213341603
+INFO: [Labtoolstcl 44-464] Closing hw_target localhost:3121/xilinx_tcf/Digilent/210249A73E43
+INFO: [Common 17-206] Exiting Vivado at Wed Dec  2 12:09:01 2026...

@@ -1,0 +1,12 @@
+{
+  "start": 8323072,
+  "bytes": 65536,
+  "sha256": "7daca2095d0438260fa849183dfc67faa459fdf4936e1bc91eec6b281b27e4c2",
+  "jedec_reply": "00176001",
+  "expected_crc": "7A984772",
+  "chunks": 256,
+  "started_monotonic": 94164.40197979,
+  "reported_crc": "7A984772",
+  "elapsed_s": 6.748413413006347,
+  "crc_match": true
+}

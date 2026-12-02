@@ -1,0 +1,53 @@
+{
+  "status": "PASS",
+  "utc": "2026-12-02T11:42:12.197337+00:00",
+  "commands": [
+    {
+      "command": "@CFG HOLD",
+      "reply": "CFG HELD FPGA SRAM LOST\r\n",
+      "duration_s": 0.2117
+    },
+    {
+      "command": "@CFG",
+      "reply": "CFG PORTD IN=F1 05\r\n",
+      "duration_s": 0.2113
+    },
+    {
+      "command": "@FLASHID",
+      "reply": "FLASH JEDEC=016017\r\n",
+      "duration_s": 0.2115
+    },
+    {
+      "command": "@FLASHREAD 000000 10",
+      "reply": "FLASH DATA=FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF\r\n",
+      "duration_s": 0.2117
+    }
+  ],
+  "pgood": [
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=DE7C7FF7FFFC STATE 2157..2162=09000401000000D802240103 GPIOR0=02 A_OUT=DA TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2108
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=DE7C7FF77FFC STATE 2157..2162=090004010000000E01240103 GPIOR0=02 A_OUT=DA TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2119
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=DE7C7FF77FFC STATE 2157..2162=090004010000002B03250103 GPIOR0=02 A_OUT=DA TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2117
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=DE7C7FF7FFFC STATE 2157..2162=090004010000006101250103 GPIOR0=02 A_OUT=DA TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2115
+    }
+  ],
+  "release": {
+    "command": "@CFG BOOT",
+    "reply": "CFG BOOT REQUESTED CHECK INIT DONE\r\n",
+    "duration_s": 0.2115
+  }
+}
