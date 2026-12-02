@@ -1,0 +1,47 @@
+
+****** Vivado v2025.2 (64-bit)
+  **** SW Build 6299465 on Fri Nov 14 12:34:56 MST 2025
+  **** IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025
+  **** SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025
+  **** Start of session at: Wed Dec  2 12:43:42 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source /srv/codex-hil-nvme/pm12-qspi-20261202/program.tcl -notrace
+INFO: [Labtools 27-2285] Connecting to hw_server url TCP:localhost:3121
+INFO: [Labtools 27-3415] Connecting to cs_server url TCP:localhost:0
+INFO: [Labtools 27-3417] Launching cs_server...
+INFO: [Labtools 27-2221] Launch Output:
+
+
+******** Xilinx cs_server v2025.2.0
+  ****** Build date   : Nov 13 2025-23:16:52
+    **** Build number : 2025.2.1763075812
+      ** Copyright 2017-2022 Xilinx, Inc. All Rights Reserved.
+      ** Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+
+
+
+connect_hw_server: Time (s): cpu = 00:00:08 ; elapsed = 00:00:33 . Memory (MB): peak = 1602.273 ; gain = 0.176 ; free physical = 1687 ; free virtual = 15990
+INFO: [Labtoolstcl 44-466] Opening hw_target localhost:3121/xilinx_tcf/Digilent/210249A73E43
+INFO: [Labtools 27-1434] Device xc7k160t (JTAG device index = 12) is programmed with a design that has no supported soft debug core(s) in it.
+FLASH_STAGE PARTS s25fl064l-qspi-x1-dual_stacked s25fl064l-qspi-x1-single s25fl064l-qspi-x2-dual_stacked s25fl064l-qspi-x2-single s25fl064l-qspi-x8-dual_parallel s25fl064l-qspi-x4-dual_stacked s25fl064l-qspi-x4-single s25fl064l-spi-x1_x2_x4 s25fl064l-spi-x1_x2_x4 s25fl064l-spi-x1_x2_x4 s25fl064l-spi-x1_x2_x4 s25fl064l-spi-x1_x2_x4 s25fl064l-spi-x1_x2_x4 s25fl064l-spi-x1_x2_x4 s25fl064l-spi-x1_x2_x4 s25fl064l-spi-x1_x2_x4 s25fl064l-qspi-x1-dual_stacked s25fl064l-qspi-x1-single s25fl064l-qspi-x2-dual_stacked s25fl064l-qspi-x2-single s25fl064l-qspi-x8-dual_parallel s25fl064l-qspi-x4-dual_stacked s25fl064l-qspi-x4-single s25fl064l-spi-x1_x2_x4
+FLASH_STAGE READ_HELPER_SRAM_ONLY
+INFO: [Labtools 27-3164] End of startup status: HIGH
+FLASH_STAGE PROGRAM_QSPI33
+Mfg ID : 1   Memory Type : 60   Memory Capacity : 17   Device ID 1 : 0   Device ID 2 : 0
+Performing Erase Operation...
+Erase Operation successful.
+Performing Program and Verify Operations...
+Program/Verify Operation successful.
+INFO: [Labtoolstcl 44-377] Flash programming completed successfully
+program_hw_cfgmem: Time (s): cpu = 00:00:00.17 ; elapsed = 00:03:32 . Memory (MB): peak = 1620.656 ; gain = 6.383 ; free physical = 1724 ; free virtual = 16041
+FLASH_STAGE INDEPENDENT_FULL_READBACK
+Mfg ID : 1   Memory Type : 60   Memory Capacity : 17   Device ID 1 : 0   Device ID 2 : 0
+Performing Readback Operation...
+INFO: [Xicom 50-213] Readback file: /srv/codex-hil-nvme/pm12-qspi-20261202/program/flash-after.bin
+Readback Operation successful.
+readback_hw_cfgmem: Time (s): cpu = 00:00:00.05 ; elapsed = 00:00:30 . Memory (MB): peak = 1638.500 ; gain = 17.844 ; free physical = 1707 ; free virtual = 16032
+QSPI_PROGRAM_VERIFY_COMPLETE
+INFO: [Labtoolstcl 44-464] Closing hw_target localhost:3121/xilinx_tcf/Digilent/210249A73E43
+INFO: [Common 17-206] Exiting Vivado at Wed Dec  2 12:48:24 2026...

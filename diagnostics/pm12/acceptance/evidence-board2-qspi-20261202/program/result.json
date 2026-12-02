@@ -1,0 +1,36 @@
+{
+  "status": "PASS_JTAG_FLASH_PROGRAM_FULL_READBACK",
+  "utc": "2026-12-02T12:43:37.767106+00:00",
+  "scope": "JTAG configuration Flash erase/program/verify; approved same routed design QSPIx4 CONFIGRATE33",
+  "bit_sha256": "a8feaeeba6e665459ac39ff7f33297a0e7ccb10f0103216d3ec0475fd0c65be7",
+  "pgood": [
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=9EFC6FBF9EFC STATE 2157..2162=89000001000000FE00550103 GPIOR0=02 A_OUT=9A TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2124
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=9EFC6FBF9EFC STATE 2157..2162=890000010000001A03550103 GPIOR0=02 A_OUT=9A TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2118
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=9EFC6FBF9EFC STATE 2157..2162=890000010000005001550103 GPIOR0=02 A_OUT=9A TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2122
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=9EFC6FBF9EFC STATE 2157..2162=890000010000006D03550103 GPIOR0=02 A_OUT=9A TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2117
+    }
+  ],
+  "bus_release": {
+    "command": "@CFG BOOT",
+    "reply": "CFG BOOT REQUESTED CHECK INIT DONE\r\n",
+    "duration_s": 0.2118
+  },
+  "bytes": 8388608,
+  "sha256": "0a096ad55891c10f413e980dcb24be772fbad92be71d0e50d03a121590949b31",
+  "image_bytes": 6692572
+}

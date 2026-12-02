@@ -1,0 +1,325 @@
+{
+  "status": "ERROR",
+  "utc": "2026-12-02T12:50:05.017883+00:00",
+  "scope": "Read-only config flash backup using SRAM SPI helper. No flash erase/program commands.",
+  "before": [
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000004600190100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2119
+    },
+    {
+      "command": "RS",
+      "reply": "Board S/N: 1803 Flash Timestamp: 852AD92B\r\nExternal power source: OK\r\nTemperature    28.0 NORMAL\r\nBoard power OFF\r\n",
+      "duration_s": 0.2124
+    }
+  ],
+  "on": {
+    "command": "ON",
+    "reply": "OK\r\n",
+    "duration_s": 0.2119
+  },
+  "powerup_gpio": [
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=01000001000000B601180100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2122
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=01000001000000D303180100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2121
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000000802180100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2126
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000003C00180100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.212
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000005902180100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2117
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000008F00180100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2117
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=01000001000000AC02180100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2125
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=01000001000000E100180100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2107
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=01000001000000FF02180100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2124
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000003401180100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2111
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000005203170100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.212
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000008801170100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2125
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=01000001000000A403160100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2119
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=01000001000000DA01160100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2129
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000000E00160100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2122
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000002B02160100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2118
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000006000160100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2119
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000007E02160100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2117
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=01000001000000B300160100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2114
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=01000001000000D102160100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2117
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000000601160100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2115
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000002303150100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2115
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000005901150100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2121
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000007603150100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2121
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=01000001000000AB01150100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2116
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=01000001000000C903140100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2124
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=01000001000000FD01140100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2126
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000003200140100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2118
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000004F02140100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2126
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000008400140100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2118
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=01000001000000A102150100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2117
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=01000001000000D700150100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2115
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=01000001000000F402140100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2121
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000002901140100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2122
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000004603140100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.212
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000007B01140100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2118
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000009803140100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.212
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=01000001000000CE01140100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2111
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000000400140100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2122
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000002102140100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2118
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000005600140100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2118
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000007402130100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2117
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=01000001000000A900130100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2119
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=01000001000000C702130100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2119
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=01000001000000FC00130100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2115
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000001A03130100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2121
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000004F01130100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2117
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000006C03130100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.212
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=01000001000000A101130100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2122
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=01000001000000BE03120100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.212
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=01000001000000F401120100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2115
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000002A00120100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2122
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000004702110100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2108
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000007D00110100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2115
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000009B02120100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2117
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=01000001000000D000120100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2115
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=01000001000000EE02120100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2118
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000002401120100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.212
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000004103110100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2121
+    },
+    {
+      "command": "@HW",
+      "reply": "HW V2 PORTS A..F=FF000000021C STATE 2157..2162=010000010000007601110100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\r\n",
+      "duration_s": 0.2121
+    }
+  ],
+  "error": "RuntimeError(\"PGOOD not stable before sensor access; last HW=[{'command': '@HW', 'reply': 'HW V2 PORTS A..F=FF000000021C STATE 2157..2162=01000001000000B3000E0100 GPIOR0=00 A_OUT=FB TEMPFLAGS=00 TEMPSEEN=00\\\\r\\\\n', 'duration_s': 0.1209}]\")"
+}

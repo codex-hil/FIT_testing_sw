@@ -1,0 +1,10 @@
+{
+  "pm12_lpm_qspi33.bit": {
+    "bytes": 6692699,
+    "sha256": "a8feaeeba6e665459ac39ff7f33297a0e7ccb10f0103216d3ec0475fd0c65be7"
+  },
+  "pm12_lpm_qspi33.bin": {
+    "bytes": 6692572,
+    "sha256": "3eaeab0cbdd8c990925c83de9d7f4c0688270028c79079bca86493fb4329fb01"
+  }
+}

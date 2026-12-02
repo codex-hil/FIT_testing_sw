@@ -1,0 +1,103 @@
+Acquired Dell heavy-build slot 1/3
+
+****** Vivado v2025.2 (64-bit)
+  **** SW Build 6299465 on Fri Nov 14 12:34:56 MST 2025
+  **** IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025
+  **** SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025
+  **** Start of session at: Wed Dec  2 12:42:20 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source /srv/nvme-fast-1/vivado-work/pm12-qspi-20261202.tcl
+# set_param general.maxThreads 4
+# open_checkpoint /srv/nvme-fast-1/vivado-work/pm12-default-lpm-20261126-a/build/pm12_ipbus_adc.dcp
+Command: open_checkpoint /srv/nvme-fast-1/vivado-work/pm12-default-lpm-20261126-a/build/pm12_ipbus_adc.dcp
+
+Starting open_checkpoint Task
+
+Time (s): cpu = 00:00:00.03 ; elapsed = 00:00:00.03 . Memory (MB): peak = 1489.695 ; gain = 0.000 ; free physical = 43263 ; free virtual = 68628
+INFO: [Device 21-403] Loading part xc7k160tffg676-3
+Netlist sorting complete. Time (s): cpu = 00:00:00.08 ; elapsed = 00:00:00.07 . Memory (MB): peak = 1763.484 ; gain = 0.000 ; free physical = 42987 ; free virtual = 68380
+INFO: [Netlist 29-17] Analyzing 702 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-479] Netlist was created with Vivado 2025.2
+INFO: [Project 1-570] Preparing netlist for logic optimization
+Read ShapeDB Complete: Time (s): cpu = 00:00:00.02 ; elapsed = 00:00:00.03 . Memory (MB): peak = 1863.109 ; gain = 4.000 ; free physical = 42856 ; free virtual = 68259
+INFO: [Timing 38-478] Restoring timing data from binary archive.
+INFO: [Timing 38-479] Binary timing data restore complete.
+INFO: [Project 1-856] Restoring constraints from binary archive.
+INFO: [Project 1-853] Binary constraint restore complete.
+INFO: [Designutils 20-5722] Start Reading Physical Databases.
+Reading placement.
+Read Netlist Cache: Time (s): cpu = 00:00:00.02 ; elapsed = 00:00:00.02 . Memory (MB): peak = 2483.016 ; gain = 0.000 ; free physical = 42283 ; free virtual = 67708
+Reading placer database...
+Read Device Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2483.016 ; gain = 0.000 ; free physical = 42283 ; free virtual = 67708
+Read PlaceDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2483.016 ; gain = 0.000 ; free physical = 42283 ; free virtual = 67708
+Read placeStorage: Time (s): cpu = 00:00:00.36 ; elapsed = 00:00:00.36 . Memory (MB): peak = 2483.016 ; gain = 0.000 ; free physical = 42275 ; free virtual = 67700
+Read PulsedLatchDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2483.016 ; gain = 0.000 ; free physical = 42275 ; free virtual = 67700
+Reading routing.
+Read RouteStorage: Time (s): cpu = 00:00:00.34 ; elapsed = 00:00:00.15 . Memory (MB): peak = 2483.016 ; gain = 0.000 ; free physical = 42267 ; free virtual = 67691
+Read Physdb Files: Time (s): cpu = 00:00:00.72 ; elapsed = 00:00:00.55 . Memory (MB): peak = 2483.016 ; gain = 0.000 ; free physical = 42267 ; free virtual = 67691
+Restored from archive | CPU: 0.770000 secs | Memory: 15.521164 MB |
+Finished XDEF File Restore: Time (s): cpu = 00:00:00.75 ; elapsed = 00:00:00.58 . Memory (MB): peak = 2483.016 ; gain = 5.938 ; free physical = 42267 ; free virtual = 67691
+Netlist sorting complete. Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2485.016 ; gain = 0.000 ; free physical = 42267 ; free virtual = 67691
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 80 instances were transformed.
+  RAM32M => RAM32M (RAMD32(x6), RAMS32(x2)): 6 instances
+  SRLC16E => SRL16E: 72 instances
+  SRLC32E => SRL16E: 2 instances
+
+INFO: [Project 1-604] Checkpoint was created with Vivado v2025.2 (64-bit) build 6299465
+open_checkpoint: Time (s): cpu = 00:00:19 ; elapsed = 00:00:14 . Memory (MB): peak = 2493.051 ; gain = 1003.355 ; free physical = 42267 ; free virtual = 67691
+# set_property BITSTREAM.CONFIG.SPI_BUSWIDTH 4 [current_design]
+# set_property BITSTREAM.CONFIG.CONFIGRATE 33 [current_design]
+# set_property BITSTREAM.CONFIG.SPI_FALL_EDGE YES [current_design]
+# set_property CONFIG_MODE SPIx4 [current_design]
+# report_property [current_design] -file design-properties.txt
+# write_bitstream -force pm12_lpm_qspi33.bit
+Command: write_bitstream -force pm12_lpm_qspi33.bit
+Attempting to get a license for feature 'Implementation' and/or device 'xc7k160t'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7k160t'
+Running DRC as a precondition to command write_bitstream
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1704] No user IP repositories specified
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository '/srv/codex-hil-data/toolchains/amd/Xilinx/2025.2/data/ip'.
+INFO: [DRC 23-27] Running DRC with 4 threads
+INFO: [Vivado 12-3199] DRC finished with 0 Errors
+INFO: [Vivado 12-3200] Please refer to the DRC report (report_drc) for more information.
+Integrating Hard IP ELF/MEM with the PDI.
+INFO: [Designutils 20-2272] Running write_bitstream with 4 threads.
+Loading data files...
+Loading site data...
+Loading route data...
+Processing options...
+Creating bitmap...
+Creating bitstream...
+Writing bitstream ./pm12_lpm_qspi33.bit...
+INFO: [Vivado 12-1842] Bitgen Completed Successfully.
+INFO: [Common 17-83] Releasing license: Implementation
+10 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+write_bitstream completed successfully
+write_bitstream: Time (s): cpu = 00:00:44 ; elapsed = 00:00:37 . Memory (MB): peak = 3026.906 ; gain = 533.855 ; free physical = 41728 ; free virtual = 67163
+# write_cfgmem -force -format bin -interface SPIx4 -size 8 -loadbit "up 0x0 pm12_lpm_qspi33.bit" -file pm12_lpm_qspi33.bin
+Command: write_cfgmem -force -format bin -interface SPIx4 -size 8 -loadbit {up 0x0 pm12_lpm_qspi33.bit} -file pm12_lpm_qspi33.bin
+Creating config memory files...
+Creating bitstream load up from address 0x00000000
+Loading bitfile pm12_lpm_qspi33.bit
+Writing file ./pm12_lpm_qspi33.bin
+Writing log file ./pm12_lpm_qspi33.prm
+===================================
+Configuration Memory information
+===================================
+File Format        BIN
+Interface          SPIX4
+Size               8M
+Start Address      0x00000000
+End Address        0x007FFFFF
+
+Addr1         Addr2         Date                    File(s)
+0x00000000    0x00661EDB    Dec  2 12:43:13 2026    pm12_lpm_qspi33.bit
+0 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+write_cfgmem completed successfully
+# exit
+INFO: [Common 17-206] Exiting Vivado at Wed Dec  2 12:43:15 2026...
